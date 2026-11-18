@@ -41,7 +41,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
 
   List<Category> _categories = [];
   bool _isLoadingCategories = true;
-  bool _isAdditionalExpanded = false;
 
   final _dateFormatter = DateFormat('dd MMM yyyy');
 
@@ -112,7 +111,11 @@ class _AddProductScreenState extends State<AddProductScreen> {
         final newMonth = _openedDate!.month + paoVal;
         return DateTime(_openedDate!.year, newMonth, _openedDate!.day);
       case PaoUnit.year:
-        return DateTime(_openedDate!.year + paoVal, _openedDate!.month, _openedDate!.day);
+        return DateTime(
+          _openedDate!.year + paoVal,
+          _openedDate!.month,
+          _openedDate!.day,
+        );
     }
   }
 
@@ -140,9 +143,148 @@ class _AddProductScreenState extends State<AddProductScreen> {
     );
   }
 
+  Widget _buildLabeledField(
+    BuildContext context, {
+    required String label,
+    required Widget child,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: isDark ? AppColors.offWhite : AppColors.darkCharcoal,
+          ),
+        ),
+        const SizedBox(height: 6),
+        child,
+      ],
+    );
+  }
+
+  InputDecoration _buildInputDecoration(
+    BuildContext context, {
+    String? hintText,
+    Widget? prefixIcon,
+    Widget? suffixIcon,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final borderColor = isDark
+        ? Colors.white.withValues(alpha: 0.12)
+        : Colors.black.withValues(alpha: 0.12);
+
+    return InputDecoration(
+      hintText: hintText,
+      prefixIcon: prefixIcon,
+      suffixIcon: suffixIcon,
+      hintStyle: TextStyle(
+        fontSize: 14,
+        color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.6),
+      ),
+      filled: true,
+      fillColor: isDark ? const Color(0xFF282F3C) : Colors.white,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide(color: borderColor),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide(color: borderColor),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: AppColors.primaryBlue, width: 1.5),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide(color: Theme.of(context).colorScheme.error),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide(
+          color: Theme.of(context).colorScheme.error,
+          width: 1.5,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDateField({
+    required BuildContext context,
+    required DateTime? date,
+    required String placeholder,
+    required IconData icon,
+    required VoidCallback onTap,
+    required VoidCallback onClear,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final borderColor = isDark
+        ? Colors.white.withValues(alpha: 0.12)
+        : Colors.black.withValues(alpha: 0.12);
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        height: 50,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF282F3C) : Colors.white,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: borderColor),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: Theme.of(context).colorScheme.outline),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                date != null ? _dateFormatter.format(date) : placeholder,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: date != null
+                      ? (isDark ? AppColors.offWhite : AppColors.darkCharcoal)
+                      : Theme.of(context).colorScheme.outline
+                            .withValues(alpha: 0.6),
+                ),
+              ),
+            ),
+            if (date != null)
+              GestureDetector(
+                onTap: onClear,
+                child: Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: Icon(
+                    Icons.close,
+                    size: 18,
+                    color: Theme.of(context).colorScheme.outline,
+                  ),
+                ),
+              )
+            else
+              Icon(
+                Icons.chevron_right,
+                size: 20,
+                color: Theme.of(context).colorScheme.outline
+                    .withValues(alpha: 0.5),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isApple = PlatformAdaptive.isIOS(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final paoCalculated = _calculatePaoExpiryDate();
 
     return BlocProvider(
@@ -173,315 +315,370 @@ class _AddProductScreenState extends State<AddProductScreen> {
 
           return Scaffold(
             appBar: AppBar(
-              centerTitle: isApple,
-              title: const Text('Tambah Produk'),
-              actions: [
-                if (isSubmitting)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16),
-                    child: Center(
-                      child: SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator.adaptive(
-                          strokeWidth: 2,
-                        ),
-                      ),
-                    ),
-                  )
-                else if (isApple)
-                  CupertinoButton(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    onPressed: () => _submit(context),
-                    child: const Text(
-                      'Simpan',
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                  )
-                else
-                  TextButton.icon(
-                    onPressed: () => _submit(context),
-                    icon: const Icon(Icons.check),
-                    label: const Text('Simpan'),
+              leading: IconButton(
+                icon: Icon(isApple ? CupertinoIcons.xmark : Icons.close),
+                tooltip: 'Tutup',
+                onPressed: () => context.pop(),
+              ),
+              centerTitle: true,
+              title: const Text(
+                'Tambah Produk',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+              ),
+              elevation: 0,
+              backgroundColor: isDark ? const Color(0xFF1F242E) : Colors.white,
+              bottom: PreferredSize(
+                preferredSize: const Size.fromHeight(3),
+                child: LinearProgressIndicator(
+                  value: 0.65,
+                  minHeight: 3,
+                  backgroundColor: AppColors.primaryBlue.withValues(
+                    alpha: 0.15,
                   ),
-              ],
+                  valueColor: const AlwaysStoppedAnimation(
+                    AppColors.primaryBlue,
+                  ),
+                ),
+              ),
+            ),
+            bottomNavigationBar: Container(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                12,
+                20,
+                MediaQuery.of(context).padding.bottom + 12,
+              ),
+              decoration: BoxDecoration(
+                color: isDark ? const Color(0xFF1F242E) : Colors.white,
+                border: Border(
+                  top: BorderSide(
+                    color: isDark
+                        ? Colors.white10
+                        : Colors.black.withValues(alpha: 0.06),
+                    width: 0.8,
+                  ),
+                ),
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.primaryBlue,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  onPressed: isSubmitting ? null : () => _submit(context),
+                  child: isSubmitting
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Text(
+                          'Simpan Produk',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                ),
+              ),
             ),
             body: Form(
               key: _formKey,
               child: ListView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
                 children: [
-                  // --- Section 1: Informasi Utama ---
-                  Text(
-                    'Informasi Utama',
-                    style: Theme.of(context).textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _nameController,
-                    decoration: InputDecoration(
-                      labelText: 'Nama Produk *',
-                      hintText: 'Misal: Susu UHT, Sunscreen, Sabun Mandi',
-                      prefixIcon: Icon(
-                        isApple
-                            ? CupertinoIcons.bag
-                            : Icons.shopping_bag_outlined,
-                      ),
+                  // --- Notice Banner (Reference Callout Box) ---
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
                     ),
-                    validator: (val) {
-                      if (val == null || val.trim().isEmpty) {
-                        return 'Nama produk wajib diisi';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  if (_isLoadingCategories)
-                    const LinearProgressIndicator()
-                  else
-                    DropdownButtonFormField<String>(
-                      initialValue: _selectedCategoryId,
-                      decoration: InputDecoration(
-                        labelText: 'Kategori *',
-                        prefixIcon: Icon(
-                          isApple
-                              ? CupertinoIcons.tag
-                              : Icons.category_outlined,
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF282F3C)
+                          : const Color(0xFFF3F4F6),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.info_outline,
+                          size: 20,
+                          color: isDark
+                              ? AppColors.offWhite
+                              : AppColors.darkCharcoal,
                         ),
-                      ),
-                      items: _categories.map((cat) {
-                        return DropdownMenuItem<String>(
-                          value: cat.id,
-                          child: Text(cat.name),
-                        );
-                      }).toList(),
-                      onChanged: (val) {
-                        setState(() {
-                          _selectedCategoryId = val;
-                        });
-                      },
-                      validator: (val) {
-                        if (val == null || val.trim().isEmpty) {
-                          return 'Pilih kategori produk';
-                        }
-                        return null;
-                      },
-                    ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _brandController,
-                    decoration: InputDecoration(
-                      labelText: 'Brand / Merek (Opsional)',
-                      hintText: 'Misal: Ultra Milk, Skintific',
-                      prefixIcon: Icon(
-                        isApple
-                            ? CupertinoIcons.bookmark
-                            : Icons.branding_watermark_outlined,
-                      ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            'Catat produk untuk memantau tanggal EXP dan PAO tepat waktu.',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: isDark
+                                  ? AppColors.offWhite
+                                  : AppColors.darkCharcoal,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
 
                   const SizedBox(height: 24),
+
+                  // --- Section 1: Informasi Produk ---
+                  Text(
+                    'Informasi Produk',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: isDark
+                          ? AppColors.offWhite
+                          : AppColors.darkCharcoal,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  _buildLabeledField(
+                    context,
+                    label: 'Nama Produk *',
+                    child: TextFormField(
+                      key: const Key('product_name_field'),
+                      controller: _nameController,
+                      decoration: _buildInputDecoration(
+                        context,
+                        hintText: 'Misal: Susu UHT, Sunscreen, Sabun Mandi',
+                        prefixIcon: Icon(
+                          isApple
+                              ? CupertinoIcons.bag
+                              : Icons.shopping_bag_outlined,
+                        ),
+                      ),
+                      validator: (val) {
+                        if (val == null || val.trim().isEmpty) {
+                          return 'Nama produk wajib diisi';
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  _buildLabeledField(
+                    context,
+                    label: 'Kategori *',
+                    child: _isLoadingCategories
+                        ? const LinearProgressIndicator()
+                        : DropdownButtonFormField<String>(
+                            initialValue: _selectedCategoryId,
+                            decoration: _buildInputDecoration(
+                              context,
+                              hintText: 'Pilih kategori produk',
+                              prefixIcon: Icon(
+                                isApple
+                                    ? CupertinoIcons.tag
+                                    : Icons.category_outlined,
+                              ),
+                            ),
+                            items: _categories.map((cat) {
+                              return DropdownMenuItem<String>(
+                                value: cat.id,
+                                child: Text(cat.name),
+                              );
+                            }).toList(),
+                            onChanged: (val) {
+                              setState(() {
+                                _selectedCategoryId = val;
+                              });
+                            },
+                            validator: (val) {
+                              if (val == null || val.trim().isEmpty) {
+                                return 'Pilih kategori produk';
+                              }
+                              return null;
+                            },
+                          ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  _buildLabeledField(
+                    context,
+                    label: 'Brand / Merek (Opsional)',
+                    child: TextFormField(
+                      key: const Key('product_brand_field'),
+                      controller: _brandController,
+                      decoration: _buildInputDecoration(
+                        context,
+                        hintText: 'Misal: Ultra Milk, Skintific',
+                        prefixIcon: Icon(
+                          isApple
+                              ? CupertinoIcons.bookmark
+                              : Icons.branding_watermark_outlined,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 28),
+
                   // --- Section 2: Tanggal & Siklus Hidup ---
                   Text(
-                    'Tanggal & Siklus Hidup (EXP & PAO)',
-                    style: Theme.of(context).textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.bold),
+                    'Tanggal & Siklus Hidup',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: isDark
+                          ? AppColors.offWhite
+                          : AppColors.darkCharcoal,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     'Catat tanggal EXP dan PAO secara terpisah untuk pemantauan yang tepat.',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    style: TextStyle(
+                      fontSize: 13,
                       color: Theme.of(context).colorScheme.outline,
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
 
                   // Tanggal Pembelian
-                  ListTile(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      side: BorderSide(
-                        color: Theme.of(context).colorScheme.outlineVariant
-                            .withValues(alpha: 0.5),
-                      ),
-                    ),
-                    leading: Icon(
-                      isApple
+                  _buildLabeledField(
+                    context,
+                    label: 'Tanggal Pembelian',
+                    child: _buildDateField(
+                      context: context,
+                      date: _purchaseDate,
+                      placeholder: 'Belum ditentukan',
+                      icon: isApple
                           ? CupertinoIcons.calendar
                           : Icons.calendar_today_outlined,
-                    ),
-                    title: const Text('Tanggal Pembelian'),
-                    subtitle: Text(
-                      _purchaseDate != null
-                          ? _dateFormatter.format(_purchaseDate!)
-                          : 'Belum ditentukan',
-                    ),
-                    trailing: _purchaseDate != null
-                        ? IconButton(
-                            icon: Icon(
-                              isApple
-                                  ? CupertinoIcons.clear_circled
-                                  : Icons.clear,
-                            ),
-                            onPressed: () =>
-                                setState(() => _purchaseDate = null),
-                          )
-                        : Icon(
-                            isApple
-                                ? CupertinoIcons.chevron_right
-                                : Icons.chevron_right,
-                          ),
-                    onTap: () => _pickDate(
-                      context: context,
-                      initialDate: _purchaseDate,
-                      onSelected: (d) => setState(() => _purchaseDate = d),
+                      onTap: () => _pickDate(
+                        context: context,
+                        initialDate: _purchaseDate,
+                        onSelected: (d) => setState(() => _purchaseDate = d),
+                      ),
+                      onClear: () => setState(() => _purchaseDate = null),
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 16),
 
                   // Tanggal EXP
-                  ListTile(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      side: BorderSide(
-                        color: Theme.of(context).colorScheme.outlineVariant
-                            .withValues(alpha: 0.5),
-                      ),
-                    ),
-                    leading: Icon(
-                      isApple
+                  _buildLabeledField(
+                    context,
+                    label: 'Tanggal Kedaluwarsa (EXP)',
+                    child: _buildDateField(
+                      context: context,
+                      date: _expiryDate,
+                      placeholder: 'Belum ditentukan',
+                      icon: isApple
                           ? CupertinoIcons.calendar_badge_minus
                           : Icons.event_busy_outlined,
-                    ),
-                    title: const Text('Tanggal Kedaluwarsa (EXP)'),
-                    subtitle: Text(
-                      _expiryDate != null
-                          ? _dateFormatter.format(_expiryDate!)
-                          : 'Belum ditentukan',
-                    ),
-                    trailing: _expiryDate != null
-                        ? IconButton(
-                            icon: Icon(
-                              isApple
-                                  ? CupertinoIcons.clear_circled
-                                  : Icons.clear,
-                            ),
-                            onPressed: () => setState(() => _expiryDate = null),
-                          )
-                        : Icon(
-                            isApple
-                                ? CupertinoIcons.chevron_right
-                                : Icons.chevron_right,
-                          ),
-                    onTap: () => _pickDate(
-                      context: context,
-                      initialDate: _expiryDate,
-                      onSelected: (d) => setState(() => _expiryDate = d),
+                      onTap: () => _pickDate(
+                        context: context,
+                        initialDate: _expiryDate,
+                        onSelected: (d) => setState(() => _expiryDate = d),
+                      ),
+                      onClear: () => setState(() => _expiryDate = null),
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 16),
 
-                  // Tanggal Dibuka
-                  ListTile(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      side: BorderSide(
-                        color: Theme.of(context).colorScheme.outlineVariant
-                            .withValues(alpha: 0.5),
-                      ),
-                    ),
-                    leading: Icon(
-                      isApple
+                  // Tanggal Kemasan Dibuka
+                  _buildLabeledField(
+                    context,
+                    label: 'Tanggal Kemasan Dibuka',
+                    child: _buildDateField(
+                      context: context,
+                      date: _openedDate,
+                      placeholder: 'Belum dibuka (Status: Stored)',
+                      icon: isApple
                           ? CupertinoIcons.lock_open
                           : Icons.lock_open_outlined,
-                    ),
-                    title: const Text('Tanggal Kemasan Dibuka'),
-                    subtitle: Text(
-                      _openedDate != null
-                          ? _dateFormatter.format(_openedDate!)
-                          : 'Belum dibuka (Status: Stored)',
-                    ),
-                    trailing: _openedDate != null
-                        ? IconButton(
-                            icon: Icon(
-                              isApple
-                                  ? CupertinoIcons.clear_circled
-                                  : Icons.clear,
-                            ),
-                            onPressed: () => setState(() => _openedDate = null),
-                          )
-                        : Icon(
-                            isApple
-                                ? CupertinoIcons.chevron_right
-                                : Icons.chevron_right,
-                          ),
-                    onTap: () => _pickDate(
-                      context: context,
-                      initialDate: _openedDate,
-                      onSelected: (d) => setState(() => _openedDate = d),
+                      onTap: () => _pickDate(
+                        context: context,
+                        initialDate: _openedDate,
+                        onSelected: (d) => setState(() => _openedDate = d),
+                      ),
+                      onClear: () => setState(() => _openedDate = null),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
 
-                  // PAO (Period After Opening)
+                  // Side-by-side: Durasi PAO & Satuan PAO
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        flex: 2,
-                        child: TextFormField(
-                          controller: _paoValueController,
-                          keyboardType: TextInputType.number,
-                          decoration: InputDecoration(
-                            labelText: 'Durasi PAO',
-                            hintText: 'Misal: 6 atau 12',
-                            prefixIcon: Icon(
-                              isApple
-                                  ? CupertinoIcons.timer
-                                  : Icons.timelapse_outlined,
+                        flex: 3,
+                        child: _buildLabeledField(
+                          context,
+                          label: 'Durasi PAO',
+                          child: TextFormField(
+                            key: const Key('product_pao_field'),
+                            controller: _paoValueController,
+                            keyboardType: TextInputType.number,
+                            decoration: _buildInputDecoration(
+                              context,
+                              hintText: 'Misal: 6 atau 12',
+                              prefixIcon: Icon(
+                                isApple
+                                    ? CupertinoIcons.timer
+                                    : Icons.timelapse_outlined,
+                              ),
                             ),
-                          ),
-                          onChanged: (_) => setState(() {}),
-                          validator: (val) {
-                            if (val != null && val.trim().isNotEmpty) {
-                              final num = int.tryParse(val.trim());
-                              if (num == null || num <= 0) {
-                                return 'Harus angka > 0';
+                            onChanged: (_) => setState(() {}),
+                            validator: (val) {
+                              if (val != null && val.trim().isNotEmpty) {
+                                final num = int.tryParse(val.trim());
+                                if (num == null || num <= 0) {
+                                  return 'Harus angka > 0';
+                                }
                               }
-                            }
-                            return null;
-                          },
+                              return null;
+                            },
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        flex: 2,
-                        child: DropdownButtonFormField<PaoUnit>(
-                          initialValue: _selectedPaoUnit,
-                          decoration: const InputDecoration(
-                            labelText: 'Satuan PAO',
+                        flex: 3,
+                        child: _buildLabeledField(
+                          context,
+                          label: 'Satuan PAO',
+                          child: DropdownButtonFormField<PaoUnit>(
+                            initialValue: _selectedPaoUnit,
+                            decoration: _buildInputDecoration(context),
+                            items: PaoUnit.values.map((unit) {
+                              return DropdownMenuItem<PaoUnit>(
+                                value: unit,
+                                child: Text(unit.displayName),
+                              );
+                            }).toList(),
+                            onChanged: (val) {
+                              if (val != null) {
+                                setState(() {
+                                  _selectedPaoUnit = val;
+                                });
+                              }
+                            },
                           ),
-                          items: PaoUnit.values.map((unit) {
-                            return DropdownMenuItem<PaoUnit>(
-                              value: unit,
-                              child: Text(unit.displayName),
-                            );
-                          }).toList(),
-                          onChanged: (val) {
-                            if (val != null) {
-                              setState(() {
-                                _selectedPaoUnit = val;
-                              });
-                            }
-                          },
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 8),
 
-                  // Quick Duration Selector Chips (3M, 6M, 12M, 24M)
+                  // Quick chips: 3M, 6M, 12M, 24M
                   Wrap(
                     spacing: 8,
                     runSpacing: 4,
@@ -497,7 +694,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       ...['3', '6', '12', '24'].map((months) {
                         final isSelected =
                             _paoValueController.text == months &&
-                                _selectedPaoUnit == PaoUnit.month;
+                            _selectedPaoUnit == PaoUnit.month;
                         return ActionChip(
                           visualDensity: VisualDensity.compact,
                           label: Text('${months}M'),
@@ -524,17 +721,18 @@ class _AddProductScreenState extends State<AddProductScreen> {
                     ],
                   ),
 
-                  // Dynamic PAO preview if opened date and PAO duration are available
+                  // Dynamic PAO preview
                   if (paoCalculated != null) ...[
                     const SizedBox(height: 10),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
+                        horizontal: 14,
+                        vertical: 10,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.skincareAndBeauty
-                            .withValues(alpha: 0.08),
+                        color: AppColors.skincareAndBeauty.withValues(
+                          alpha: 0.08,
+                        ),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Row(
@@ -543,7 +741,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                             isApple
                                 ? CupertinoIcons.info_circle
                                 : Icons.info_outline,
-                            size: 16,
+                            size: 18,
                             color: AppColors.skincareAndBeauty,
                           ),
                           const SizedBox(width: 8),
@@ -551,7 +749,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                             child: Text(
                               'Estimasi PAO berakhir: ${_dateFormatter.format(paoCalculated)}',
                               style: const TextStyle(
-                                fontSize: 12,
+                                fontSize: 13,
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.skincareAndBeauty,
                               ),
@@ -562,151 +760,125 @@ class _AddProductScreenState extends State<AddProductScreen> {
                     ),
                   ],
 
+                  const SizedBox(height: 28),
+
+                  // --- Section 3: Informasi Tambahan ---
+                  Text(
+                    'Informasi Tambahan',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: isDark
+                          ? AppColors.offWhite
+                          : AppColors.darkCharcoal,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Side-by-side: Jumlah & Satuan
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: _buildLabeledField(
+                          context,
+                          label: 'Jumlah',
+                          child: TextFormField(
+                            controller: _quantityController,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            decoration: _buildInputDecoration(
+                              context,
+                              hintText: '1',
+                              prefixIcon: Icon(
+                                isApple
+                                    ? CupertinoIcons.number
+                                    : Icons.numbers_outlined,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        flex: 3,
+                        child: _buildLabeledField(
+                          context,
+                          label: 'Satuan',
+                          child: TextFormField(
+                            controller: _unitController,
+                            decoration: _buildInputDecoration(
+                              context,
+                              hintText: 'pcs, ml, g',
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+
+                  _buildLabeledField(
+                    context,
+                    label: 'Lokasi Penyimpanan',
+                    child: TextFormField(
+                      controller: _locationController,
+                      decoration: _buildInputDecoration(
+                        context,
+                        hintText: 'Misal: Kulkas, Lemari Dapur, Kamar Mandi',
+                        prefixIcon: Icon(
+                          isApple
+                              ? CupertinoIcons.location
+                              : Icons.place_outlined,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  _buildLabeledField(
+                    context,
+                    label: 'Harga Pembelian (Rp)',
+                    child: TextFormField(
+                      controller: _priceController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: _buildInputDecoration(
+                        context,
+                        hintText: 'Misal: 45000',
+                        prefixIcon: Icon(
+                          isApple
+                              ? CupertinoIcons.money_dollar
+                              : Icons.attach_money_outlined,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  _buildLabeledField(
+                    context,
+                    label: 'Catatan Tambahan',
+                    child: TextFormField(
+                      controller: _notesController,
+                      maxLines: 3,
+                      decoration: _buildInputDecoration(
+                        context,
+                        hintText:
+                            'Instruksi penyimpanan atau catatan pribadi...',
+                        prefixIcon: Icon(
+                          isApple
+                              ? CupertinoIcons.doc_text
+                              : Icons.notes_outlined,
+                        ),
+                      ),
+                    ),
+                  ),
+
                   const SizedBox(height: 24),
-
-                  // --- Section 3: Informasi Tambahan (Progressive Disclosure) ---
-                  Theme(
-                    data: Theme.of(context).copyWith(
-                      dividerColor: Colors.transparent,
-                    ),
-                    child: ExpansionTile(
-                      initiallyExpanded: _isAdditionalExpanded,
-                      onExpansionChanged: (val) {
-                        setState(() => _isAdditionalExpanded = val);
-                      },
-                      tilePadding: EdgeInsets.zero,
-                      childrenPadding: const EdgeInsets.only(top: 8),
-                      title: Text(
-                        'Informasi Tambahan (Opsional)',
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.bold),
-                      ),
-                      subtitle: Text(
-                        'Kuantitas, lokasi penyimpanan, harga, dan catatan',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Theme.of(context).colorScheme.outline,
-                        ),
-                      ),
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              flex: 2,
-                              child: TextFormField(
-                                controller: _quantityController,
-                                keyboardType:
-                                    const TextInputType.numberWithOptions(
-                                  decimal: true,
-                                ),
-                                decoration: InputDecoration(
-                                  labelText: 'Jumlah',
-                                  hintText: '1',
-                                  prefixIcon: Icon(
-                                    isApple
-                                        ? CupertinoIcons.number
-                                        : Icons.numbers_outlined,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              flex: 2,
-                              child: TextFormField(
-                                controller: _unitController,
-                                decoration: const InputDecoration(
-                                  labelText: 'Satuan',
-                                  hintText: 'pcs, ml, g, pack',
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          controller: _locationController,
-                          decoration: InputDecoration(
-                            labelText: 'Lokasi Penyimpanan',
-                            hintText: 'Misal: Kulkas, Lemari Dapur, Kamar Mandi',
-                            prefixIcon: Icon(
-                              isApple
-                                  ? CupertinoIcons.location
-                                  : Icons.place_outlined,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          controller: _priceController,
-                          keyboardType:
-                              const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          decoration: InputDecoration(
-                            labelText: 'Harga Pembelian (Rp)',
-                            hintText: 'Misal: 45000',
-                            prefixIcon: Icon(
-                              isApple
-                                  ? CupertinoIcons.money_dollar
-                                  : Icons.attach_money_outlined,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          controller: _notesController,
-                          maxLines: 3,
-                          decoration: InputDecoration(
-                            labelText: 'Catatan Tambahan',
-                            hintText:
-                                'Instruksi penyimpanan atau catatan pribadi...',
-                            prefixIcon: Icon(
-                              isApple
-                                  ? CupertinoIcons.doc_text
-                                  : Icons.notes_outlined,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 32),
-
-                  // Submit Button
-                  ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      backgroundColor: Theme.of(context).colorScheme.primary,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(isApple ? 10 : 12),
-                      ),
-                    ),
-                    onPressed: isSubmitting ? null : () => _submit(context),
-                    icon: isSubmitting
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator.adaptive(
-                              strokeWidth: 2,
-                            ),
-                          )
-                        : Icon(
-                            isApple
-                                ? CupertinoIcons.check_mark_circled
-                                : Icons.save_outlined,
-                          ),
-                    label: Text(
-                      isSubmitting ? 'Menyimpan...' : 'Simpan Produk',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 40),
                 ],
               ),
             ),

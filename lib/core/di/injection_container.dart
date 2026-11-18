@@ -13,6 +13,7 @@ import '../../features/products/domain/usecases/get_all_products.dart';
 import '../../features/products/domain/usecases/get_product_by_id.dart';
 import '../../features/products/domain/usecases/update_product.dart';
 import '../../features/products/presentation/bloc/add_product_cubit.dart';
+import '../../features/products/presentation/bloc/edit_product_cubit.dart';
 import '../../features/products/presentation/bloc/product_detail_cubit.dart';
 import '../../features/products/presentation/bloc/product_list_cubit.dart';
 import '../database/app_database.dart';
@@ -74,6 +75,15 @@ Future<void> init() async {
       () => ProductDetailCubit(
         getProductById: sl(),
         getCategories: sl(),
+      ),
+    );
+  }
+  if (!sl.isRegistered<EditProductCubit>()) {
+    sl.registerFactory(
+      () => EditProductCubit(
+        getProductById: sl(),
+        getCategories: sl(),
+        updateProduct: sl(),
       ),
     );
   }

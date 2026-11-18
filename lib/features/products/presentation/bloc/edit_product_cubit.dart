@@ -1,0 +1,110 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/constants/enums.dart';
+import '../../../categories/domain/usecases/get_categories.dart';
+import '../../domain/entities/product.dart';
+import '../../domain/usecases/get_product_by_id.dart';
+import '../../domain/usecases/update_product.dart';
+import 'edit_product_state.dart';
+
+class EditProductCubit extends Cubit<EditProductState> {
+  final GetProductById getProductById;
+  final GetCategories getCategories;
+  final UpdateProduct updateProduct;
+
+  EditProductCubit({
+    required this.getProductById,
+    required this.getCategories,
+    required this.updateProduct,
+  }) : super(const EditProductInitial());
+
+  Future<void> loadProduct(String productId) async {
+    emit(const EditProductLoading());
+    try {
+      final product = await getProductById(productId);
+      if (product == null) {
+        emit(const EditProductFailure('Produk tidak ditemukan atau telah dihapus.'));
+        return;
+      }
+
+      final categories = await getCategories();
+      emit(EditProductLoaded(product: product, categories: categories));
+    } catch (e) {
+      emit(EditProductFailure('Gagal memuat data produk: $e'));
+    }
+  }
+
+  Future<void> submitUpdate({
+    required Product originalProduct,
+    required String name,
+    required String categoryId,
+    String? brand,
+    double? quantity,
+    String? unit,
+    String? storageLocation,
+    double? purchasePrice,
+    DateTime? purchaseDate,
+    DateTime? expiryDate,
+    DateTime? openedDate,
+    int? paoValue,
+    PaoUnit? paoUnit,
+    String? notes,
+  }) async {
+    final currentState = state;
+    final categories = currentState is EditProductLoaded
+        ? currentState.categories
+        : (currentState is EditProductSubmitting ? currentState.categories : <dynamic>[]);
+
+    if (currentState is EditProductLoaded) {
+      emit(EditProductSubmitting(product: originalProduct, categories: currentState.categories));
+    }
+
+    try {
+      final trimmedName = name.trim();
+      if (trimmedName.isEmpty) {
+        emit(EditProductFailure(
+          'Nama produk tidak boleh kosong',
+          product: originalProduct,
+          categories: categories.cast(),
+        ));
+        return;
+      }
+
+      // Automatically transition stored to inUse if openedDate is set
+      var status = originalProduct.lifecycleStatus;
+      if (status == LifecycleStatus.stored && openedDate != null) {
+        status = LifecycleStatus.inUse;
+      } else if (status == LifecycleStatus.inUse && openedDate == null) {
+        status = LifecycleStatus.stored;
+      }
+
+      final updatedProduct = originalProduct.copyWith(
+        name: trimmedName,
+        categoryId: categoryId.trim(),
+        brand: brand?.trim().isEmpty == true ? null : brand?.trim(),
+        quantity: quantity,
+        unit: unit?.trim().isEmpty == true ? null : unit?.trim(),
+        storageLocation:
+            storageLocation?.trim().isEmpty == true ? null : storageLocation?.trim(),
+        purchasePrice: purchasePrice,
+        purchaseDate: purchaseDate,
+        expiryDate: expiryDate,
+        openedDate: openedDate,
+        paoValue: paoValue,
+        paoUnit: paoValue != null ? paoUnit : null,
+        notes: notes?.trim().isEmpty == true ? null : notes?.trim(),
+        lifecycleStatus: status,
+        updatedAt: DateTime.now(),
+      );
+
+      await updateProduct(updatedProduct);
+      emit(EditProductSuccess(updatedProduct));
+    } catch (e) {
+      emit(EditProductFailure(
+        'Gagal memperbarui produk: $e',
+        product: originalProduct,
+        categories: categories.cast(),
+      ));
+    }
+  }
+}
+

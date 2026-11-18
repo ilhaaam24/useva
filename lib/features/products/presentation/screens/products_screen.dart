@@ -63,8 +63,10 @@ class _ProductsScreenState extends State<ProductsScreen> {
         final query = _searchQuery.toLowerCase();
         final nameMatch = product.name.toLowerCase().contains(query);
         final brandMatch =
-            product.brand != null && product.brand!.toLowerCase().contains(query);
-        final locMatch = product.storageLocation != null &&
+            product.brand != null &&
+            product.brand!.toLowerCase().contains(query);
+        final locMatch =
+            product.storageLocation != null &&
             product.storageLocation!.toLowerCase().contains(query);
         if (!nameMatch && !brandMatch && !locMatch) {
           return false;
@@ -108,9 +110,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
         body: BlocBuilder<ProductListCubit, ProductListState>(
           builder: (context, state) {
             if (state is ProductListLoading) {
-              return const Center(
-                child: CircularProgressIndicator.adaptive(),
-              );
+              return const Center(child: CircularProgressIndicator.adaptive());
             }
 
             if (state is ProductListError) {
@@ -130,10 +130,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       const SizedBox(height: 12),
                       Text(
                         'Gagal memuat produk',
-                        style:
-                            Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 6),
                       Text(
@@ -149,7 +147,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
                           context.read<ProductListCubit>().loadActiveProducts();
                         },
                         icon: Icon(
-                            isApple ? CupertinoIcons.refresh : Icons.refresh),
+                          isApple ? CupertinoIcons.refresh : Icons.refresh,
+                        ),
                         label: const Text('Muat Ulang'),
                       ),
                     ],
@@ -168,9 +167,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       Container(
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .primary
+                          color: Theme.of(context).colorScheme.primary
                               .withValues(alpha: 0.08),
                           shape: BoxShape.circle,
                         ),
@@ -185,10 +182,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       const SizedBox(height: 20),
                       Text(
                         'Belum Ada Produk',
-                        style:
-                            Theme.of(context).textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
+                        style: Theme.of(context).textTheme.titleLarge
+                            ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 8),
                       Text(
@@ -271,7 +266,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         scrollDirection: Axis.horizontal,
                         itemCount: _categoriesList.length + 1,
-                        separatorBuilder: (context, index) => const SizedBox(width: 8),
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(width: 8),
                         itemBuilder: (context, idx) {
                           if (idx == 0) {
                             final isSelected = _selectedCategoryId == null;
@@ -279,8 +275,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
                               label: const Text('Semua'),
                               selected: isSelected,
                               showCheckmark: false,
-                              selectedColor: AppColors.primaryBlue
-                                  .withValues(alpha: 0.15),
+                              selectedColor: AppColors.primaryBlue.withValues(
+                                alpha: 0.15,
+                              ),
                               labelStyle: TextStyle(
                                 fontSize: 13,
                                 fontWeight: isSelected
@@ -297,28 +294,29 @@ class _ProductsScreenState extends State<ProductsScreen> {
                           }
 
                           final category = _categoriesList[idx - 1];
-                          final isSelected =
-                              _selectedCategoryId == category.id;
+                          final isSelected = _selectedCategoryId == category.id;
 
                           return ChoiceChip(
                             label: Text(category.name),
                             selected: isSelected,
                             showCheckmark: false,
-                            selectedColor: AppColors.primaryBlue
-                                .withValues(alpha: 0.15),
+                            selectedColor: AppColors.primaryBlue.withValues(
+                              alpha: 0.15,
+                            ),
                             labelStyle: TextStyle(
                               fontSize: 13,
                               fontWeight: isSelected
-                                    ? FontWeight.w600
-                                    : FontWeight.normal,
+                                  ? FontWeight.w600
+                                  : FontWeight.normal,
                               color: isSelected
                                   ? AppColors.primaryBlue
                                   : Theme.of(context).colorScheme.onSurface,
                             ),
                             onSelected: (_) {
                               setState(() {
-                                _selectedCategoryId =
-                                    isSelected ? null : category.id;
+                                _selectedCategoryId = isSelected
+                                    ? null
+                                    : category.id;
                               });
                             },
                           );
@@ -381,9 +379,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                         ? CupertinoIcons.search
                                         : Icons.search_off_outlined,
                                     size: 40,
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .outline
+                                    color: Theme.of(context).colorScheme.outline
                                         .withValues(alpha: 0.6),
                                   ),
                                   const SizedBox(height: 12),
@@ -392,9 +388,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                     style: Theme.of(context)
                                         .textTheme
                                         .titleSmall
-                                        ?.copyWith(
-                                          fontWeight: FontWeight.w600,
-                                        ),
+                                        ?.copyWith(fontWeight: FontWeight.w600),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(

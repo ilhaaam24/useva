@@ -50,13 +50,13 @@ void main() {
     // 4. Fill Add Product form
     expect(find.text('Tambah Produk'), findsOneWidget);
 
-    final nameField = find.widgetWithText(TextFormField, 'Nama Produk *');
+    final nameField = find.byKey(const Key('product_name_field'));
     await tester.enterText(nameField, 'Hydrating Cleanser');
 
-    final brandField = find.widgetWithText(TextFormField, 'Brand / Merek (Opsional)');
+    final brandField = find.byKey(const Key('product_brand_field'));
     await tester.enterText(brandField, 'CeraVe');
 
-    final paoField = find.widgetWithText(TextFormField, 'Durasi PAO');
+    final paoField = find.byKey(const Key('product_pao_field'));
     await tester.enterText(paoField, '12');
 
     // 5. Submit Form
