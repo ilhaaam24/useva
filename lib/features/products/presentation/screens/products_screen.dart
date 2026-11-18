@@ -167,16 +167,19 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       Container(
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.primary
-                              .withValues(alpha: 0.08),
+                          color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
                           shape: BoxShape.circle,
+                          border: Border.all(
+                            color: isDark ? AppColors.borderDark : AppColors.borderLight,
+                            width: 1,
+                          ),
                         ),
                         child: Icon(
                           isApple
                               ? CupertinoIcons.archivebox
                               : Icons.inventory_2_outlined,
-                          size: 54,
-                          color: Theme.of(context).colorScheme.primary,
+                          size: 50,
+                          color: isDark ? AppColors.lightBlue : AppColors.primaryBlue,
                         ),
                       ),
                       const SizedBox(height: 20),
@@ -275,17 +278,35 @@ class _ProductsScreenState extends State<ProductsScreen> {
                               label: const Text('Semua'),
                               selected: isSelected,
                               showCheckmark: false,
-                              selectedColor: AppColors.primaryBlue.withValues(
-                                alpha: 0.15,
+                              backgroundColor: isDark
+                                  ? AppColors.surfaceDark
+                                  : AppColors.surfaceLight,
+                              selectedColor: isDark
+                                  ? AppColors.primaryBlue
+                                  : AppColors.darkCharcoal,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                side: BorderSide(
+                                  color: isSelected
+                                      ? (isDark
+                                          ? AppColors.primaryBlue
+                                          : AppColors.darkCharcoal)
+                                      : (isDark
+                                          ? AppColors.borderDark
+                                          : AppColors.borderLight),
+                                  width: 1,
+                                ),
                               ),
                               labelStyle: TextStyle(
                                 fontSize: 13,
                                 fontWeight: isSelected
                                     ? FontWeight.w600
-                                    : FontWeight.normal,
+                                    : FontWeight.w500,
                                 color: isSelected
-                                    ? AppColors.primaryBlue
-                                    : Theme.of(context).colorScheme.onSurface,
+                                    ? Colors.white
+                                    : (isDark
+                                        ? AppColors.offWhite
+                                        : const Color(0xFF4B5563)),
                               ),
                               onSelected: (_) {
                                 setState(() => _selectedCategoryId = null);
@@ -300,17 +321,35 @@ class _ProductsScreenState extends State<ProductsScreen> {
                             label: Text(category.name),
                             selected: isSelected,
                             showCheckmark: false,
-                            selectedColor: AppColors.primaryBlue.withValues(
-                              alpha: 0.15,
+                            backgroundColor: isDark
+                                ? AppColors.surfaceDark
+                                : AppColors.surfaceLight,
+                            selectedColor: isDark
+                                ? AppColors.primaryBlue
+                                : AppColors.darkCharcoal,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              side: BorderSide(
+                                color: isSelected
+                                    ? (isDark
+                                        ? AppColors.primaryBlue
+                                        : AppColors.darkCharcoal)
+                                    : (isDark
+                                        ? AppColors.borderDark
+                                        : AppColors.borderLight),
+                                width: 1,
+                              ),
                             ),
                             labelStyle: TextStyle(
                               fontSize: 13,
                               fontWeight: isSelected
                                   ? FontWeight.w600
-                                  : FontWeight.normal,
+                                  : FontWeight.w500,
                               color: isSelected
-                                  ? AppColors.primaryBlue
-                                  : Theme.of(context).colorScheme.onSurface,
+                                  ? Colors.white
+                                  : (isDark
+                                      ? AppColors.offWhite
+                                      : const Color(0xFF4B5563)),
                             ),
                             onSelected: (_) {
                               setState(() {
@@ -379,8 +418,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                         ? CupertinoIcons.search
                                         : Icons.search_off_outlined,
                                     size: 40,
-                                    color: Theme.of(context).colorScheme.outline
-                                        .withValues(alpha: 0.6),
+                                    color: isDark
+                                        ? AppColors.mutedTextDark
+                                        : AppColors.mutedTextLight,
                                   ),
                                   const SizedBox(height: 12),
                                   Text(

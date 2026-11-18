@@ -207,9 +207,7 @@ class _EditProductViewState extends State<_EditProductView> {
     Widget? suffixIcon,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final borderColor = isDark
-        ? Colors.white.withValues(alpha: 0.12)
-        : Colors.black.withValues(alpha: 0.12);
+    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
 
     return InputDecoration(
       hintText: hintText,
@@ -217,10 +215,10 @@ class _EditProductViewState extends State<_EditProductView> {
       suffixIcon: suffixIcon,
       hintStyle: TextStyle(
         fontSize: 14,
-        color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.6),
+        color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
       ),
       filled: true,
-      fillColor: isDark ? const Color(0xFF282F3C) : Colors.white,
+      fillColor: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
@@ -257,9 +255,7 @@ class _EditProductViewState extends State<_EditProductView> {
     required VoidCallback onClear,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final borderColor = isDark
-        ? Colors.white.withValues(alpha: 0.12)
-        : Colors.black.withValues(alpha: 0.12);
+    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
 
     return InkWell(
       onTap: onTap,
@@ -268,13 +264,17 @@ class _EditProductViewState extends State<_EditProductView> {
         height: 50,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF282F3C) : Colors.white,
+          color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: borderColor),
         ),
         child: Row(
           children: [
-            Icon(icon, size: 20, color: Theme.of(context).colorScheme.outline),
+            Icon(
+              icon,
+              size: 20,
+              color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -283,10 +283,7 @@ class _EditProductViewState extends State<_EditProductView> {
                   fontSize: 14,
                   color: date != null
                       ? (isDark ? AppColors.offWhite : AppColors.darkCharcoal)
-                      : Theme.of(context)
-                          .colorScheme
-                          .outline
-                          .withValues(alpha: 0.6),
+                      : (isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight),
                 ),
               ),
             ),
@@ -298,7 +295,7 @@ class _EditProductViewState extends State<_EditProductView> {
                   child: Icon(
                     Icons.close,
                     size: 18,
-                    color: Theme.of(context).colorScheme.outline,
+                    color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
                   ),
                 ),
               )
@@ -306,7 +303,7 @@ class _EditProductViewState extends State<_EditProductView> {
               Icon(
                 Icons.chevron_right,
                 size: 20,
-                color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.5),
+                color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
               ),
           ],
         ),
@@ -346,9 +343,7 @@ class _EditProductViewState extends State<_EditProductView> {
   Widget _buildImagePickerTile(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isApple = PlatformAdaptive.isIOS(context);
-    final borderColor = isDark
-        ? Colors.white.withValues(alpha: 0.12)
-        : Colors.black.withValues(alpha: 0.12);
+    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
 
     return _buildLabeledField(
       context,
@@ -361,7 +356,7 @@ class _EditProductViewState extends State<_EditProductView> {
           height: 120,
           width: double.infinity,
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF282F3C) : Colors.white,
+            color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: borderColor),
           ),
@@ -386,9 +381,9 @@ class _EditProductViewState extends State<_EditProductView> {
                       child: GestureDetector(
                         onTap: () => setState(() => _imagePath = null),
                         child: Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.6),
+                          padding: const EdgeInsets.all(5),
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF1F2937),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
@@ -407,7 +402,9 @@ class _EditProductViewState extends State<_EditProductView> {
                     Icon(
                       isApple ? CupertinoIcons.camera : Icons.camera_alt_outlined,
                       size: 28,
-                      color: Theme.of(context).colorScheme.outline,
+                      color: isDark
+                          ? AppColors.mutedTextDark
+                          : AppColors.mutedTextLight,
                     ),
                     const SizedBox(height: 6),
                     Text(
@@ -415,7 +412,9 @@ class _EditProductViewState extends State<_EditProductView> {
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        color: Theme.of(context).colorScheme.outline,
+                        color: isDark
+                            ? AppColors.mutedTextDark
+                            : AppColors.mutedTextLight,
                       ),
                     ),
                   ],
@@ -536,7 +535,7 @@ class _EditProductViewState extends State<_EditProductView> {
               child: LinearProgressIndicator(
                 value: 1.0,
                 minHeight: 3,
-                backgroundColor: AppColors.primaryBlue.withValues(alpha: 0.15),
+                backgroundColor: isDark ? AppColors.subtleDark : AppColors.subtleLight,
                 valueColor: const AlwaysStoppedAnimation(AppColors.primaryBlue),
               ),
             ),
@@ -552,10 +551,8 @@ class _EditProductViewState extends State<_EditProductView> {
               color: isDark ? const Color(0xFF1F242E) : Colors.white,
               border: Border(
                 top: BorderSide(
-                  color: isDark
-                      ? Colors.white10
-                      : Colors.black.withValues(alpha: 0.06),
-                  width: 0.8,
+                  color: isDark ? AppColors.borderDark : AppColors.borderLight,
+                  width: 1,
                 ),
               ),
             ),
@@ -604,10 +601,12 @@ class _EditProductViewState extends State<_EditProductView> {
                     vertical: 14,
                   ),
                   decoration: BoxDecoration(
-                    color: isDark
-                        ? const Color(0xFF282F3C)
-                        : const Color(0xFFF3F4F6),
+                    color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
                     borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: isDark ? AppColors.borderDark : AppColors.borderLight,
+                      width: 1,
+                    ),
                   ),
                   child: Row(
                     children: [
@@ -897,16 +896,25 @@ class _EditProductViewState extends State<_EditProductView> {
                         visualDensity: VisualDensity.compact,
                         label: Text('${months}M'),
                         backgroundColor: isSelected
-                            ? AppColors.primaryBlue.withValues(alpha: 0.15)
-                            : null,
+                            ? (isDark ? AppColors.primaryBlue : AppColors.darkCharcoal)
+                            : (isDark ? AppColors.subtleDark : AppColors.subtleLight),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6),
+                          side: BorderSide(
+                            color: isSelected
+                                ? (isDark ? AppColors.primaryBlue : AppColors.darkCharcoal)
+                                : (isDark ? AppColors.borderDark : AppColors.borderLight),
+                            width: 1,
+                          ),
+                        ),
                         labelStyle: TextStyle(
                           fontSize: 12,
                           fontWeight: isSelected
                               ? FontWeight.bold
-                              : FontWeight.normal,
+                              : FontWeight.w500,
                           color: isSelected
-                              ? AppColors.primaryBlue
-                              : Theme.of(context).colorScheme.onSurface,
+                              ? Colors.white
+                              : (isDark ? AppColors.offWhite : const Color(0xFF374151)),
                         ),
                         onPressed: () {
                           setState(() {
@@ -928,8 +936,12 @@ class _EditProductViewState extends State<_EditProductView> {
                       vertical: 10,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.skincareAndBeauty.withValues(alpha: 0.08),
+                      color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
                       borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: isDark ? AppColors.borderDark : AppColors.borderLight,
+                        width: 1,
+                      ),
                     ),
                     child: Row(
                       children: [

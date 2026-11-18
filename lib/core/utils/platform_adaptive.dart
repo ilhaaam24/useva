@@ -40,8 +40,12 @@ class PlatformAdaptive {
                         onPressed: () => Navigator.of(popupContext).pop(null),
                       ),
                       CupertinoButton(
-                        child: const Text('Pilih', style: TextStyle(fontWeight: FontWeight.bold)),
-                        onPressed: () => Navigator.of(popupContext).pop(selected),
+                        child: const Text(
+                          'Pilih',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        onPressed: () =>
+                            Navigator.of(popupContext).pop(selected),
                       ),
                     ],
                   ),
@@ -128,4 +132,3 @@ class PlatformAdaptive {
     return result ?? false;
   }
 }
-

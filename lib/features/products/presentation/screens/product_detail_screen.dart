@@ -65,8 +65,8 @@ class ProductDetailScreen extends StatelessWidget {
       isDestructive: true,
     );
 
-    if (confirmed && context.mounted) {
-      await context.read<ProductDetailCubit>().deleteCurrentProduct(product.id);
+    if (confirmed == true && context.mounted) {
+      context.read<ProductDetailCubit>().deleteCurrentProduct(product.id);
     }
   }
 
@@ -77,7 +77,7 @@ class ProductDetailScreen extends StatelessWidget {
     final dateFormatter = DateFormat('dd MMMM yyyy');
     final currencyFormatter = NumberFormat.currency(
       locale: 'id_ID',
-      symbol: 'Rp',
+      symbol: 'Rp ',
       decimalDigits: 0,
     );
 
@@ -88,9 +88,8 @@ class ProductDetailScreen extends StatelessWidget {
           if (state is ProductDetailDeleted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content:
-                    Text('Produk "${state.productName}" berhasil dihapus.'),
-                backgroundColor: Theme.of(context).colorScheme.primary,
+                content: Text('Produk "${state.productName}" berhasil dihapus'),
+                backgroundColor: isDark ? AppColors.surfaceDark : AppColors.darkCharcoal,
               ),
             );
             if (Navigator.of(context).canPop()) {
@@ -213,15 +212,11 @@ class ProductDetailScreen extends StatelessWidget {
                         height: 200,
                         width: double.infinity,
                         decoration: BoxDecoration(
-                          color: isDark
-                              ? const Color(0xFF282F3C)
-                              : Colors.grey.shade100,
+                          color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: isDark
-                              ? Colors.white.withValues(alpha: 0.08)
-                              : Colors.black.withValues(alpha: 0.05),
-                            width: 0.8,
+                            color: isDark ? AppColors.borderDark : AppColors.borderLight,
+                            width: 1,
                           ),
                         ),
                         child: ClipRRect(
@@ -238,8 +233,8 @@ class ProductDetailScreen extends StatelessWidget {
                                     Icons.broken_image_outlined,
                                     size: 36,
                                     color: isDark
-                                        ? Colors.white38
-                                        : Colors.black38,
+                                        ? AppColors.mutedTextDark
+                                        : AppColors.mutedTextLight,
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
@@ -247,8 +242,8 @@ class ProductDetailScreen extends StatelessWidget {
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: isDark
-                                          ? Colors.white38
-                                          : Colors.black38,
+                                          ? AppColors.mutedTextDark
+                                          : AppColors.mutedTextLight,
                                     ),
                                   ),
                                 ],
@@ -265,13 +260,11 @@ class ProductDetailScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF282F3C) : Colors.white,
+                      color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.08)
-                            : Colors.black.withValues(alpha: 0.05),
-                        width: 0.8,
+                        color: isDark ? AppColors.borderDark : AppColors.borderLight,
+                        width: 1,
                       ),
                     ),
                     child: Column(
@@ -284,8 +277,12 @@ class ProductDetailScreen extends StatelessWidget {
                               width: 52,
                               height: 52,
                               decoration: BoxDecoration(
-                                color: catColor.withValues(alpha: 0.12),
+                                color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
                                 borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: isDark ? AppColors.borderDark : AppColors.borderLight,
+                                  width: 1,
+                                ),
                               ),
                               child: Icon(
                                 _getCategoryIcon(context, category?.icon),
@@ -316,10 +313,8 @@ class ProductDetailScreen extends StatelessWidget {
                                       style: TextStyle(
                                         fontSize: 14,
                                         color: isDark
-                                            ? AppColors.offWhite
-                                                .withValues(alpha: 0.6)
-                                            : AppColors.darkCharcoal
-                                                .withValues(alpha: 0.6),
+                                            ? AppColors.mutedTextDark
+                                            : AppColors.mutedTextLight,
                                       ),
                                     ),
                                   ],
@@ -362,10 +357,12 @@ class ProductDetailScreen extends StatelessWidget {
                   // --- Section: Tanggal EXP & PAO ---
                   Text(
                     'Pemantauan Kedaluwarsa & PAO',
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: Theme.of(context).colorScheme.outline,
-                        ),
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
+                      letterSpacing: 0.3,
+                    ),
                   ),
                   const SizedBox(height: 8),
 
@@ -419,21 +416,21 @@ class ProductDetailScreen extends StatelessWidget {
                   // --- Section: Penyimpanan & Jumlah ---
                   Text(
                     'Penyimpanan & Kuantitas',
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: Theme.of(context).colorScheme.outline,
-                        ),
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
+                      letterSpacing: 0.3,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Container(
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF282F3C) : Colors.white,
+                      color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.08)
-                            : Colors.black.withValues(alpha: 0.05),
-                        width: 0.8,
+                        color: isDark ? AppColors.borderDark : AppColors.borderLight,
+                        width: 1,
                       ),
                     ),
                     child: Column(
@@ -445,6 +442,7 @@ class ProductDetailScreen extends StatelessWidget {
                                 ? CupertinoIcons.number
                                 : Icons.numbers_outlined,
                             size: 20,
+                            color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
                           ),
                           title: const Text('Jumlah Stok'),
                           trailing: Text(
@@ -456,9 +454,9 @@ class ProductDetailScreen extends StatelessWidget {
                         ),
                         Divider(
                           height: 1,
-                          thickness: 0.5,
+                          thickness: 1,
                           indent: 52,
-                          color: isDark ? Colors.white12 : Colors.black12,
+                          color: isDark ? AppColors.borderDark : AppColors.borderLight,
                         ),
                         ListTile(
                           dense: true,
@@ -467,6 +465,7 @@ class ProductDetailScreen extends StatelessWidget {
                                 ? CupertinoIcons.location
                                 : Icons.place_outlined,
                             size: 20,
+                            color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
                           ),
                           title: const Text('Lokasi Penyimpanan'),
                           trailing: Text(
@@ -483,21 +482,21 @@ class ProductDetailScreen extends StatelessWidget {
                   // --- Section: Riwayat Pembelian & Catatan ---
                   Text(
                     'Informasi Pembelian & Catatan',
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: Theme.of(context).colorScheme.outline,
-                        ),
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
+                      letterSpacing: 0.3,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Container(
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF282F3C) : Colors.white,
+                      color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.08)
-                            : Colors.black.withValues(alpha: 0.05),
-                        width: 0.8,
+                        color: isDark ? AppColors.borderDark : AppColors.borderLight,
+                        width: 1,
                       ),
                     ),
                     child: Column(
@@ -509,6 +508,7 @@ class ProductDetailScreen extends StatelessWidget {
                                 ? CupertinoIcons.calendar
                                 : Icons.calendar_today_outlined,
                             size: 20,
+                            color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
                           ),
                           title: const Text('Tanggal Pembelian'),
                           trailing: Text(
@@ -519,9 +519,9 @@ class ProductDetailScreen extends StatelessWidget {
                         ),
                         Divider(
                           height: 1,
-                          thickness: 0.5,
+                          thickness: 1,
                           indent: 52,
-                          color: isDark ? Colors.white12 : Colors.black12,
+                          color: isDark ? AppColors.borderDark : AppColors.borderLight,
                         ),
                         ListTile(
                           dense: true,
@@ -530,6 +530,7 @@ class ProductDetailScreen extends StatelessWidget {
                                 ? CupertinoIcons.money_dollar
                                 : Icons.attach_money_outlined,
                             size: 20,
+                            color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
                           ),
                           title: const Text('Harga Pembelian'),
                           trailing: Text(
@@ -543,9 +544,9 @@ class ProductDetailScreen extends StatelessWidget {
                             product.notes!.isNotEmpty) ...[
                           Divider(
                             height: 1,
-                            thickness: 0.5,
+                            thickness: 1,
                             indent: 52,
-                            color: isDark ? Colors.white12 : Colors.black12,
+                            color: isDark ? AppColors.borderDark : AppColors.borderLight,
                           ),
                           ListTile(
                             dense: true,
@@ -554,6 +555,7 @@ class ProductDetailScreen extends StatelessWidget {
                                   ? CupertinoIcons.doc_text
                                   : Icons.notes_outlined,
                               size: 20,
+                              color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
                             ),
                             title: const Text('Catatan'),
                             subtitle: Padding(
@@ -573,12 +575,10 @@ class ProductDetailScreen extends StatelessWidget {
                     width: double.infinity,
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Theme.of(context).colorScheme.error,
+                        foregroundColor: isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626),
                         side: BorderSide(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .error
-                              .withValues(alpha: 0.4),
+                          color: isDark ? const Color(0xFF7F1D1D) : const Color(0xFFFCA5A5),
+                          width: 1,
                         ),
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
@@ -615,23 +615,29 @@ class ProductDetailScreen extends StatelessWidget {
     required String label,
     required Color color,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(6),
+        color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: isDark ? AppColors.borderDark : AppColors.borderLight,
+          width: 1,
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 13, color: color),
-          const SizedBox(width: 5),
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 6),
           Text(
             label,
             style: TextStyle(
               fontSize: 12,
-              fontWeight: FontWeight.w500,
-              color: color,
+              fontWeight: FontWeight.w600,
+              color: isDark ? AppColors.offWhite : const Color(0xFF374151),
             ),
           ),
         ],
@@ -652,13 +658,11 @@ class ProductDetailScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF282F3C) : Colors.white,
+        color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.08)
-              : Colors.black.withValues(alpha: 0.05),
-          width: 0.8,
+          color: isDark ? AppColors.borderDark : AppColors.borderLight,
+          width: 1,
         ),
       ),
       child: Row(
@@ -667,8 +671,12 @@ class ProductDetailScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: iconColor.withValues(alpha: 0.1),
+              color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
               borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: isDark ? AppColors.borderDark : AppColors.borderLight,
+                width: 1,
+              ),
             ),
             child: Icon(icon, color: iconColor, size: 20),
           ),
@@ -681,7 +689,7 @@ class ProductDetailScreen extends StatelessWidget {
                   title,
                   style: TextStyle(
                     fontSize: 12,
-                    color: Theme.of(context).colorScheme.outline,
+                    color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -697,7 +705,7 @@ class ProductDetailScreen extends StatelessWidget {
                   subtitle,
                   style: TextStyle(
                     fontSize: 11,
-                    color: Theme.of(context).colorScheme.outline,
+                    color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
                   ),
                 ),
               ],

@@ -62,23 +62,22 @@ class ProductListCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final dateFormatter = DateFormat('dd MMM yyyy');
     final catColor = _getCategoryColor(product.categoryId);
+    final hasImage = product.imagePath != null && product.imagePath!.isNotEmpty;
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF282F3C) : Colors.white,
-        borderRadius: BorderRadius.circular(isApple ? 12 : 12),
+        color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.07)
-              : Colors.black.withValues(alpha: 0.05),
-          width: 0.8,
+          color: isDark ? AppColors.borderDark : AppColors.borderLight,
+          width: 1,
         ),
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(isApple ? 12 : 12),
+          borderRadius: BorderRadius.circular(12),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(12),
@@ -90,19 +89,16 @@ class ProductListCard extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: catColor.withValues(alpha: 0.1),
+                    color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: isDark
-                          ? Colors.white.withValues(alpha: 0.08)
-                          : Colors.black.withValues(alpha: 0.05),
-                      width: 0.8,
+                      color: isDark ? AppColors.borderDark : AppColors.borderLight,
+                      width: 1,
                     ),
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(9),
-                    child: (product.imagePath != null &&
-                            product.imagePath!.isNotEmpty)
+                    child: hasImage
                         ? Image.file(
                             File(product.imagePath!),
                             width: 44,
@@ -144,7 +140,9 @@ class ProductListCard extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,
-                                color: isDark ? AppColors.offWhite : AppColors.darkCharcoal,
+                                color: isDark
+                                    ? AppColors.offWhite
+                                    : AppColors.darkCharcoal,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -155,15 +153,16 @@ class ProductListCard extends StatelessWidget {
                         ],
                       ),
 
-                      if (product.brand != null && product.brand!.isNotEmpty) ...[
+                      if (product.brand != null &&
+                          product.brand!.isNotEmpty) ...[
                         const SizedBox(height: 2),
                         Text(
                           product.brand!,
                           style: TextStyle(
                             fontSize: 13,
                             color: isDark
-                                ? AppColors.offWhite.withValues(alpha: 0.6)
-                                : AppColors.darkCharcoal.withValues(alpha: 0.6),
+                                ? AppColors.mutedTextDark
+                                : AppColors.mutedTextLight,
                           ),
                         ),
                       ],
@@ -178,45 +177,87 @@ class ProductListCard extends StatelessWidget {
                           if (product.expiryDate != null)
                             _buildDateChip(
                               context: context,
-                              icon: isApple ? CupertinoIcons.calendar : Icons.event_busy_outlined,
-                              label: 'EXP: ${dateFormatter.format(product.expiryDate!)}',
+                              icon: isApple
+                                  ? CupertinoIcons.calendar
+                                  : Icons.event_busy_outlined,
+                              label:
+                                  'EXP: ${dateFormatter.format(product.expiryDate!)}',
                               color: AppColors.primaryBlue,
                             ),
                           if (product.paoValue != null)
                             _buildDateChip(
                               context: context,
-                              icon: isApple ? CupertinoIcons.timer : Icons.timelapse_outlined,
-                              label: 'PAO: ${product.paoValue}${product.paoUnit?.shortLabel ?? "M"}',
+                              icon: isApple
+                                  ? CupertinoIcons.timer
+                                  : Icons.timelapse_outlined,
+                              label:
+                                  'PAO: ${product.paoValue}${product.paoUnit?.shortLabel ?? "M"}',
                               color: AppColors.skincareAndBeauty,
                             ),
                           if (product.openedDate != null)
                             _buildDateChip(
                               context: context,
-                              icon: isApple ? CupertinoIcons.lock_open : Icons.lock_open_outlined,
-                              label: 'Dibuka: ${dateFormatter.format(product.openedDate!)}',
+                              icon: isApple
+                                  ? CupertinoIcons.lock_open
+                                  : Icons.lock_open_outlined,
+                              label:
+                                  'Dibuka: ${dateFormatter.format(product.openedDate!)}',
                               color: AppColors.info,
                             ),
                         ],
                       ),
 
-                      if (product.storageLocation != null &&
-                          product.storageLocation!.isNotEmpty) ...[
+                      // Location & Notes snippet if available
+                      if ((product.storageLocation != null &&
+                              product.storageLocation!.isNotEmpty) ||
+                          (product.quantity != null)) ...[
                         const SizedBox(height: 6),
                         Row(
                           children: [
-                            Icon(
-                              isApple ? CupertinoIcons.location : Icons.place_outlined,
-                              size: 13,
-                              color: Theme.of(context).colorScheme.outline,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              product.storageLocation!,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Theme.of(context).colorScheme.outline,
+                            if (product.storageLocation != null &&
+                                product.storageLocation!.isNotEmpty) ...[
+                              Icon(
+                                isApple
+                                    ? CupertinoIcons.location
+                                    : Icons.location_on_outlined,
+                                size: 12,
+                                color: isDark
+                                    ? AppColors.mutedTextDark
+                                    : AppColors.mutedTextLight,
                               ),
-                            ),
+                              const SizedBox(width: 3),
+                              Text(
+                                product.storageLocation!,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: isDark
+                                      ? AppColors.mutedTextDark
+                                      : AppColors.mutedTextLight,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                            ],
+                            if (product.quantity != null) ...[
+                              Icon(
+                                isApple
+                                    ? CupertinoIcons.cube_box
+                                    : Icons.inventory_outlined,
+                                size: 12,
+                                color: isDark
+                                    ? AppColors.mutedTextDark
+                                    : AppColors.mutedTextLight,
+                              ),
+                              const SizedBox(width: 3),
+                              Text(
+                                '${product.quantity! % 1 == 0 ? product.quantity!.toInt() : product.quantity} ${product.unit ?? "item"}',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: isDark
+                                      ? AppColors.mutedTextDark
+                                      : AppColors.mutedTextLight,
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ],
@@ -230,7 +271,9 @@ class ProductListCard extends StatelessWidget {
                     child: Icon(
                       CupertinoIcons.chevron_right,
                       size: 14,
-                      color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.45),
+                      color: isDark
+                          ? AppColors.mutedTextDark
+                          : AppColors.mutedTextLight,
                     ),
                   ),
               ],
@@ -242,22 +285,44 @@ class ProductListCard extends StatelessWidget {
   }
 
   Widget _buildStatusBadge(BuildContext context, LifecycleStatus status) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isStored = status == LifecycleStatus.stored;
-    final color = isStored ? AppColors.other : AppColors.safe;
+    final dotColor = isStored ? const Color(0xFF9CA3AF) : AppColors.safe;
+    final textColor = isDark
+        ? (isStored ? const Color(0xFFD1D5DB) : const Color(0xFF6EE7B7))
+        : (isStored ? const Color(0xFF374151) : const Color(0xFF065F46));
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(5),
-      ),
-      child: Text(
-        status.displayName,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: color,
+        color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(
+          color: isDark ? AppColors.borderDark : AppColors.borderLight,
+          width: 1,
         ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(
+              color: dotColor,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 5),
+          Text(
+            status.displayName,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: textColor,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -268,23 +333,29 @@ class ProductListCard extends StatelessWidget {
     required String label,
     required Color color,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(4),
+        color: isDark ? AppColors.subtleDark : const Color(0xFFF9FAFB),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(
+          color: isDark ? AppColors.borderDark : AppColors.borderLight,
+          width: 1,
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 11, color: color),
+          Icon(icon, size: 12, color: color),
           const SizedBox(width: 4),
           Text(
             label,
             style: TextStyle(
               fontSize: 11,
-              fontWeight: FontWeight.w500,
-              color: color,
+              fontWeight: FontWeight.w600,
+              color: isDark ? AppColors.offWhite : const Color(0xFF374151),
             ),
           ),
         ],

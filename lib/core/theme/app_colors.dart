@@ -8,6 +8,16 @@ class AppColors {
   static const Color paleSky = Color(0xFF93C5FD);      // #93C5FD
   static const Color offWhite = Color(0xFFF3F4F6);     // #F3F4F6
 
+  // Solid Neutral Surface & Border Colors (Clean Anti-Slop, High Contrast)
+  static const Color surfaceLight = Colors.white;
+  static const Color surfaceDark = Color(0xFF282F3C);
+  static const Color borderLight = Color(0xFFE5E7EB);  // Gray 200
+  static const Color borderDark = Color(0xFF374151);   // Gray 700
+  static const Color subtleLight = Color(0xFFF9FAFB);  // Gray 50
+  static const Color subtleDark = Color(0xFF232935);   // Dark surface container
+  static const Color mutedTextLight = Color(0xFF6B7280); // Gray 500
+  static const Color mutedTextDark = Color(0xFF9CA3AF);  // Gray 400
+
   // Status & Priority Colors (PRD 5.4 & 10.4)
   static const Color expired = Color(0xFFEF4444);      // Red
   static const Color expiringSoon = Color(0xFFF59E0B);  // Amber

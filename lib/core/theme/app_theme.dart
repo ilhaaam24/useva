@@ -30,8 +30,8 @@ class AppTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: BorderSide(
-            color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+          side: const BorderSide(
+            color: AppColors.borderLight,
           ),
         ),
       ),
@@ -40,17 +40,17 @@ class AppTheme {
         fillColor: Colors.white,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: colorScheme.outline),
+          borderSide: const BorderSide(color: AppColors.borderLight),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(
-            color: colorScheme.outlineVariant,
+          borderSide: const BorderSide(
+            color: AppColors.borderLight,
           ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: AppColors.primaryBlue, width: 2),
+          borderSide: const BorderSide(color: AppColors.primaryBlue, width: 1.5),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
@@ -94,8 +94,8 @@ class AppTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: BorderSide(
-            color: colorScheme.outlineVariant.withValues(alpha: 0.4),
+          side: const BorderSide(
+            color: AppColors.borderDark,
           ),
         ),
       ),
@@ -104,17 +104,17 @@ class AppTheme {
         fillColor: const Color(0xFF282F3C),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: colorScheme.outline),
+          borderSide: const BorderSide(color: AppColors.borderDark),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(
-            color: colorScheme.outlineVariant,
+          borderSide: const BorderSide(
+            color: AppColors.borderDark,
           ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.lightBlue, width: 2),
+          borderSide: const BorderSide(color: AppColors.lightBlue, width: 1.5),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
