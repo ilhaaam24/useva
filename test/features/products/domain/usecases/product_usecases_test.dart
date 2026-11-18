@@ -15,6 +15,8 @@ class MockProductRepository extends Mock implements ProductRepository {}
 void main() {
   late MockProductRepository mockRepository;
   late AddProduct addProduct;
+  late UpdateProduct updateProduct;
+  late DeleteProduct deleteProduct;
   late GetAllProducts getAllProducts;
   late GetActiveProducts getActiveProducts;
   late GetProductById getProductById;
@@ -22,6 +24,8 @@ void main() {
   setUp(() {
     mockRepository = MockProductRepository();
     addProduct = AddProduct(mockRepository);
+    updateProduct = UpdateProduct(mockRepository);
+    deleteProduct = DeleteProduct(mockRepository);
     getAllProducts = GetAllProducts(mockRepository);
     getActiveProducts = GetActiveProducts(mockRepository);
     getProductById = GetProductById(mockRepository);
@@ -74,6 +78,25 @@ void main() {
 
     expect(result, equals(testProduct));
     verify(() => mockRepository.getProductById('prod_1')).called(1);
+  });
+
+  test('UpdateProduct executes repository.updateProduct', () async {
+    final updatedProduct = testProduct.copyWith(name: 'Updated Name');
+    when(() => mockRepository.updateProduct(updatedProduct))
+        .thenAnswer((_) async {});
+
+    await updateProduct(updatedProduct);
+
+    verify(() => mockRepository.updateProduct(updatedProduct)).called(1);
+  });
+
+  test('DeleteProduct executes repository.deleteProduct', () async {
+    when(() => mockRepository.deleteProduct('prod_1'))
+        .thenAnswer((_) async {});
+
+    await deleteProduct('prod_1');
+
+    verify(() => mockRepository.deleteProduct('prod_1')).called(1);
   });
 }
 

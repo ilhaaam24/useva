@@ -9,3 +9,4 @@ class DeleteProduct {
     return repository.deleteProduct(id);
   }
 }
+

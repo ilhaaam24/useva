@@ -10,3 +10,4 @@ class UpdateProduct {
     return repository.updateProduct(product);
   }
 }
+
