@@ -38,3 +38,4 @@ class ProductDetailError extends ProductDetailState {
   @override
   List<Object?> get props => [message];
 }
+

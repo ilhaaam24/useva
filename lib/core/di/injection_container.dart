@@ -7,9 +7,11 @@ import '../../features/products/data/datasources/product_local_data_source.dart'
 import '../../features/products/data/repositories/product_repository_impl.dart';
 import '../../features/products/domain/repositories/product_repository.dart';
 import '../../features/products/domain/usecases/add_product.dart';
+import '../../features/products/domain/usecases/delete_product.dart';
 import '../../features/products/domain/usecases/get_active_products.dart';
 import '../../features/products/domain/usecases/get_all_products.dart';
 import '../../features/products/domain/usecases/get_product_by_id.dart';
+import '../../features/products/domain/usecases/update_product.dart';
 import '../../features/products/presentation/bloc/add_product_cubit.dart';
 import '../../features/products/presentation/bloc/product_detail_cubit.dart';
 import '../../features/products/presentation/bloc/product_list_cubit.dart';
@@ -43,6 +45,12 @@ Future<void> init() async {
   // Use cases
   if (!sl.isRegistered<AddProduct>()) {
     sl.registerLazySingleton(() => AddProduct(sl()));
+  }
+  if (!sl.isRegistered<UpdateProduct>()) {
+    sl.registerLazySingleton(() => UpdateProduct(sl()));
+  }
+  if (!sl.isRegistered<DeleteProduct>()) {
+    sl.registerLazySingleton(() => DeleteProduct(sl()));
   }
   if (!sl.isRegistered<GetAllProducts>()) {
     sl.registerLazySingleton(() => GetAllProducts(sl()));

@@ -4,9 +4,11 @@ import 'package:useva/core/constants/enums.dart';
 import 'package:useva/features/products/domain/entities/product.dart';
 import 'package:useva/features/products/domain/repositories/product_repository.dart';
 import 'package:useva/features/products/domain/usecases/add_product.dart';
+import 'package:useva/features/products/domain/usecases/delete_product.dart';
 import 'package:useva/features/products/domain/usecases/get_active_products.dart';
 import 'package:useva/features/products/domain/usecases/get_all_products.dart';
 import 'package:useva/features/products/domain/usecases/get_product_by_id.dart';
+import 'package:useva/features/products/domain/usecases/update_product.dart';
 
 class MockProductRepository extends Mock implements ProductRepository {}
 

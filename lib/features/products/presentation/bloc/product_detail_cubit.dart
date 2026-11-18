@@ -48,3 +48,4 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
     return super.close();
   }
 }
+

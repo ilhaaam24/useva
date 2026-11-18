@@ -1,11 +1,14 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/constants/enums.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/platform_adaptive.dart';
 import '../bloc/product_detail_cubit.dart';
 import '../bloc/product_detail_state.dart';
 
@@ -14,27 +17,45 @@ class ProductDetailScreen extends StatelessWidget {
 
   const ProductDetailScreen({super.key, required this.productId});
 
-  IconData _getCategoryIcon(String? iconName) {
+  IconData _getCategoryIcon(BuildContext context, String? iconName) {
+    final isApple = PlatformAdaptive.isIOS(context);
     switch (iconName) {
       case 'fastfood':
       case 'restaurant':
-        return Icons.restaurant_outlined;
+        return isApple ? CupertinoIcons.cart : Icons.restaurant_outlined;
       case 'spa':
       case 'face':
-        return Icons.spa_outlined;
+        return isApple ? CupertinoIcons.sparkles : Icons.spa_outlined;
       case 'home':
       case 'cleaning_services':
-        return Icons.home_outlined;
+        return isApple ? CupertinoIcons.house : Icons.home_outlined;
       case 'soap':
       case 'sanitizer':
-        return Icons.soap_outlined;
+        return isApple ? CupertinoIcons.drop : Icons.soap_outlined;
       default:
-        return Icons.category_outlined;
+        return isApple ? CupertinoIcons.tag : Icons.category_outlined;
+    }
+  }
+
+  Color _getCategoryColor(String? categoryId) {
+    switch (categoryId) {
+      case 'cat_food_beverage':
+        return AppColors.foodAndBeverage;
+      case 'cat_skincare_beauty':
+        return AppColors.skincareAndBeauty;
+      case 'cat_household':
+        return AppColors.household;
+      case 'cat_personal_care':
+        return AppColors.personalCare;
+      default:
+        return AppColors.other;
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final isApple = PlatformAdaptive.isIOS(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final dateFormatter = DateFormat('dd MMMM yyyy');
     final currencyFormatter = NumberFormat.currency(
       locale: 'id_ID',
@@ -48,13 +69,16 @@ class ProductDetailScreen extends StatelessWidget {
         builder: (context, state) {
           if (state is ProductDetailLoading) {
             return const Scaffold(
-              body: Center(child: CircularProgressIndicator()),
+              body: Center(child: CircularProgressIndicator.adaptive()),
             );
           }
 
           if (state is ProductDetailNotFound) {
             return Scaffold(
-              appBar: AppBar(title: const Text('Detail Produk')),
+              appBar: AppBar(
+                centerTitle: isApple,
+                title: const Text('Detail Produk'),
+              ),
               body: const Center(
                 child: Text('Produk tidak ditemukan atau telah dihapus.'),
               ),
@@ -63,7 +87,10 @@ class ProductDetailScreen extends StatelessWidget {
 
           if (state is ProductDetailError) {
             return Scaffold(
-              appBar: AppBar(title: const Text('Detail Produk')),
+              appBar: AppBar(
+                centerTitle: isApple,
+                title: const Text('Detail Produk'),
+              ),
               body: Center(child: Text(state.message)),
             );
           }
@@ -71,127 +98,151 @@ class ProductDetailScreen extends StatelessWidget {
           if (state is ProductDetailLoaded) {
             final product = state.product;
             final category = state.category;
+            final catColor = _getCategoryColor(product.categoryId);
 
             return Scaffold(
               appBar: AppBar(
+                centerTitle: isApple,
                 title: const Text('Detail Produk'),
                 actions: [
-                  IconButton(
-                    icon: const Icon(Icons.edit_outlined),
-                    tooltip: 'Edit Produk',
-                    onPressed: () {
-                      context.push(AppRouter.editProductPath(product.id));
-                    },
-                  ),
+                  if (isApple)
+                    CupertinoButton(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      onPressed: () {
+                        context.push(AppRouter.editProductPath(product.id));
+                      },
+                      child: const Text('Edit'),
+                    )
+                  else
+                    IconButton(
+                      icon: const Icon(Icons.edit_outlined),
+                      tooltip: 'Edit Produk',
+                      onPressed: () {
+                        context.push(AppRouter.editProductPath(product.id));
+                      },
+                    ),
                 ],
               ),
               body: ListView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
                 children: [
-                  // --- Header Info Card ---
-                  Card(
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      side: BorderSide(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .outlineVariant
-                            .withValues(alpha: 0.5),
+                  // --- Header Surface ---
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: isDark ? const Color(0xFF282F3C) : Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.08)
+                            : Colors.black.withValues(alpha: 0.05),
+                        width: 0.8,
                       ),
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                width: 56,
-                                height: 56,
-                                decoration: BoxDecoration(
-                                  color: AppColors.primaryBlue
-                                      .withValues(alpha: 0.12),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Icon(
-                                  _getCategoryIcon(category?.icon),
-                                  color: AppColors.primaryBlue,
-                                  size: 30,
-                                ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 52,
+                              height: 52,
+                              decoration: BoxDecoration(
+                                color: catColor.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(12),
                               ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
+                              child: Icon(
+                                _getCategoryIcon(context, category?.icon),
+                                color: catColor,
+                                size: 28,
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    product.name,
+                                    style: TextStyle(
+                                      fontSize: 19,
+                                      fontWeight: FontWeight.bold,
+                                      color: isDark
+                                          ? AppColors.offWhite
+                                          : AppColors.darkCharcoal,
+                                    ),
+                                  ),
+                                  if (product.brand != null &&
+                                      product.brand!.isNotEmpty) ...[
+                                    const SizedBox(height: 2),
                                     Text(
-                                      product.name,
-                                      style: const TextStyle(
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.bold,
+                                      product.brand!,
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: isDark
+                                            ? AppColors.offWhite.withValues(
+                                                alpha: 0.6,
+                                              )
+                                            : AppColors.darkCharcoal.withValues(
+                                                alpha: 0.6,
+                                              ),
                                       ),
                                     ),
-                                    if (product.brand != null &&
-                                        product.brand!.isNotEmpty) ...[
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        product.brand!,
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .outline,
-                                        ),
-                                      ),
-                                    ],
                                   ],
-                                ),
+                                ],
                               ),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              Chip(
-                                avatar: Icon(
-                                  _getCategoryIcon(category?.icon),
-                                  size: 16,
-                                ),
-                                label: Text(category?.name ?? 'Kategori Lain'),
-                              ),
-                              Chip(
-                                avatar: const Icon(Icons.info_outline, size: 16),
-                                label: Text(
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            _buildInfoChip(
+                              context: context,
+                              icon: _getCategoryIcon(context, category?.icon),
+                              label: category?.name ?? 'Kategori Lain',
+                              color: catColor,
+                            ),
+                            _buildInfoChip(
+                              context: context,
+                              icon: isApple
+                                  ? CupertinoIcons.info
+                                  : Icons.info_outline,
+                              label:
                                   'Status: ${product.lifecycleStatus.displayName}',
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
+                              color:
+                                  product.lifecycleStatus ==
+                                      LifecycleStatus.stored
+                                  ? AppColors.other
+                                  : AppColors.safe,
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
 
                   const SizedBox(height: 20),
 
-                  // --- Section: Tanggal EXP & PAO (PRD 5.3 & 9.3) ---
+                  // --- Section: Tanggal EXP & PAO ---
                   Text(
                     'Pemantauan Kedaluwarsa & PAO',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.outline,
+                    ),
                   ),
                   const SizedBox(height: 8),
 
                   // EXP Card
                   _buildDetailTile(
                     context: context,
-                    icon: Icons.event_busy_outlined,
+                    icon: isApple
+                        ? CupertinoIcons.calendar_badge_minus
+                        : Icons.event_busy_outlined,
                     iconColor: AppColors.primaryBlue,
                     title: 'Tanggal Kedaluwarsa (EXP)',
                     value: product.expiryDate != null
@@ -204,7 +255,9 @@ class ProductDetailScreen extends StatelessWidget {
                   // PAO Card
                   _buildDetailTile(
                     context: context,
-                    icon: Icons.timelapse_outlined,
+                    icon: isApple
+                        ? CupertinoIcons.timer
+                        : Icons.timelapse_outlined,
                     iconColor: AppColors.skincareAndBeauty,
                     title: 'Period After Opening (PAO)',
                     value: product.paoValue != null
@@ -218,7 +271,9 @@ class ProductDetailScreen extends StatelessWidget {
                   // Opened Date Card
                   _buildDetailTile(
                     context: context,
-                    icon: Icons.lock_open_outlined,
+                    icon: isApple
+                        ? CupertinoIcons.lock_open
+                        : Icons.lock_open_outlined,
                     iconColor: AppColors.info,
                     title: 'Tanggal Dibuka',
                     value: product.openedDate != null
@@ -232,26 +287,33 @@ class ProductDetailScreen extends StatelessWidget {
                   // --- Section: Penyimpanan & Jumlah ---
                   Text(
                     'Penyimpanan & Kuantitas',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.outline,
+                    ),
                   ),
                   const SizedBox(height: 8),
-                  Card(
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
+                  Container(
+                    decoration: BoxDecoration(
+                      color: isDark ? const Color(0xFF282F3C) : Colors.white,
                       borderRadius: BorderRadius.circular(12),
-                      side: BorderSide(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .outlineVariant
-                            .withValues(alpha: 0.5),
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.08)
+                            : Colors.black.withValues(alpha: 0.05),
+                        width: 0.8,
                       ),
                     ),
                     child: Column(
                       children: [
                         ListTile(
-                          leading: const Icon(Icons.numbers_outlined),
+                          dense: true,
+                          leading: Icon(
+                            isApple
+                                ? CupertinoIcons.number
+                                : Icons.numbers_outlined,
+                            size: 20,
+                          ),
                           title: const Text('Jumlah Stok'),
                           trailing: Text(
                             product.quantity != null
@@ -260,9 +322,20 @@ class ProductDetailScreen extends StatelessWidget {
                             style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
-                        const Divider(height: 1),
+                        Divider(
+                          height: 1,
+                          thickness: 0.5,
+                          indent: 52,
+                          color: isDark ? Colors.white12 : Colors.black12,
+                        ),
                         ListTile(
-                          leading: const Icon(Icons.place_outlined),
+                          dense: true,
+                          leading: Icon(
+                            isApple
+                                ? CupertinoIcons.location
+                                : Icons.place_outlined,
+                            size: 20,
+                          ),
                           title: const Text('Lokasi Penyimpanan'),
                           trailing: Text(
                             product.storageLocation ?? 'Belum diatur',
@@ -278,26 +351,33 @@ class ProductDetailScreen extends StatelessWidget {
                   // --- Section: Riwayat Pembelian & Catatan ---
                   Text(
                     'Informasi Pembelian & Catatan',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.outline,
+                    ),
                   ),
                   const SizedBox(height: 8),
-                  Card(
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
+                  Container(
+                    decoration: BoxDecoration(
+                      color: isDark ? const Color(0xFF282F3C) : Colors.white,
                       borderRadius: BorderRadius.circular(12),
-                      side: BorderSide(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .outlineVariant
-                            .withValues(alpha: 0.5),
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.08)
+                            : Colors.black.withValues(alpha: 0.05),
+                        width: 0.8,
                       ),
                     ),
                     child: Column(
                       children: [
                         ListTile(
-                          leading: const Icon(Icons.calendar_today_outlined),
+                          dense: true,
+                          leading: Icon(
+                            isApple
+                                ? CupertinoIcons.calendar
+                                : Icons.calendar_today_outlined,
+                            size: 20,
+                          ),
                           title: const Text('Tanggal Pembelian'),
                           trailing: Text(
                             product.purchaseDate != null
@@ -305,21 +385,45 @@ class ProductDetailScreen extends StatelessWidget {
                                 : '-',
                           ),
                         ),
-                        const Divider(height: 1),
+                        Divider(
+                          height: 1,
+                          thickness: 0.5,
+                          indent: 52,
+                          color: isDark ? Colors.white12 : Colors.black12,
+                        ),
                         ListTile(
-                          leading: const Icon(Icons.attach_money_outlined),
+                          dense: true,
+                          leading: Icon(
+                            isApple
+                                ? CupertinoIcons.money_dollar
+                                : Icons.attach_money_outlined,
+                            size: 20,
+                          ),
                           title: const Text('Harga Pembelian'),
                           trailing: Text(
                             product.purchasePrice != null
-                                ? currencyFormatter.format(product.purchasePrice)
+                                ? currencyFormatter.format(
+                                    product.purchasePrice,
+                                  )
                                 : '-',
                           ),
                         ),
                         if (product.notes != null &&
                             product.notes!.isNotEmpty) ...[
-                          const Divider(height: 1),
+                          Divider(
+                            height: 1,
+                            thickness: 0.5,
+                            indent: 52,
+                            color: isDark ? Colors.white12 : Colors.black12,
+                          ),
                           ListTile(
-                            leading: const Icon(Icons.notes_outlined),
+                            dense: true,
+                            leading: Icon(
+                              isApple
+                                  ? CupertinoIcons.doc_text
+                                  : Icons.notes_outlined,
+                              size: 20,
+                            ),
                             title: const Text('Catatan'),
                             subtitle: Padding(
                               padding: const EdgeInsets.only(top: 4),
@@ -342,6 +446,36 @@ class ProductDetailScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildInfoChip({
+    required BuildContext context,
+    required IconData icon,
+    required String label,
+    required Color color,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: color),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildDetailTile({
     required BuildContext context,
     required IconData icon,
@@ -350,63 +484,63 @@ class ProductDetailScreen extends StatelessWidget {
     required String value,
     required String subtitle,
   }) {
-    return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF282F3C) : Colors.white,
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: Theme.of(context)
-              .colorScheme
-              .outlineVariant
-              .withValues(alpha: 0.5),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.08)
+              : Colors.black.withValues(alpha: 0.05),
+          width: 0.8,
         ),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: iconColor.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(icon, color: iconColor, size: 24),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: iconColor.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(8),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Theme.of(context).colorScheme.outline,
-                    ),
+            child: Icon(icon, color: iconColor, size: 20),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Theme.of(context).colorScheme.outline,
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    value,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  value,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Theme.of(context).colorScheme.outline,
-                    ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: Theme.of(context).colorScheme.outline,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
