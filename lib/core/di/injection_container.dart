@@ -11,6 +11,7 @@ import '../../features/products/domain/usecases/get_active_products.dart';
 import '../../features/products/domain/usecases/get_all_products.dart';
 import '../../features/products/domain/usecases/get_product_by_id.dart';
 import '../../features/products/presentation/bloc/add_product_cubit.dart';
+import '../../features/products/presentation/bloc/product_detail_cubit.dart';
 import '../../features/products/presentation/bloc/product_list_cubit.dart';
 import '../database/app_database.dart';
 
@@ -59,6 +60,14 @@ Future<void> init() async {
   }
   if (!sl.isRegistered<AddProductCubit>()) {
     sl.registerFactory(() => AddProductCubit(addProduct: sl()));
+  }
+  if (!sl.isRegistered<ProductDetailCubit>()) {
+    sl.registerFactory(
+      () => ProductDetailCubit(
+        getProductById: sl(),
+        getCategories: sl(),
+      ),
+    );
   }
 
   // ==========================================
