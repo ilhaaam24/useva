@@ -1,0 +1,99 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
+import '../../features/history/presentation/screens/history_screen.dart';
+import '../../features/products/presentation/screens/add_product_screen.dart';
+import '../../features/products/presentation/screens/edit_product_screen.dart';
+import '../../features/products/presentation/screens/product_detail_screen.dart';
+import '../../features/products/presentation/screens/products_screen.dart';
+import '../../features/settings/presentation/screens/settings_screen.dart';
+import 'main_navigation_shell.dart';
+
+final GlobalKey<NavigatorState> _rootNavigatorKey =
+    GlobalKey<NavigatorState>(debugLabel: 'root');
+
+class AppRouter {
+  static const String home = '/';
+  static const String products = '/products';
+  static const String history = '/history';
+  static const String settings = '/settings';
+  static const String addProduct = '/products/add';
+  static const String productDetail = '/products/:id';
+  static const String editProduct = '/products/:id/edit';
+
+  static String productDetailPath(String id) => '/products/$id';
+  static String editProductPath(String id) => '/products/$id/edit';
+
+  static final GoRouter router = GoRouter(
+    navigatorKey: _rootNavigatorKey,
+    initialLocation: home,
+    routes: [
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return MainNavigationShell(navigationShell: navigationShell);
+        },
+        branches: [
+          // Branch 0: Home / Dashboard
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: home,
+                builder: (context, state) => const DashboardScreen(),
+              ),
+            ],
+          ),
+          // Branch 1: My Products
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: products,
+                builder: (context, state) => const ProductsScreen(),
+              ),
+            ],
+          ),
+          // Branch 2: History
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: history,
+                builder: (context, state) => const HistoryScreen(),
+              ),
+            ],
+          ),
+          // Branch 3: Settings
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: settings,
+                builder: (context, state) => const SettingsScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+      // Full-screen / root routes
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: addProduct,
+        builder: (context, state) => const AddProductScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: productDetail,
+        builder: (context, state) {
+          final id = state.pathParameters['id'] ?? '';
+          return ProductDetailScreen(productId: id);
+        },
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: editProduct,
+        builder: (context, state) {
+          final id = state.pathParameters['id'] ?? '';
+          return EditProductScreen(productId: id);
+        },
+      ),
+    ],
+  );
+}
+
