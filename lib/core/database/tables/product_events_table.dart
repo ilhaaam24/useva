@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import '../../constants/enums.dart';
 import 'products_table.dart';
 
+@DataClassName('ProductEventEntry')
 class ProductEvents extends Table {
   TextColumn get id => text()();
   TextColumn get productId => text().references(Products, #id)();
@@ -13,4 +14,3 @@ class ProductEvents extends Table {
   @override
   Set<Column> get primaryKey => {id};
 }
-

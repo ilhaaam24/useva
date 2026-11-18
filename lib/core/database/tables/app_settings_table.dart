@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+@DataClassName('AppSettingsEntry')
 class AppSettingsTable extends Table {
   TextColumn get id => text()();
   BoolColumn get notificationsEnabled =>
@@ -12,4 +13,3 @@ class AppSettingsTable extends Table {
   @override
   Set<Column> get primaryKey => {id};
 }
-

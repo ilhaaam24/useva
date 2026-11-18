@@ -4,7 +4,7 @@ part of 'app_database.dart';
 
 // ignore_for_file: type=lint
 class $CategoriesTable extends Categories
-    with TableInfo<$CategoriesTable, Category> {
+    with TableInfo<$CategoriesTable, CategoryEntry> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -76,7 +76,7 @@ class $CategoriesTable extends Categories
   static const String $name = 'categories';
   @override
   VerificationContext validateIntegrity(
-    Insertable<Category> instance, {
+    Insertable<CategoryEntry> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -118,9 +118,9 @@ class $CategoriesTable extends Categories
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Category map(Map<String, dynamic> data, {String? tablePrefix}) {
+  CategoryEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return Category(
+    return CategoryEntry(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -150,13 +150,13 @@ class $CategoriesTable extends Categories
   }
 }
 
-class Category extends DataClass implements Insertable<Category> {
+class CategoryEntry extends DataClass implements Insertable<CategoryEntry> {
   final String id;
   final String name;
   final String? icon;
   final bool isDefault;
   final DateTime createdAt;
-  const Category({
+  const CategoryEntry({
     required this.id,
     required this.name,
     this.icon,
@@ -186,12 +186,12 @@ class Category extends DataClass implements Insertable<Category> {
     );
   }
 
-  factory Category.fromJson(
+  factory CategoryEntry.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return Category(
+    return CategoryEntry(
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       icon: serializer.fromJson<String?>(json['icon']),
@@ -211,21 +211,21 @@ class Category extends DataClass implements Insertable<Category> {
     };
   }
 
-  Category copyWith({
+  CategoryEntry copyWith({
     String? id,
     String? name,
     Value<String?> icon = const Value.absent(),
     bool? isDefault,
     DateTime? createdAt,
-  }) => Category(
+  }) => CategoryEntry(
     id: id ?? this.id,
     name: name ?? this.name,
     icon: icon.present ? icon.value : this.icon,
     isDefault: isDefault ?? this.isDefault,
     createdAt: createdAt ?? this.createdAt,
   );
-  Category copyWithCompanion(CategoriesCompanion data) {
-    return Category(
+  CategoryEntry copyWithCompanion(CategoriesCompanion data) {
+    return CategoryEntry(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       icon: data.icon.present ? data.icon.value : this.icon,
@@ -236,7 +236,7 @@ class Category extends DataClass implements Insertable<Category> {
 
   @override
   String toString() {
-    return (StringBuffer('Category(')
+    return (StringBuffer('CategoryEntry(')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('icon: $icon, ')
@@ -251,7 +251,7 @@ class Category extends DataClass implements Insertable<Category> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is Category &&
+      (other is CategoryEntry &&
           other.id == this.id &&
           other.name == this.name &&
           other.icon == this.icon &&
@@ -259,7 +259,7 @@ class Category extends DataClass implements Insertable<Category> {
           other.createdAt == this.createdAt);
 }
 
-class CategoriesCompanion extends UpdateCompanion<Category> {
+class CategoriesCompanion extends UpdateCompanion<CategoryEntry> {
   final Value<String> id;
   final Value<String> name;
   final Value<String?> icon;
@@ -283,7 +283,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name);
-  static Insertable<Category> custom({
+  static Insertable<CategoryEntry> custom({
     Expression<String>? id,
     Expression<String>? name,
     Expression<String>? icon,
@@ -357,7 +357,8 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
   }
 }
 
-class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
+class $ProductsTable extends Products
+    with TableInfo<$ProductsTable, ProductEntry> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -608,7 +609,7 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
   static const String $name = 'products';
   @override
   VerificationContext validateIntegrity(
-    Insertable<Product> instance, {
+    Insertable<ProductEntry> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -742,9 +743,9 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Product map(Map<String, dynamic> data, {String? tablePrefix}) {
+  ProductEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return Product(
+    return ProductEntry(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -847,7 +848,7 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
   );
 }
 
-class Product extends DataClass implements Insertable<Product> {
+class ProductEntry extends DataClass implements Insertable<ProductEntry> {
   final String id;
   final String name;
   final String? brand;
@@ -868,7 +869,7 @@ class Product extends DataClass implements Insertable<Product> {
   final DateTime updatedAt;
   final DateTime? consumedAt;
   final DateTime? discardedAt;
-  const Product({
+  const ProductEntry({
     required this.id,
     required this.name,
     this.brand,
@@ -1001,12 +1002,12 @@ class Product extends DataClass implements Insertable<Product> {
     );
   }
 
-  factory Product.fromJson(
+  factory ProductEntry.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return Product(
+    return ProductEntry(
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       brand: serializer.fromJson<String?>(json['brand']),
@@ -1064,7 +1065,7 @@ class Product extends DataClass implements Insertable<Product> {
     };
   }
 
-  Product copyWith({
+  ProductEntry copyWith({
     String? id,
     String? name,
     Value<String?> brand = const Value.absent(),
@@ -1085,7 +1086,7 @@ class Product extends DataClass implements Insertable<Product> {
     DateTime? updatedAt,
     Value<DateTime?> consumedAt = const Value.absent(),
     Value<DateTime?> discardedAt = const Value.absent(),
-  }) => Product(
+  }) => ProductEntry(
     id: id ?? this.id,
     name: name ?? this.name,
     brand: brand.present ? brand.value : this.brand,
@@ -1111,8 +1112,8 @@ class Product extends DataClass implements Insertable<Product> {
     consumedAt: consumedAt.present ? consumedAt.value : this.consumedAt,
     discardedAt: discardedAt.present ? discardedAt.value : this.discardedAt,
   );
-  Product copyWithCompanion(ProductsCompanion data) {
-    return Product(
+  ProductEntry copyWithCompanion(ProductsCompanion data) {
+    return ProductEntry(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       brand: data.brand.present ? data.brand.value : this.brand,
@@ -1156,7 +1157,7 @@ class Product extends DataClass implements Insertable<Product> {
 
   @override
   String toString() {
-    return (StringBuffer('Product(')
+    return (StringBuffer('ProductEntry(')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('brand: $brand, ')
@@ -1207,7 +1208,7 @@ class Product extends DataClass implements Insertable<Product> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is Product &&
+      (other is ProductEntry &&
           other.id == this.id &&
           other.name == this.name &&
           other.brand == this.brand &&
@@ -1230,7 +1231,7 @@ class Product extends DataClass implements Insertable<Product> {
           other.discardedAt == this.discardedAt);
 }
 
-class ProductsCompanion extends UpdateCompanion<Product> {
+class ProductsCompanion extends UpdateCompanion<ProductEntry> {
   final Value<String> id;
   final Value<String> name;
   final Value<String?> brand;
@@ -1300,7 +1301,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   }) : id = Value(id),
        name = Value(name),
        categoryId = Value(categoryId);
-  static Insertable<Product> custom({
+  static Insertable<ProductEntry> custom({
     Expression<String>? id,
     Expression<String>? name,
     Expression<String>? brand,
@@ -1499,7 +1500,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
 }
 
 class $ProductEventsTable extends ProductEvents
-    with TableInfo<$ProductEventsTable, ProductEvent> {
+    with TableInfo<$ProductEventsTable, ProductEventEntry> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1572,7 +1573,7 @@ class $ProductEventsTable extends ProductEvents
   static const String $name = 'product_events';
   @override
   VerificationContext validateIntegrity(
-    Insertable<ProductEvent> instance, {
+    Insertable<ProductEventEntry> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -1608,9 +1609,9 @@ class $ProductEventsTable extends ProductEvents
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  ProductEvent map(Map<String, dynamic> data, {String? tablePrefix}) {
+  ProductEventEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return ProductEvent(
+    return ProductEventEntry(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -1645,13 +1646,14 @@ class $ProductEventsTable extends ProductEvents
       const EnumNameConverter<EventType>(EventType.values);
 }
 
-class ProductEvent extends DataClass implements Insertable<ProductEvent> {
+class ProductEventEntry extends DataClass
+    implements Insertable<ProductEventEntry> {
   final String id;
   final String productId;
   final EventType eventType;
   final DateTime eventDate;
   final String? note;
-  const ProductEvent({
+  const ProductEventEntry({
     required this.id,
     required this.productId,
     required this.eventType,
@@ -1685,12 +1687,12 @@ class ProductEvent extends DataClass implements Insertable<ProductEvent> {
     );
   }
 
-  factory ProductEvent.fromJson(
+  factory ProductEventEntry.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return ProductEvent(
+    return ProductEventEntry(
       id: serializer.fromJson<String>(json['id']),
       productId: serializer.fromJson<String>(json['productId']),
       eventType: $ProductEventsTable.$convertereventType.fromJson(
@@ -1714,21 +1716,21 @@ class ProductEvent extends DataClass implements Insertable<ProductEvent> {
     };
   }
 
-  ProductEvent copyWith({
+  ProductEventEntry copyWith({
     String? id,
     String? productId,
     EventType? eventType,
     DateTime? eventDate,
     Value<String?> note = const Value.absent(),
-  }) => ProductEvent(
+  }) => ProductEventEntry(
     id: id ?? this.id,
     productId: productId ?? this.productId,
     eventType: eventType ?? this.eventType,
     eventDate: eventDate ?? this.eventDate,
     note: note.present ? note.value : this.note,
   );
-  ProductEvent copyWithCompanion(ProductEventsCompanion data) {
-    return ProductEvent(
+  ProductEventEntry copyWithCompanion(ProductEventsCompanion data) {
+    return ProductEventEntry(
       id: data.id.present ? data.id.value : this.id,
       productId: data.productId.present ? data.productId.value : this.productId,
       eventType: data.eventType.present ? data.eventType.value : this.eventType,
@@ -1739,7 +1741,7 @@ class ProductEvent extends DataClass implements Insertable<ProductEvent> {
 
   @override
   String toString() {
-    return (StringBuffer('ProductEvent(')
+    return (StringBuffer('ProductEventEntry(')
           ..write('id: $id, ')
           ..write('productId: $productId, ')
           ..write('eventType: $eventType, ')
@@ -1754,7 +1756,7 @@ class ProductEvent extends DataClass implements Insertable<ProductEvent> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is ProductEvent &&
+      (other is ProductEventEntry &&
           other.id == this.id &&
           other.productId == this.productId &&
           other.eventType == this.eventType &&
@@ -1762,7 +1764,7 @@ class ProductEvent extends DataClass implements Insertable<ProductEvent> {
           other.note == this.note);
 }
 
-class ProductEventsCompanion extends UpdateCompanion<ProductEvent> {
+class ProductEventsCompanion extends UpdateCompanion<ProductEventEntry> {
   final Value<String> id;
   final Value<String> productId;
   final Value<EventType> eventType;
@@ -1787,7 +1789,7 @@ class ProductEventsCompanion extends UpdateCompanion<ProductEvent> {
   }) : id = Value(id),
        productId = Value(productId),
        eventType = Value(eventType);
-  static Insertable<ProductEvent> custom({
+  static Insertable<ProductEventEntry> custom({
     Expression<String>? id,
     Expression<String>? productId,
     Expression<String>? eventType,
@@ -1864,7 +1866,7 @@ class ProductEventsCompanion extends UpdateCompanion<ProductEvent> {
 }
 
 class $ReminderSettingsTable extends ReminderSettings
-    with TableInfo<$ReminderSettingsTable, ReminderSetting> {
+    with TableInfo<$ReminderSettingsTable, ReminderSettingEntry> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1954,7 +1956,7 @@ class $ReminderSettingsTable extends ReminderSettings
   static const String $name = 'reminder_settings';
   @override
   VerificationContext validateIntegrity(
-    Insertable<ReminderSetting> instance, {
+    Insertable<ReminderSettingEntry> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -2003,9 +2005,9 @@ class $ReminderSettingsTable extends ReminderSettings
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  ReminderSetting map(Map<String, dynamic> data, {String? tablePrefix}) {
+  ReminderSettingEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return ReminderSetting(
+    return ReminderSettingEntry(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -2046,14 +2048,15 @@ class $ReminderSettingsTable extends ReminderSettings
   );
 }
 
-class ReminderSetting extends DataClass implements Insertable<ReminderSetting> {
+class ReminderSettingEntry extends DataClass
+    implements Insertable<ReminderSettingEntry> {
   final String id;
   final String productId;
   final ReminderDateType dateType;
   final int daysBefore;
   final bool isEnabled;
   final int notificationId;
-  const ReminderSetting({
+  const ReminderSettingEntry({
     required this.id,
     required this.productId,
     required this.dateType,
@@ -2088,12 +2091,12 @@ class ReminderSetting extends DataClass implements Insertable<ReminderSetting> {
     );
   }
 
-  factory ReminderSetting.fromJson(
+  factory ReminderSettingEntry.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return ReminderSetting(
+    return ReminderSettingEntry(
       id: serializer.fromJson<String>(json['id']),
       productId: serializer.fromJson<String>(json['productId']),
       dateType: $ReminderSettingsTable.$converterdateType.fromJson(
@@ -2119,14 +2122,14 @@ class ReminderSetting extends DataClass implements Insertable<ReminderSetting> {
     };
   }
 
-  ReminderSetting copyWith({
+  ReminderSettingEntry copyWith({
     String? id,
     String? productId,
     ReminderDateType? dateType,
     int? daysBefore,
     bool? isEnabled,
     int? notificationId,
-  }) => ReminderSetting(
+  }) => ReminderSettingEntry(
     id: id ?? this.id,
     productId: productId ?? this.productId,
     dateType: dateType ?? this.dateType,
@@ -2134,8 +2137,8 @@ class ReminderSetting extends DataClass implements Insertable<ReminderSetting> {
     isEnabled: isEnabled ?? this.isEnabled,
     notificationId: notificationId ?? this.notificationId,
   );
-  ReminderSetting copyWithCompanion(ReminderSettingsCompanion data) {
-    return ReminderSetting(
+  ReminderSettingEntry copyWithCompanion(ReminderSettingsCompanion data) {
+    return ReminderSettingEntry(
       id: data.id.present ? data.id.value : this.id,
       productId: data.productId.present ? data.productId.value : this.productId,
       dateType: data.dateType.present ? data.dateType.value : this.dateType,
@@ -2151,7 +2154,7 @@ class ReminderSetting extends DataClass implements Insertable<ReminderSetting> {
 
   @override
   String toString() {
-    return (StringBuffer('ReminderSetting(')
+    return (StringBuffer('ReminderSettingEntry(')
           ..write('id: $id, ')
           ..write('productId: $productId, ')
           ..write('dateType: $dateType, ')
@@ -2174,7 +2177,7 @@ class ReminderSetting extends DataClass implements Insertable<ReminderSetting> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is ReminderSetting &&
+      (other is ReminderSettingEntry &&
           other.id == this.id &&
           other.productId == this.productId &&
           other.dateType == this.dateType &&
@@ -2183,7 +2186,7 @@ class ReminderSetting extends DataClass implements Insertable<ReminderSetting> {
           other.notificationId == this.notificationId);
 }
 
-class ReminderSettingsCompanion extends UpdateCompanion<ReminderSetting> {
+class ReminderSettingsCompanion extends UpdateCompanion<ReminderSettingEntry> {
   final Value<String> id;
   final Value<String> productId;
   final Value<ReminderDateType> dateType;
@@ -2213,7 +2216,7 @@ class ReminderSettingsCompanion extends UpdateCompanion<ReminderSetting> {
        dateType = Value(dateType),
        daysBefore = Value(daysBefore),
        notificationId = Value(notificationId);
-  static Insertable<ReminderSetting> custom({
+  static Insertable<ReminderSettingEntry> custom({
     Expression<String>? id,
     Expression<String>? productId,
     Expression<String>? dateType,
@@ -2298,7 +2301,7 @@ class ReminderSettingsCompanion extends UpdateCompanion<ReminderSetting> {
 }
 
 class $AppSettingsTableTable extends AppSettingsTable
-    with TableInfo<$AppSettingsTableTable, AppSettingsTableData> {
+    with TableInfo<$AppSettingsTableTable, AppSettingsEntry> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -2364,7 +2367,7 @@ class $AppSettingsTableTable extends AppSettingsTable
   static const String $name = 'app_settings_table';
   @override
   VerificationContext validateIntegrity(
-    Insertable<AppSettingsTableData> instance, {
+    Insertable<AppSettingsEntry> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -2407,9 +2410,9 @@ class $AppSettingsTableTable extends AppSettingsTable
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  AppSettingsTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+  AppSettingsEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return AppSettingsTableData(
+    return AppSettingsEntry(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -2435,13 +2438,13 @@ class $AppSettingsTableTable extends AppSettingsTable
   }
 }
 
-class AppSettingsTableData extends DataClass
-    implements Insertable<AppSettingsTableData> {
+class AppSettingsEntry extends DataClass
+    implements Insertable<AppSettingsEntry> {
   final String id;
   final bool notificationsEnabled;
   final String reminderOffsets;
   final String preferredTime;
-  const AppSettingsTableData({
+  const AppSettingsEntry({
     required this.id,
     required this.notificationsEnabled,
     required this.reminderOffsets,
@@ -2466,12 +2469,12 @@ class AppSettingsTableData extends DataClass
     );
   }
 
-  factory AppSettingsTableData.fromJson(
+  factory AppSettingsEntry.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return AppSettingsTableData(
+    return AppSettingsEntry(
       id: serializer.fromJson<String>(json['id']),
       notificationsEnabled: serializer.fromJson<bool>(
         json['notificationsEnabled'],
@@ -2491,19 +2494,19 @@ class AppSettingsTableData extends DataClass
     };
   }
 
-  AppSettingsTableData copyWith({
+  AppSettingsEntry copyWith({
     String? id,
     bool? notificationsEnabled,
     String? reminderOffsets,
     String? preferredTime,
-  }) => AppSettingsTableData(
+  }) => AppSettingsEntry(
     id: id ?? this.id,
     notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
     reminderOffsets: reminderOffsets ?? this.reminderOffsets,
     preferredTime: preferredTime ?? this.preferredTime,
   );
-  AppSettingsTableData copyWithCompanion(AppSettingsTableCompanion data) {
-    return AppSettingsTableData(
+  AppSettingsEntry copyWithCompanion(AppSettingsTableCompanion data) {
+    return AppSettingsEntry(
       id: data.id.present ? data.id.value : this.id,
       notificationsEnabled: data.notificationsEnabled.present
           ? data.notificationsEnabled.value
@@ -2519,7 +2522,7 @@ class AppSettingsTableData extends DataClass
 
   @override
   String toString() {
-    return (StringBuffer('AppSettingsTableData(')
+    return (StringBuffer('AppSettingsEntry(')
           ..write('id: $id, ')
           ..write('notificationsEnabled: $notificationsEnabled, ')
           ..write('reminderOffsets: $reminderOffsets, ')
@@ -2534,14 +2537,14 @@ class AppSettingsTableData extends DataClass
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is AppSettingsTableData &&
+      (other is AppSettingsEntry &&
           other.id == this.id &&
           other.notificationsEnabled == this.notificationsEnabled &&
           other.reminderOffsets == this.reminderOffsets &&
           other.preferredTime == this.preferredTime);
 }
 
-class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsTableData> {
+class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
   final Value<String> id;
   final Value<bool> notificationsEnabled;
   final Value<String> reminderOffsets;
@@ -2561,7 +2564,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsTableData> {
     this.preferredTime = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id);
-  static Insertable<AppSettingsTableData> custom({
+  static Insertable<AppSettingsEntry> custom({
     Expression<String>? id,
     Expression<bool>? notificationsEnabled,
     Expression<String>? reminderOffsets,
@@ -2671,12 +2674,11 @@ typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
 });
 
 final class $$CategoriesTableReferences
-    extends BaseReferences<_$AppDatabase, $CategoriesTable, Category> {
+    extends BaseReferences<_$AppDatabase, $CategoriesTable, CategoryEntry> {
   $$CategoriesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static MultiTypedResultKey<$ProductsTable, List<Product>> _productsRefsTable(
-    _$AppDatabase db,
-  ) => MultiTypedResultKey.fromTable(
+  static MultiTypedResultKey<$ProductsTable, List<ProductEntry>>
+  _productsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.products,
     aliasName: 'categories__id__products__category_id',
   );
@@ -2844,14 +2846,14 @@ class $$CategoriesTableTableManager
         RootTableManager<
           _$AppDatabase,
           $CategoriesTable,
-          Category,
+          CategoryEntry,
           $$CategoriesTableFilterComposer,
           $$CategoriesTableOrderingComposer,
           $$CategoriesTableAnnotationComposer,
           $$CategoriesTableCreateCompanionBuilder,
           $$CategoriesTableUpdateCompanionBuilder,
-          (Category, $$CategoriesTableReferences),
-          Category,
+          (CategoryEntry, $$CategoriesTableReferences),
+          CategoryEntry,
           PrefetchHooks Function({bool productsRefs})
         > {
   $$CategoriesTableTableManager(_$AppDatabase db, $CategoriesTable table)
@@ -2900,7 +2902,7 @@ class $$CategoriesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$CategoriesTable, Category>(table),
+                  e.readTable<$CategoriesTable, CategoryEntry>(table),
                   $$CategoriesTableReferences(db, table, e),
                 ),
               )
@@ -2914,9 +2916,9 @@ class $$CategoriesTableTableManager
                 return [
                   if (productsRefs)
                     await $_getPrefetchedDataByColumns<
-                      Category,
+                      CategoryEntry,
                       $CategoriesTable,
-                      Product,
+                      ProductEntry,
                       $ProductsTable
                     >(
                       currentTable: table,
@@ -2944,14 +2946,14 @@ typedef $$CategoriesTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
       $CategoriesTable,
-      Category,
+      CategoryEntry,
       $$CategoriesTableFilterComposer,
       $$CategoriesTableOrderingComposer,
       $$CategoriesTableAnnotationComposer,
       $$CategoriesTableCreateCompanionBuilder,
       $$CategoriesTableUpdateCompanionBuilder,
-      (Category, $$CategoriesTableReferences),
-      Category,
+      (CategoryEntry, $$CategoriesTableReferences),
+      CategoryEntry,
       PrefetchHooks Function({bool productsRefs})
     >;
 typedef $$ProductsTableCreateCompanionBuilder = ProductsCompanion Function({
@@ -3002,7 +3004,7 @@ typedef $$ProductsTableUpdateCompanionBuilder = ProductsCompanion Function({
 });
 
 final class $$ProductsTableReferences
-    extends BaseReferences<_$AppDatabase, $ProductsTable, Product> {
+    extends BaseReferences<_$AppDatabase, $ProductsTable, ProductEntry> {
   $$ProductsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static $CategoriesTable _categoryIdTable(_$AppDatabase db) =>
@@ -3022,7 +3024,7 @@ final class $$ProductsTableReferences
     );
   }
 
-  static MultiTypedResultKey<$ProductEventsTable, List<ProductEvent>>
+  static MultiTypedResultKey<$ProductEventsTable, List<ProductEventEntry>>
   _productEventsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.productEvents,
     aliasName: 'products__id__product_events__product_id',
@@ -3040,7 +3042,7 @@ final class $$ProductsTableReferences
     );
   }
 
-  static MultiTypedResultKey<$ReminderSettingsTable, List<ReminderSetting>>
+  static MultiTypedResultKey<$ReminderSettingsTable, List<ReminderSettingEntry>>
   _reminderSettingsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.reminderSettings,
     aliasName: 'products__id__reminder_settings__product_id',
@@ -3531,14 +3533,14 @@ class $$ProductsTableTableManager
         RootTableManager<
           _$AppDatabase,
           $ProductsTable,
-          Product,
+          ProductEntry,
           $$ProductsTableFilterComposer,
           $$ProductsTableOrderingComposer,
           $$ProductsTableAnnotationComposer,
           $$ProductsTableCreateCompanionBuilder,
           $$ProductsTableUpdateCompanionBuilder,
-          (Product, $$ProductsTableReferences),
-          Product,
+          (ProductEntry, $$ProductsTableReferences),
+          ProductEntry,
           PrefetchHooks Function({
             bool categoryId,
             bool productEventsRefs,
@@ -3651,7 +3653,7 @@ class $$ProductsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$ProductsTable, Product>(table),
+                  e.readTable<$ProductsTable, ProductEntry>(table),
                   $$ProductsTableReferences(db, table, e),
                 ),
               )
@@ -3702,9 +3704,9 @@ class $$ProductsTableTableManager
                     return [
                       if (productEventsRefs)
                         await $_getPrefetchedDataByColumns<
-                          Product,
+                          ProductEntry,
                           $ProductsTable,
-                          ProductEvent,
+                          ProductEventEntry,
                           $ProductEventsTable
                         >(
                           currentTable: table,
@@ -3722,9 +3724,9 @@ class $$ProductsTableTableManager
                         ),
                       if (reminderSettingsRefs)
                         await $_getPrefetchedDataByColumns<
-                          Product,
+                          ProductEntry,
                           $ProductsTable,
-                          ReminderSetting,
+                          ReminderSettingEntry,
                           $ReminderSettingsTable
                         >(
                           currentTable: table,
@@ -3752,14 +3754,14 @@ typedef $$ProductsTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
       $ProductsTable,
-      Product,
+      ProductEntry,
       $$ProductsTableFilterComposer,
       $$ProductsTableOrderingComposer,
       $$ProductsTableAnnotationComposer,
       $$ProductsTableCreateCompanionBuilder,
       $$ProductsTableUpdateCompanionBuilder,
-      (Product, $$ProductsTableReferences),
-      Product,
+      (ProductEntry, $$ProductsTableReferences),
+      ProductEntry,
       PrefetchHooks Function({
         bool categoryId,
         bool productEventsRefs,
@@ -3786,7 +3788,8 @@ typedef $$ProductEventsTableUpdateCompanionBuilder =
     });
 
 final class $$ProductEventsTableReferences
-    extends BaseReferences<_$AppDatabase, $ProductEventsTable, ProductEvent> {
+    extends
+        BaseReferences<_$AppDatabase, $ProductEventsTable, ProductEventEntry> {
   $$ProductEventsTableReferences(
     super.$_db,
     super.$_table,
@@ -3968,14 +3971,14 @@ class $$ProductEventsTableTableManager
         RootTableManager<
           _$AppDatabase,
           $ProductEventsTable,
-          ProductEvent,
+          ProductEventEntry,
           $$ProductEventsTableFilterComposer,
           $$ProductEventsTableOrderingComposer,
           $$ProductEventsTableAnnotationComposer,
           $$ProductEventsTableCreateCompanionBuilder,
           $$ProductEventsTableUpdateCompanionBuilder,
-          (ProductEvent, $$ProductEventsTableReferences),
-          ProductEvent,
+          (ProductEventEntry, $$ProductEventsTableReferences),
+          ProductEventEntry,
           PrefetchHooks Function({bool productId})
         > {
   $$ProductEventsTableTableManager(_$AppDatabase db, $ProductEventsTable table)
@@ -4024,7 +4027,7 @@ class $$ProductEventsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$ProductEventsTable, ProductEvent>(table),
+                  e.readTable<$ProductEventsTable, ProductEventEntry>(table),
                   $$ProductEventsTableReferences(db, table, e),
                 ),
               )
@@ -4076,14 +4079,14 @@ typedef $$ProductEventsTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
       $ProductEventsTable,
-      ProductEvent,
+      ProductEventEntry,
       $$ProductEventsTableFilterComposer,
       $$ProductEventsTableOrderingComposer,
       $$ProductEventsTableAnnotationComposer,
       $$ProductEventsTableCreateCompanionBuilder,
       $$ProductEventsTableUpdateCompanionBuilder,
-      (ProductEvent, $$ProductEventsTableReferences),
-      ProductEvent,
+      (ProductEventEntry, $$ProductEventsTableReferences),
+      ProductEventEntry,
       PrefetchHooks Function({bool productId})
     >;
 typedef $$ReminderSettingsTableCreateCompanionBuilder =
@@ -4109,7 +4112,11 @@ typedef $$ReminderSettingsTableUpdateCompanionBuilder =
 
 final class $$ReminderSettingsTableReferences
     extends
-        BaseReferences<_$AppDatabase, $ReminderSettingsTable, ReminderSetting> {
+        BaseReferences<
+          _$AppDatabase,
+          $ReminderSettingsTable,
+          ReminderSettingEntry
+        > {
   $$ReminderSettingsTableReferences(
     super.$_db,
     super.$_table,
@@ -4308,14 +4315,14 @@ class $$ReminderSettingsTableTableManager
         RootTableManager<
           _$AppDatabase,
           $ReminderSettingsTable,
-          ReminderSetting,
+          ReminderSettingEntry,
           $$ReminderSettingsTableFilterComposer,
           $$ReminderSettingsTableOrderingComposer,
           $$ReminderSettingsTableAnnotationComposer,
           $$ReminderSettingsTableCreateCompanionBuilder,
           $$ReminderSettingsTableUpdateCompanionBuilder,
-          (ReminderSetting, $$ReminderSettingsTableReferences),
-          ReminderSetting,
+          (ReminderSettingEntry, $$ReminderSettingsTableReferences),
+          ReminderSettingEntry,
           PrefetchHooks Function({bool productId})
         > {
   $$ReminderSettingsTableTableManager(
@@ -4370,7 +4377,9 @@ class $$ReminderSettingsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$ReminderSettingsTable, ReminderSetting>(table),
+                  e.readTable<$ReminderSettingsTable, ReminderSettingEntry>(
+                    table,
+                  ),
                   $$ReminderSettingsTableReferences(db, table, e),
                 ),
               )
@@ -4422,14 +4431,14 @@ typedef $$ReminderSettingsTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
       $ReminderSettingsTable,
-      ReminderSetting,
+      ReminderSettingEntry,
       $$ReminderSettingsTableFilterComposer,
       $$ReminderSettingsTableOrderingComposer,
       $$ReminderSettingsTableAnnotationComposer,
       $$ReminderSettingsTableCreateCompanionBuilder,
       $$ReminderSettingsTableUpdateCompanionBuilder,
-      (ReminderSetting, $$ReminderSettingsTableReferences),
-      ReminderSetting,
+      (ReminderSettingEntry, $$ReminderSettingsTableReferences),
+      ReminderSettingEntry,
       PrefetchHooks Function({bool productId})
     >;
 typedef $$AppSettingsTableTableCreateCompanionBuilder =
@@ -4542,21 +4551,21 @@ class $$AppSettingsTableTableTableManager
         RootTableManager<
           _$AppDatabase,
           $AppSettingsTableTable,
-          AppSettingsTableData,
+          AppSettingsEntry,
           $$AppSettingsTableTableFilterComposer,
           $$AppSettingsTableTableOrderingComposer,
           $$AppSettingsTableTableAnnotationComposer,
           $$AppSettingsTableTableCreateCompanionBuilder,
           $$AppSettingsTableTableUpdateCompanionBuilder,
           (
-            AppSettingsTableData,
+            AppSettingsEntry,
             BaseReferences<
               _$AppDatabase,
               $AppSettingsTableTable,
-              AppSettingsTableData
+              AppSettingsEntry
             >,
           ),
-          AppSettingsTableData,
+          AppSettingsEntry,
           PrefetchHooks Function()
         > {
   $$AppSettingsTableTableTableManager(
@@ -4603,13 +4612,11 @@ class $$AppSettingsTableTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$AppSettingsTableTable, AppSettingsTableData>(
-                    table,
-                  ),
+                  e.readTable<$AppSettingsTableTable, AppSettingsEntry>(table),
                   BaseReferences<
                     _$AppDatabase,
                     $AppSettingsTableTable,
-                    AppSettingsTableData
+                    AppSettingsEntry
                   >(db, table, e),
                 ),
               )
@@ -4623,21 +4630,17 @@ typedef $$AppSettingsTableTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
       $AppSettingsTableTable,
-      AppSettingsTableData,
+      AppSettingsEntry,
       $$AppSettingsTableTableFilterComposer,
       $$AppSettingsTableTableOrderingComposer,
       $$AppSettingsTableTableAnnotationComposer,
       $$AppSettingsTableTableCreateCompanionBuilder,
       $$AppSettingsTableTableUpdateCompanionBuilder,
       (
-        AppSettingsTableData,
-        BaseReferences<
-          _$AppDatabase,
-          $AppSettingsTableTable,
-          AppSettingsTableData
-        >,
+        AppSettingsEntry,
+        BaseReferences<_$AppDatabase, $AppSettingsTableTable, AppSettingsEntry>,
       ),
-      AppSettingsTableData,
+      AppSettingsEntry,
       PrefetchHooks Function()
     >;
 
