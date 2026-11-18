@@ -4,6 +4,8 @@ import 'package:useva/core/constants/enums.dart';
 import 'package:useva/features/categories/domain/entities/category.dart';
 import 'package:useva/features/categories/domain/usecases/get_categories.dart';
 import 'package:useva/features/products/domain/entities/product.dart';
+import 'package:useva/features/products/domain/entities/product_event.dart';
+import 'package:useva/features/products/domain/usecases/add_product_event.dart';
 import 'package:useva/features/products/domain/usecases/get_product_by_id.dart';
 import 'package:useva/features/products/domain/usecases/update_product.dart';
 import 'package:useva/features/products/presentation/bloc/edit_product_cubit.dart';
@@ -12,6 +14,7 @@ import 'package:useva/features/products/presentation/bloc/edit_product_state.dar
 class MockGetProductById extends Mock implements GetProductById {}
 class MockGetCategories extends Mock implements GetCategories {}
 class MockUpdateProduct extends Mock implements UpdateProduct {}
+class MockAddProductEvent extends Mock implements AddProductEvent {}
 
 void main() {
   late MockGetProductById mockGetProductById;
@@ -27,6 +30,14 @@ void main() {
         categoryId: 'fallback',
         createdAt: DateTime(2026),
         updatedAt: DateTime(2026),
+      ),
+    );
+    registerFallbackValue(
+      ProductEvent(
+        id: 'fallback_evt',
+        productId: 'fallback_prod',
+        eventType: EventType.updated,
+        eventDate: DateTime(2026),
       ),
     );
   });
@@ -117,6 +128,38 @@ void main() {
     );
 
     verify(() => mockUpdateProduct(any())).called(1);
+  });
+
+  test('records EventType.updated event when product update succeeds',
+      () async {
+    final mockAddProductEvent = MockAddProductEvent();
+    final customCubit = EditProductCubit(
+      getProductById: mockGetProductById,
+      getCategories: mockGetCategories,
+      updateProduct: mockUpdateProduct,
+      addProductEvent: mockAddProductEvent,
+    );
+
+    when(() => mockUpdateProduct(any())).thenAnswer((_) async {});
+    when(() => mockAddProductEvent(any())).thenAnswer((_) async {});
+
+    await customCubit.submitUpdate(
+      originalProduct: testProduct,
+      name: 'Susu UHT Vanilla',
+      categoryId: 'cat_food_beverage',
+    );
+
+    expect(customCubit.state, isA<EditProductSuccess>());
+    verify(() => mockUpdateProduct(any())).called(1);
+    verify(() => mockAddProductEvent(any(
+          that: isA<ProductEvent>().having(
+            (e) => e.eventType,
+            'eventType',
+            EventType.updated,
+          ),
+        ))).called(1);
+
+    await customCubit.close();
   });
 }
 

@@ -1,7 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:uuid/uuid.dart';
 import '../../../../core/constants/enums.dart';
 import '../../../categories/domain/usecases/get_categories.dart';
 import '../../domain/entities/product.dart';
+import '../../domain/entities/product_event.dart';
+import '../../domain/usecases/add_product_event.dart';
 import '../../domain/usecases/get_product_by_id.dart';
 import '../../domain/usecases/update_product.dart';
 import 'edit_product_state.dart';
@@ -10,12 +13,17 @@ class EditProductCubit extends Cubit<EditProductState> {
   final GetProductById getProductById;
   final GetCategories getCategories;
   final UpdateProduct updateProduct;
+  final AddProductEvent? addProductEvent;
+  final Uuid uuid;
 
   EditProductCubit({
     required this.getProductById,
     required this.getCategories,
     required this.updateProduct,
-  }) : super(const EditProductInitial());
+    this.addProductEvent,
+    Uuid? uuid,
+  })  : uuid = uuid ?? const Uuid(),
+        super(const EditProductInitial());
 
   Future<void> loadProduct(String productId) async {
     emit(const EditProductLoading());
@@ -38,6 +46,8 @@ class EditProductCubit extends Cubit<EditProductState> {
     required String name,
     required String categoryId,
     String? brand,
+    String? imagePath,
+    bool clearImagePath = false,
     double? quantity,
     String? unit,
     String? storageLocation,
@@ -81,6 +91,8 @@ class EditProductCubit extends Cubit<EditProductState> {
         name: trimmedName,
         categoryId: categoryId.trim(),
         brand: brand?.trim().isEmpty == true ? null : brand?.trim(),
+        imagePath: imagePath,
+        clearImagePath: clearImagePath,
         quantity: quantity,
         unit: unit?.trim().isEmpty == true ? null : unit?.trim(),
         storageLocation:
@@ -97,6 +109,21 @@ class EditProductCubit extends Cubit<EditProductState> {
       );
 
       await updateProduct(updatedProduct);
+
+      if (addProductEvent != null) {
+        try {
+          await addProductEvent!(
+            ProductEvent(
+              id: uuid.v4(),
+              productId: updatedProduct.id,
+              eventType: EventType.updated,
+              eventDate: DateTime.now(),
+              note: 'Informasi produk diperbarui',
+            ),
+          );
+        } catch (_) {}
+      }
+
       emit(EditProductSuccess(updatedProduct));
     } catch (e) {
       emit(EditProductFailure(

@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -84,18 +85,48 @@ class ProductListCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Category Icon Indicator
+                // Category Icon or Image Thumbnail Indicator
                 Container(
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
                     color: catColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(isApple ? 10 : 10),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.08)
+                          : Colors.black.withValues(alpha: 0.05),
+                      width: 0.8,
+                    ),
                   ),
-                  child: Icon(
-                    _getCategoryIcon(context, category?.icon),
-                    color: catColor,
-                    size: 22,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(9),
+                    child: (product.imagePath != null &&
+                            product.imagePath!.isNotEmpty)
+                        ? Image.file(
+                            File(product.imagePath!),
+                            width: 44,
+                            height: 44,
+                            fit: BoxFit.cover,
+                            key: const Key('product_thumbnail_image'),
+                            errorBuilder: (context, error, stackTrace) =>
+                                Center(
+                              child: Icon(
+                                _getCategoryIcon(context, category?.icon),
+                                color: catColor,
+                                size: 22,
+                                key: const Key('product_thumbnail_icon'),
+                              ),
+                            ),
+                          )
+                        : Center(
+                            child: Icon(
+                              _getCategoryIcon(context, category?.icon),
+                              color: catColor,
+                              size: 22,
+                              key: const Key('product_thumbnail_icon'),
+                            ),
+                          ),
                   ),
                 ),
                 const SizedBox(width: 12),

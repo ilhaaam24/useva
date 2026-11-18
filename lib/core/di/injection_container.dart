@@ -3,20 +3,26 @@ import '../../features/categories/data/datasources/category_local_data_source.da
 import '../../features/categories/data/repositories/category_repository_impl.dart';
 import '../../features/categories/domain/repositories/category_repository.dart';
 import '../../features/categories/domain/usecases/get_categories.dart';
+import '../../features/products/data/datasources/product_event_local_data_source.dart';
 import '../../features/products/data/datasources/product_local_data_source.dart';
+import '../../features/products/data/repositories/product_event_repository_impl.dart';
 import '../../features/products/data/repositories/product_repository_impl.dart';
+import '../../features/products/domain/repositories/product_event_repository.dart';
 import '../../features/products/domain/repositories/product_repository.dart';
 import '../../features/products/domain/usecases/add_product.dart';
+import '../../features/products/domain/usecases/add_product_event.dart';
 import '../../features/products/domain/usecases/delete_product.dart';
 import '../../features/products/domain/usecases/get_active_products.dart';
 import '../../features/products/domain/usecases/get_all_products.dart';
 import '../../features/products/domain/usecases/get_product_by_id.dart';
+import '../../features/products/domain/usecases/get_product_events.dart';
 import '../../features/products/domain/usecases/update_product.dart';
 import '../../features/products/presentation/bloc/add_product_cubit.dart';
 import '../../features/products/presentation/bloc/edit_product_cubit.dart';
 import '../../features/products/presentation/bloc/product_detail_cubit.dart';
 import '../../features/products/presentation/bloc/product_list_cubit.dart';
 import '../database/app_database.dart';
+import '../services/image_service.dart';
 
 final sl = GetIt.instance;
 
@@ -27,6 +33,9 @@ Future<void> init() async {
   if (!sl.isRegistered<AppDatabase>()) {
     sl.registerLazySingleton<AppDatabase>(() => AppDatabase());
   }
+  if (!sl.isRegistered<ImageService>()) {
+    sl.registerLazySingleton<ImageService>(() => ImageService());
+  }
 
   // ==========================================
   // Features - Products
@@ -36,10 +45,20 @@ Future<void> init() async {
       () => ProductLocalDataSourceImpl(sl()),
     );
   }
+  if (!sl.isRegistered<ProductEventLocalDataSource>()) {
+    sl.registerLazySingleton<ProductEventLocalDataSource>(
+      () => ProductEventLocalDataSourceImpl(sl()),
+    );
+  }
 
   if (!sl.isRegistered<ProductRepository>()) {
     sl.registerLazySingleton<ProductRepository>(
-      () => ProductRepositoryImpl(sl()),
+      () => ProductRepositoryImpl(sl(), imageService: sl()),
+    );
+  }
+  if (!sl.isRegistered<ProductEventRepository>()) {
+    sl.registerLazySingleton<ProductEventRepository>(
+      () => ProductEventRepositoryImpl(sl()),
     );
   }
 
@@ -62,19 +81,31 @@ Future<void> init() async {
   if (!sl.isRegistered<GetProductById>()) {
     sl.registerLazySingleton(() => GetProductById(sl()));
   }
+  if (!sl.isRegistered<AddProductEvent>()) {
+    sl.registerLazySingleton(() => AddProductEvent(sl()));
+  }
+  if (!sl.isRegistered<GetProductEvents>()) {
+    sl.registerLazySingleton(() => GetProductEvents(sl()));
+  }
 
   // Blocs / Cubits
   if (!sl.isRegistered<ProductListCubit>()) {
     sl.registerFactory(() => ProductListCubit(getActiveProducts: sl()));
   }
   if (!sl.isRegistered<AddProductCubit>()) {
-    sl.registerFactory(() => AddProductCubit(addProduct: sl()));
+    sl.registerFactory(
+      () => AddProductCubit(
+        addProduct: sl(),
+        addProductEvent: sl(),
+      ),
+    );
   }
   if (!sl.isRegistered<ProductDetailCubit>()) {
     sl.registerFactory(
       () => ProductDetailCubit(
         getProductById: sl(),
         getCategories: sl(),
+        deleteProduct: sl(),
       ),
     );
   }
@@ -84,6 +115,7 @@ Future<void> init() async {
         getProductById: sl(),
         getCategories: sl(),
         updateProduct: sl(),
+        addProductEvent: sl(),
       ),
     );
   }

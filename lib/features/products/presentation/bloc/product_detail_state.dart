@@ -39,3 +39,11 @@ class ProductDetailError extends ProductDetailState {
   List<Object?> get props => [message];
 }
 
+class ProductDetailDeleted extends ProductDetailState {
+  final String productName;
+
+  const ProductDetailDeleted(this.productName);
+
+  @override
+  List<Object?> get props => [productName];
+}

@@ -2,11 +2,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:useva/core/constants/enums.dart';
 import 'package:useva/features/products/domain/entities/product.dart';
+import 'package:useva/features/products/domain/entities/product_event.dart';
 import 'package:useva/features/products/domain/usecases/add_product.dart';
+import 'package:useva/features/products/domain/usecases/add_product_event.dart';
 import 'package:useva/features/products/presentation/bloc/add_product_cubit.dart';
 import 'package:useva/features/products/presentation/bloc/add_product_state.dart';
 
 class MockAddProduct extends Mock implements AddProduct {}
+class MockAddProductEvent extends Mock implements AddProductEvent {}
 
 void main() {
   late MockAddProduct mockAddProduct;
@@ -22,6 +25,14 @@ void main() {
         categoryId: 'cat_food_beverage',
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
+      ),
+    );
+    registerFallbackValue(
+      ProductEvent(
+        id: 'fallback_evt',
+        productId: 'fallback_prod',
+        eventType: EventType.created,
+        eventDate: DateTime.now(),
       ),
     );
   });
@@ -179,6 +190,35 @@ void main() {
     );
 
     await expectation;
+  });
+
+  test('records EventType.created event when product is saved successfully',
+      () async {
+    final mockAddProductEvent = MockAddProductEvent();
+    final customCubit = AddProductCubit(
+      addProduct: mockAddProduct,
+      addProductEvent: mockAddProductEvent,
+    );
+
+    when(() => mockAddProduct(any())).thenAnswer((_) async {});
+    when(() => mockAddProductEvent(any())).thenAnswer((_) async {});
+
+    await customCubit.submitProduct(
+      name: 'Moisturizer',
+      categoryId: 'cat_skincare_beauty',
+    );
+
+    expect(customCubit.state, isA<AddProductSuccess>());
+    verify(() => mockAddProduct(any())).called(1);
+    verify(() => mockAddProductEvent(any(
+          that: isA<ProductEvent>().having(
+            (e) => e.eventType,
+            'eventType',
+            EventType.created,
+          ),
+        ))).called(1);
+
+    await customCubit.close();
   });
 }
 

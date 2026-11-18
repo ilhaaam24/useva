@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:useva/core/constants/enums.dart';
 import 'package:useva/core/di/injection_container.dart';
+import 'package:useva/core/services/image_service.dart';
 import 'package:useva/features/categories/domain/entities/category.dart';
 import 'package:useva/features/categories/domain/usecases/get_categories.dart';
 import 'package:useva/features/products/domain/entities/product.dart';
@@ -48,6 +49,10 @@ void main() {
         updateProduct: mockUpdateProduct,
       ),
     );
+
+    if (!sl.isRegistered<ImageService>()) {
+      sl.registerLazySingleton<ImageService>(() => ImageService());
+    }
   });
 
   tearDown(() {
@@ -110,6 +115,7 @@ void main() {
 
     // Verify Title and prefilled content
     expect(find.text('Edit Produk'), findsOneWidget);
+    expect(find.text('Foto Produk (Opsional)'), findsOneWidget);
     expect(find.text('Moisturizing Cream'), findsOneWidget);
     expect(find.text('CeraVe'), findsOneWidget);
     expect(find.text('Simpan Perubahan'), findsOneWidget);

@@ -82,10 +82,11 @@ class PlatformAdaptive {
     String cancelLabel = 'Batal',
     bool isDestructive = false,
   }) async {
+    final isApple = isIOS(context);
     final result = await showAdaptiveDialog<bool>(
       context: context,
       builder: (ctx) {
-        if (isIOS(context)) {
+        if (isApple) {
           return CupertinoAlertDialog(
             title: Text(title),
             content: Text(content),

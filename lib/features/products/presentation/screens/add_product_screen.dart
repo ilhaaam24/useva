@@ -1,11 +1,14 @@
+import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/constants/enums.dart';
 import '../../../../core/di/injection_container.dart';
+import '../../../../core/services/image_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/platform_adaptive.dart';
 import '../../../categories/domain/entities/category.dart';
@@ -38,6 +41,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
   DateTime? _purchaseDate;
   DateTime? _expiryDate;
   DateTime? _openedDate;
+  String? _imagePath;
 
   List<Category> _categories = [];
   bool _isLoadingCategories = true;
@@ -130,6 +134,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
       name: _nameController.text,
       categoryId: _selectedCategoryId ?? '',
       brand: _brandController.text,
+      imagePath: _imagePath,
       quantity: quantity,
       unit: _unitController.text,
       storageLocation: _locationController.text,
@@ -276,6 +281,117 @@ class _AddProductScreenState extends State<AddProductScreen> {
                     .withValues(alpha: 0.5),
               ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickImage() async {
+    final imageService = sl<ImageService>();
+    final action = await imageService.showImageSourceDialog(
+      context,
+      hasExistingImage: _imagePath != null && _imagePath!.isNotEmpty,
+    );
+
+    if (action == null) return;
+
+    if (action == ImageAction.delete) {
+      setState(() => _imagePath = null);
+      return;
+    }
+
+    final source = action == ImageAction.camera
+        ? ImageSource.camera
+        : ImageSource.gallery;
+
+    final picked = await imageService.pickImage(source);
+    if (picked != null) {
+      final savedPath = await imageService.saveProductImage(picked);
+      if (mounted) {
+        setState(() {
+          _imagePath = savedPath;
+        });
+      }
+    }
+  }
+
+  Widget _buildImagePickerTile(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isApple = PlatformAdaptive.isIOS(context);
+    final borderColor = isDark
+        ? Colors.white.withValues(alpha: 0.12)
+        : Colors.black.withValues(alpha: 0.12);
+
+    return _buildLabeledField(
+      context,
+      label: 'Foto Produk (Opsional)',
+      child: InkWell(
+        key: const Key('pick_image_button'),
+        onTap: _pickImage,
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          height: 120,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF282F3C) : Colors.white,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: borderColor),
+          ),
+          child: _imagePath != null && _imagePath!.isNotEmpty
+              ? Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(9),
+                      child: Image.file(
+                        File(_imagePath!),
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) =>
+                            const Center(
+                          child: Icon(Icons.broken_image, size: 36),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      top: 8,
+                      right: 8,
+                      child: GestureDetector(
+                        onTap: () => setState(() => _imagePath = null),
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.6),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.close,
+                            size: 16,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              : Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      isApple ? CupertinoIcons.camera : Icons.camera_alt_outlined,
+                      size: 28,
+                      color: Theme.of(context).colorScheme.outline,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Tambah Foto Produk',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: Theme.of(context).colorScheme.outline,
+                      ),
+                    ),
+                  ],
+                ),
         ),
       ),
     );
@@ -446,6 +562,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
                           : AppColors.darkCharcoal,
                     ),
                   ),
+                  const SizedBox(height: 16),
+
+                  _buildImagePickerTile(context),
                   const SizedBox(height: 16),
 
                   _buildLabeledField(

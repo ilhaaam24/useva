@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:useva/core/constants/enums.dart';
+import 'package:useva/core/services/image_service.dart';
 import 'package:useva/features/products/data/datasources/product_local_data_source.dart';
 import 'package:useva/features/products/data/models/product_model.dart';
 import 'package:useva/features/products/data/repositories/product_repository_impl.dart';
@@ -9,13 +10,20 @@ import 'package:useva/features/products/domain/entities/product.dart';
 class MockProductLocalDataSource extends Mock
     implements ProductLocalDataSource {}
 
+class MockImageService extends Mock implements ImageService {}
+
 void main() {
   late MockProductLocalDataSource mockDataSource;
+  late MockImageService mockImageService;
   late ProductRepositoryImpl repository;
 
   setUp(() {
     mockDataSource = MockProductLocalDataSource();
-    repository = ProductRepositoryImpl(mockDataSource);
+    mockImageService = MockImageService();
+    repository = ProductRepositoryImpl(
+      mockDataSource,
+      imageService: mockImageService,
+    );
     registerFallbackValue(
       ProductModel(
         id: 'fallback',
@@ -32,6 +40,7 @@ void main() {
     id: 'prod_1',
     name: 'Coffee Beans',
     categoryId: 'cat_food_beverage',
+    imagePath: '/path/to/photo.jpg',
     lifecycleStatus: LifecycleStatus.stored,
     createdAt: now,
     updatedAt: now,
@@ -79,22 +88,50 @@ void main() {
     verify(() => mockDataSource.insertProduct(any())).called(1);
   });
 
-  test('updateProduct converts entity to model and updates', () async {
+  test('updateProduct deletes old image when photo changed or removed', () async {
+    final oldModel = ProductModel.fromEntity(testProduct.copyWith(imagePath: '/old/path.jpg'));
+    final updatedProduct = testProduct.copyWith(imagePath: '/new/path.jpg');
+
+    when(() => mockDataSource.getProductById('prod_1'))
+        .thenAnswer((_) async => oldModel);
+    when(() => mockImageService.deleteImage('/old/path.jpg'))
+        .thenAnswer((_) async {});
     when(() => mockDataSource.updateProduct(any()))
         .thenAnswer((_) async {});
 
-    await repository.updateProduct(testProduct);
+    await repository.updateProduct(updatedProduct);
 
+    verify(() => mockImageService.deleteImage('/old/path.jpg')).called(1);
     verify(() => mockDataSource.updateProduct(any())).called(1);
   });
 
-  test('deleteProduct delegates to localDataSource.deleteProduct', () async {
+  test('deleteProduct cleans up image file when product has imagePath', () async {
+    when(() => mockDataSource.getProductById('prod_1'))
+        .thenAnswer((_) async => testProductModel);
+    when(() => mockImageService.deleteImage('/path/to/photo.jpg'))
+        .thenAnswer((_) async {});
     when(() => mockDataSource.deleteProduct('prod_1'))
         .thenAnswer((_) async {});
 
     await repository.deleteProduct('prod_1');
 
+    verify(() => mockImageService.deleteImage('/path/to/photo.jpg')).called(1);
+    verify(() => mockDataSource.deleteProduct('prod_1')).called(1);
+  });
+
+  test('deleteProduct deletes without image cleanup when product has no image', () async {
+    final modelWithoutImage = ProductModel.fromEntity(
+      testProduct.copyWith(clearImagePath: true),
+    );
+
+    when(() => mockDataSource.getProductById('prod_1'))
+        .thenAnswer((_) async => modelWithoutImage);
+    when(() => mockDataSource.deleteProduct('prod_1'))
+        .thenAnswer((_) async {});
+
+    await repository.deleteProduct('prod_1');
+
+    verifyNever(() => mockImageService.deleteImage(any()));
     verify(() => mockDataSource.deleteProduct('prod_1')).called(1);
   });
 }
-

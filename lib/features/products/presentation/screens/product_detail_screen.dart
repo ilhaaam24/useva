@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,6 +10,7 @@ import '../../../../core/di/injection_container.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/platform_adaptive.dart';
+import '../../domain/entities/product.dart';
 import '../bloc/product_detail_cubit.dart';
 import '../bloc/product_detail_state.dart';
 
@@ -52,6 +54,22 @@ class ProductDetailScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _confirmDelete(BuildContext context, Product product) async {
+    final confirmed = await PlatformAdaptive.showConfirmationDialog(
+      context: context,
+      title: 'Hapus Produk',
+      content:
+          'Apakah Anda yakin ingin menghapus produk "${product.name}"? Data yang dihapus tidak dapat dikembalikan.',
+      confirmLabel: 'Hapus',
+      cancelLabel: 'Batal',
+      isDestructive: true,
+    );
+
+    if (confirmed && context.mounted) {
+      await context.read<ProductDetailCubit>().deleteCurrentProduct(product.id);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isApple = PlatformAdaptive.isIOS(context);
@@ -65,7 +83,32 @@ class ProductDetailScreen extends StatelessWidget {
 
     return BlocProvider(
       create: (_) => sl<ProductDetailCubit>()..loadProduct(productId),
-      child: BlocBuilder<ProductDetailCubit, ProductDetailState>(
+      child: BlocConsumer<ProductDetailCubit, ProductDetailState>(
+        listener: (context, state) {
+          if (state is ProductDetailDeleted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content:
+                    Text('Produk "${state.productName}" berhasil dihapus.'),
+                backgroundColor: Theme.of(context).colorScheme.primary,
+              ),
+            );
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            } else {
+              try {
+                context.pop();
+              } catch (_) {}
+            }
+          } else if (state is ProductDetailError) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message),
+                backgroundColor: Theme.of(context).colorScheme.error,
+              ),
+            );
+          }
+        },
         builder: (context, state) {
           if (state is ProductDetailLoading) {
             return const Scaffold(
@@ -105,15 +148,25 @@ class ProductDetailScreen extends StatelessWidget {
                 centerTitle: isApple,
                 title: const Text('Detail Produk'),
                 actions: [
-                  if (isApple)
+                  if (isApple) ...[
                     CupertinoButton(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
                       onPressed: () {
                         context.push(AppRouter.editProductPath(product.id));
                       },
                       child: const Text('Edit'),
-                    )
-                  else
+                    ),
+                    CupertinoButton(
+                      key: const Key('delete_product_button'),
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      onPressed: () => _confirmDelete(context, product),
+                      child: const Icon(
+                        CupertinoIcons.trash,
+                        color: CupertinoColors.destructiveRed,
+                        size: 20,
+                      ),
+                    ),
+                  ] else ...[
                     IconButton(
                       icon: const Icon(Icons.edit_outlined),
                       tooltip: 'Edit Produk',
@@ -121,11 +174,93 @@ class ProductDetailScreen extends StatelessWidget {
                         context.push(AppRouter.editProductPath(product.id));
                       },
                     ),
+                    IconButton(
+                      key: const Key('delete_product_button'),
+                      icon: const Icon(Icons.delete_outline),
+                      tooltip: 'Hapus Produk',
+                      color: Theme.of(context).colorScheme.error,
+                      onPressed: () => _confirmDelete(context, product),
+                    ),
+                  ],
                 ],
               ),
               body: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
                 children: [
+                  // --- Product Photo Hero ---
+                  if (product.imagePath != null &&
+                      product.imagePath!.isNotEmpty) ...[
+                    GestureDetector(
+                      onTap: () {
+                        showDialog(
+                          context: context,
+                          builder: (ctx) => Dialog(
+                            backgroundColor: Colors.transparent,
+                            insetPadding: const EdgeInsets.all(16),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(16),
+                              child: InteractiveViewer(
+                                child: Image.file(
+                                  File(product.imagePath!),
+                                  fit: BoxFit.contain,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        height: 200,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? const Color(0xFF282F3C)
+                              : Colors.grey.shade100,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: isDark
+                              ? Colors.white.withValues(alpha: 0.08)
+                              : Colors.black.withValues(alpha: 0.05),
+                            width: 0.8,
+                          ),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(13),
+                          child: Image.file(
+                            File(product.imagePath!),
+                            fit: BoxFit.cover,
+                            key: const Key('product_detail_image'),
+                            errorBuilder: (context, error, stackTrace) => Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.broken_image_outlined,
+                                    size: 36,
+                                    color: isDark
+                                        ? Colors.white38
+                                        : Colors.black38,
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    'Gambar tidak dapat dimuat',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: isDark
+                                          ? Colors.white38
+                                          : Colors.black38,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+
                   // --- Header Surface ---
                   Container(
                     padding: const EdgeInsets.all(16),
@@ -181,12 +316,10 @@ class ProductDetailScreen extends StatelessWidget {
                                       style: TextStyle(
                                         fontSize: 14,
                                         color: isDark
-                                            ? AppColors.offWhite.withValues(
-                                                alpha: 0.6,
-                                              )
-                                            : AppColors.darkCharcoal.withValues(
-                                                alpha: 0.6,
-                                              ),
+                                            ? AppColors.offWhite
+                                                .withValues(alpha: 0.6)
+                                            : AppColors.darkCharcoal
+                                                .withValues(alpha: 0.6),
                                       ),
                                     ),
                                   ],
@@ -213,8 +346,7 @@ class ProductDetailScreen extends StatelessWidget {
                                   : Icons.info_outline,
                               label:
                                   'Status: ${product.lifecycleStatus.displayName}',
-                              color:
-                                  product.lifecycleStatus ==
+                              color: product.lifecycleStatus ==
                                       LifecycleStatus.stored
                                   ? AppColors.other
                                   : AppColors.safe,
@@ -231,9 +363,9 @@ class ProductDetailScreen extends StatelessWidget {
                   Text(
                     'Pemantauan Kedaluwarsa & PAO',
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.outline,
-                    ),
+                          fontWeight: FontWeight.bold,
+                          color: Theme.of(context).colorScheme.outline,
+                        ),
                   ),
                   const SizedBox(height: 8),
 
@@ -288,9 +420,9 @@ class ProductDetailScreen extends StatelessWidget {
                   Text(
                     'Penyimpanan & Kuantitas',
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.outline,
-                    ),
+                          fontWeight: FontWeight.bold,
+                          color: Theme.of(context).colorScheme.outline,
+                        ),
                   ),
                   const SizedBox(height: 8),
                   Container(
@@ -352,9 +484,9 @@ class ProductDetailScreen extends StatelessWidget {
                   Text(
                     'Informasi Pembelian & Catatan',
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.outline,
-                    ),
+                          fontWeight: FontWeight.bold,
+                          color: Theme.of(context).colorScheme.outline,
+                        ),
                   ),
                   const SizedBox(height: 8),
                   Container(
@@ -402,9 +534,8 @@ class ProductDetailScreen extends StatelessWidget {
                           title: const Text('Harga Pembelian'),
                           trailing: Text(
                             product.purchasePrice != null
-                                ? currencyFormatter.format(
-                                    product.purchasePrice,
-                                  )
+                                ? currencyFormatter
+                                    .format(product.purchasePrice)
                                 : '-',
                           ),
                         ),
@@ -434,6 +565,38 @@ class ProductDetailScreen extends StatelessWidget {
                       ],
                     ),
                   ),
+
+                  const SizedBox(height: 24),
+
+                  // --- Section: Delete Action Button ---
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Theme.of(context).colorScheme.error,
+                        side: BorderSide(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .error
+                              .withValues(alpha: 0.4),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      onPressed: () => _confirmDelete(context, product),
+                      icon: Icon(
+                        isApple ? CupertinoIcons.trash : Icons.delete_outline,
+                        size: 18,
+                      ),
+                      label: const Text(
+                        'Hapus Produk',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ),
+
                   const SizedBox(height: 32),
                 ],
               ),

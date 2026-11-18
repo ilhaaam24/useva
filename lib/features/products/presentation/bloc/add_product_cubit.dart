@@ -2,15 +2,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/constants/enums.dart';
 import '../../domain/entities/product.dart';
+import '../../domain/entities/product_event.dart';
 import '../../domain/usecases/add_product.dart';
+import '../../domain/usecases/add_product_event.dart';
 import 'add_product_state.dart';
 
 class AddProductCubit extends Cubit<AddProductState> {
   final AddProduct addProduct;
+  final AddProductEvent? addProductEvent;
   final Uuid uuid;
 
   AddProductCubit({
     required this.addProduct,
+    this.addProductEvent,
     Uuid? uuid,
   })  : uuid = uuid ?? const Uuid(),
         super(const AddProductInitial());
@@ -94,6 +98,21 @@ class AddProductCubit extends Cubit<AddProductState> {
       );
 
       await addProduct(product);
+
+      if (addProductEvent != null) {
+        try {
+          await addProductEvent!(
+            ProductEvent(
+              id: uuid.v4(),
+              productId: product.id,
+              eventType: EventType.created,
+              eventDate: now,
+              note: 'Produk ditambahkan',
+            ),
+          );
+        } catch (_) {}
+      }
+
       emit(AddProductSuccess(product));
     } catch (e) {
       emit(AddProductFailure('Gagal menyimpan produk: ${e.toString()}'));

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:useva/core/di/injection_container.dart';
+import 'package:useva/core/services/image_service.dart';
 import 'package:useva/features/categories/domain/entities/category.dart';
 import 'package:useva/features/categories/domain/usecases/get_categories.dart';
 import 'package:useva/features/products/domain/usecases/add_product.dart';
@@ -28,6 +29,10 @@ void main() {
       sl.unregister<AddProductCubit>();
     }
     sl.registerFactory(() => AddProductCubit(addProduct: mockAddProduct));
+
+    if (!sl.isRegistered<ImageService>()) {
+      sl.registerLazySingleton<ImageService>(() => ImageService());
+    }
   });
 
   tearDown(() {
@@ -67,6 +72,7 @@ void main() {
 
     // Verify title and main fields
     expect(find.text('Tambah Produk'), findsOneWidget);
+    expect(find.text('Foto Produk (Opsional)'), findsOneWidget);
     expect(find.text('Nama Produk *'), findsOneWidget);
     expect(find.text('Kategori *'), findsOneWidget);
     expect(find.text('Brand / Merek (Opsional)'), findsOneWidget);
