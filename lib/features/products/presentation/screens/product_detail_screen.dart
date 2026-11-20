@@ -14,6 +14,7 @@ import '../../domain/entities/product.dart';
 import '../../domain/services/date_calculation_service.dart';
 import '../bloc/product_detail_cubit.dart';
 import '../bloc/product_detail_state.dart';
+import '../widgets/lifecycle_timeline_widget.dart';
 
 class ProductDetailScreen extends StatelessWidget {
   final String productId;
@@ -73,8 +74,164 @@ class ProductDetailScreen extends StatelessWidget {
       isDestructive: true,
     );
 
-    if (confirmed == true && context.mounted) {
-      context.read<ProductDetailCubit>().deleteCurrentProduct(product.id);
+    if (confirmed && context.mounted) {
+      await context
+          .read<ProductDetailCubit>()
+          .deleteCurrentProduct(product.id);
+    }
+  }
+
+  Future<void> _showMarkOpenedDialog(
+    BuildContext context,
+    Product product,
+  ) async {
+    final cubit = context.read<ProductDetailCubit>();
+    final dateFormatter = DateFormat('dd MMMM yyyy');
+    DateTime selectedDate = now ?? DateTime.now();
+
+    final confirmedDate = await showDialog<DateTime>(
+      context: context,
+      builder: (dialogCtx) {
+        return StatefulBuilder(
+          builder: (ctx, setModalState) {
+            final isDark = Theme.of(ctx).brightness == Brightness.dark;
+            return AlertDialog(
+              title: const Text('Tandai Produk Dibuka'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Pilih tanggal pertama kali kemasan "${product.name}" dibuka. Tanggal PAO akan dihitung otomatis.',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: isDark
+                          ? AppColors.mutedTextDark
+                          : AppColors.mutedTextLight,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  InkWell(
+                    key: const Key('opened_date_picker_row'),
+                    borderRadius: BorderRadius.circular(10),
+                    onTap: () async {
+                      final picked = await PlatformAdaptive.pickDate(
+                        context: ctx,
+                        initialDate: selectedDate,
+                        firstDate: product.purchaseDate ?? DateTime(2000),
+                        lastDate: DateTime(2100),
+                      );
+                      if (picked != null) {
+                        setModalState(() => selectedDate = picked);
+                      }
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? AppColors.subtleDark
+                            : AppColors.subtleLight,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: isDark
+                              ? AppColors.borderDark
+                              : AppColors.borderLight,
+                          width: 1,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.calendar_today_outlined,
+                            size: 18,
+                            color: AppColors.primaryBlue,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              dateFormatter.format(selectedDate),
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            'Ubah',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: isDark
+                                  ? AppColors.lightBlue
+                                  : AppColors.primaryBlue,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogCtx).pop(null),
+                  child: const Text('Batal'),
+                ),
+                FilledButton(
+                  key: const Key('confirm_mark_opened_button'),
+                  onPressed: () => Navigator.of(dialogCtx).pop(selectedDate),
+                  child: const Text('Tandai Dibuka'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    if (confirmedDate != null && context.mounted) {
+      await cubit.markAsOpened(openedDate: confirmedDate);
+    }
+  }
+
+  Future<void> _confirmMarkConsumed(
+    BuildContext context,
+    Product product,
+  ) async {
+    final confirmed = await PlatformAdaptive.showConfirmationDialog(
+      context: context,
+      title: 'Tandai Produk Habis',
+      content:
+          'Tandai "${product.name}" sebagai sudah habis digunakan (Consumed)? Produk akan dipindahkan ke halaman History.',
+      confirmLabel: 'Tandai Habis',
+      cancelLabel: 'Batal',
+      isDestructive: false,
+    );
+
+    if (confirmed && context.mounted) {
+      await context.read<ProductDetailCubit>().markAsConsumed();
+    }
+  }
+
+  Future<void> _confirmMarkDiscarded(
+    BuildContext context,
+    Product product,
+  ) async {
+    final confirmed = await PlatformAdaptive.showConfirmationDialog(
+      context: context,
+      title: 'Tandai Produk Dibuang',
+      content:
+          'Tandai "${product.name}" sebagai dibuang (Discarded)? Produk akan dipindahkan ke halaman History.',
+      confirmLabel: 'Buang Produk',
+      cancelLabel: 'Batal',
+      isDestructive: true,
+    );
+
+    if (confirmed && context.mounted) {
+      await context.read<ProductDetailCubit>().markAsDiscarded();
     }
   }
 
@@ -107,6 +264,15 @@ class ProductDetailScreen extends StatelessWidget {
                 context.pop();
               } catch (_) {}
             }
+          } else if (state is ProductDetailLoaded &&
+              state.actionMessage != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.actionMessage!),
+                backgroundColor:
+                    isDark ? AppColors.surfaceDark : AppColors.darkCharcoal,
+              ),
+            );
           } else if (state is ProductDetailError) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -367,6 +533,17 @@ class ProductDetailScreen extends StatelessWidget {
                         ),
                       ],
                     ),
+                  ),
+
+                    const SizedBox(height: 20),
+
+                  // --- Section: Aksi Siklus Hidup (Task 6.7 & 6.8) ---
+                  _buildLifecycleActionSection(
+                    context: context,
+                    product: product,
+                    dateFormatter: dateFormatter,
+                    isApple: isApple,
+                    isDark: isDark,
                   ),
 
                   const SizedBox(height: 20),
@@ -643,6 +820,26 @@ class ProductDetailScreen extends StatelessWidget {
                     ),
                   ),
 
+                  const SizedBox(height: 20),
+
+                  // --- Section: Lifecycle Timeline (Task 6.11) ---
+                  Text(
+                    'Riwayat Siklus Hidup',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: isDark
+                          ? AppColors.mutedTextDark
+                          : AppColors.mutedTextLight,
+                      letterSpacing: 0.3,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  LifecycleTimelineWidget(
+                    product: product,
+                    events: state.events,
+                  ),
+
                   const SizedBox(height: 24),
 
                   // --- Section: Delete Action Button ---
@@ -681,6 +878,185 @@ class ProductDetailScreen extends StatelessWidget {
           return const SizedBox.shrink();
         },
       ),
+    );
+  }
+
+  Widget _buildLifecycleActionSection({
+    required BuildContext context,
+    required Product product,
+    required DateFormat dateFormatter,
+    required bool isApple,
+    required bool isDark,
+  }) {
+    if (!product.isActive) {
+      final isConsumed = product.lifecycleStatus == LifecycleStatus.consumed;
+      final completedDate = isConsumed
+          ? (product.consumedAt ?? product.updatedAt)
+          : (product.discardedAt ?? product.updatedAt);
+
+      final bgColor = isConsumed
+          ? (isDark ? const Color(0xFF142921) : const Color(0xFFECFDF5))
+          : (isDark ? const Color(0xFF2D1A1E) : const Color(0xFFFEF2F2));
+      final borderColor = isConsumed
+          ? (isDark ? const Color(0xFF065F46) : const Color(0xFFA7F3D0))
+          : (isDark ? const Color(0xFF991B1B) : const Color(0xFFFCA5A5));
+      final textColor = isConsumed
+          ? (isDark ? const Color(0xFF6EE7B7) : const Color(0xFF065F46))
+          : (isDark ? const Color(0xFFFCA5A5) : const Color(0xFFB91C1C));
+
+      return Container(
+        key: const Key('lifecycle_completed_banner'),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: borderColor, width: 1),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              isConsumed
+                  ? (isApple
+                      ? CupertinoIcons.check_mark_circled_solid
+                      : Icons.check_circle_outline)
+                  : (isApple
+                      ? CupertinoIcons.xmark_circle_fill
+                      : Icons.cancel_outlined),
+              size: 20,
+              color: textColor,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                isConsumed
+                    ? 'Produk telah ditandai Habis pada ${dateFormatter.format(completedDate)}'
+                    : 'Produk telah ditandai Dibuang pada ${dateFormatter.format(completedDate)}',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: textColor,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      key: const Key('lifecycle_actions_section'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Aksi Siklus Hidup',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
+            letterSpacing: 0.3,
+          ),
+        ),
+        const SizedBox(height: 8),
+        if (product.isStored) ...[
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              key: const Key('mark_as_opened_button'),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primaryBlue,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 13),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              onPressed: () => _showMarkOpenedDialog(context, product),
+              icon: Icon(
+                isApple ? CupertinoIcons.lock_open : Icons.lock_open_outlined,
+                size: 18,
+              ),
+              label: const Text(
+                'Tandai Dibuka',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                key: const Key('mark_as_consumed_button'),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: isDark
+                      ? AppColors.surfaceDark
+                      : AppColors.surfaceLight,
+                  foregroundColor: isDark
+                      ? const Color(0xFF6EE7B7)
+                      : const Color(0xFF065F46),
+                  side: BorderSide(
+                    color: isDark
+                        ? const Color(0xFF065F46)
+                        : const Color(0xFFA7F3D0),
+                    width: 1,
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                onPressed: () => _confirmMarkConsumed(context, product),
+                icon: Icon(
+                  isApple
+                      ? CupertinoIcons.check_mark_circled
+                      : Icons.check_circle_outline,
+                  size: 18,
+                ),
+                label: const Text(
+                  'Tandai Habis',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: OutlinedButton.icon(
+                key: const Key('mark_as_discarded_button'),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: isDark
+                      ? AppColors.surfaceDark
+                      : AppColors.surfaceLight,
+                  foregroundColor: isDark
+                      ? const Color(0xFFFCA5A5)
+                      : const Color(0xFFB91C1C),
+                  side: BorderSide(
+                    color: isDark
+                        ? const Color(0xFF991B1B)
+                        : const Color(0xFFFCA5A5),
+                    width: 1,
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                onPressed: () => _confirmMarkDiscarded(context, product),
+                icon: Icon(
+                  isApple
+                      ? CupertinoIcons.xmark_circle
+                      : Icons.delete_sweep_outlined,
+                  size: 18,
+                ),
+                label: const Text(
+                  'Buang Produk',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 

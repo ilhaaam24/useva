@@ -100,8 +100,8 @@ class DashboardCubit extends Cubit<DashboardState> {
   }
 
   @override
-  Future<void> close() async {
-    await _subscription?.cancel();
+  Future<void> close() {
+    unawaited(_subscription?.cancel());
     return super.close();
   }
 }

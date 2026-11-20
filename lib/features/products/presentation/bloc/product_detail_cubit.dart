@@ -2,41 +2,73 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../categories/domain/usecases/get_categories.dart';
+import '../../domain/entities/product.dart';
+import '../../domain/entities/product_event.dart';
 import '../../domain/usecases/delete_product.dart';
 import '../../domain/usecases/get_product_by_id.dart';
+import '../../domain/usecases/get_product_events.dart';
+import '../../domain/usecases/mark_product_as_consumed.dart';
+import '../../domain/usecases/mark_product_as_discarded.dart';
+import '../../domain/usecases/mark_product_as_opened.dart';
 import 'product_detail_state.dart';
 
 class ProductDetailCubit extends Cubit<ProductDetailState> {
   final GetProductById getProductById;
   final GetCategories getCategories;
   final DeleteProduct deleteProduct;
-  StreamSubscription? _subscription;
+  final GetProductEvents? getProductEvents;
+  final MarkProductAsOpened? markProductAsOpened;
+  final MarkProductAsConsumed? markProductAsConsumed;
+  final MarkProductAsDiscarded? markProductAsDiscarded;
+
+  StreamSubscription<Product?>? _productSubscription;
+  StreamSubscription<List<ProductEvent>>? _eventsSubscription;
+
+  List<Category> _categories = const [];
+  Product? _currentProduct;
+  List<ProductEvent> _currentEvents = const [];
+  String? _pendingActionMessage;
 
   ProductDetailCubit({
     required this.getProductById,
     required this.getCategories,
     required this.deleteProduct,
+    this.getProductEvents,
+    this.markProductAsOpened,
+    this.markProductAsConsumed,
+    this.markProductAsDiscarded,
   }) : super(const ProductDetailLoading());
 
-  void loadProduct(String productId) async {
+  Future<void> loadProduct(String productId) async {
     emit(const ProductDetailLoading());
-    _subscription?.cancel();
+    await _productSubscription?.cancel();
+    await _eventsSubscription?.cancel();
 
-    List<Category> categories = [];
     try {
-      categories = await getCategories();
-    } catch (_) {}
+      _categories = await getCategories();
+    } catch (_) {
+      _categories = const [];
+    }
 
-    _subscription = getProductById.watch(productId).listen(
+    if (getProductEvents != null) {
+      _eventsSubscription = getProductEvents!.watch(productId).listen(
+        (events) {
+          _currentEvents = events;
+          if (_currentProduct != null) {
+            _emitLoaded(_currentProduct!);
+          }
+        },
+        onError: (_) {},
+      );
+    }
+
+    _productSubscription = getProductById.watch(productId).listen(
       (product) {
+        _currentProduct = product;
         if (product == null) {
           emit(const ProductDetailNotFound());
         } else {
-          final category = categories.cast<Category?>().firstWhere(
-                (c) => c?.id == product.categoryId,
-                orElse: () => null,
-              );
-          emit(ProductDetailLoaded(product: product, category: category));
+          _emitLoaded(product);
         }
       },
       onError: (error) {
@@ -45,13 +77,86 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
     );
   }
 
+  void _emitLoaded(Product product) {
+    final category = _categories.cast<Category?>().firstWhere(
+          (c) => c?.id == product.categoryId,
+          orElse: () => null,
+        );
+    final message = _pendingActionMessage;
+    _pendingActionMessage = null;
+    emit(
+      ProductDetailLoaded(
+        product: product,
+        category: category,
+        events: _currentEvents,
+        actionMessage: message,
+      ),
+    );
+  }
+
+  Future<void> markAsOpened({DateTime? openedDate}) async {
+    final current = state;
+    if (current is! ProductDetailLoaded || markProductAsOpened == null) return;
+    try {
+      _pendingActionMessage = 'Produk ditandai sedang digunakan (In Use)';
+      final updated = await markProductAsOpened!(
+        current.product,
+        openedDate: openedDate,
+      );
+      _currentProduct = updated;
+      _emitLoaded(updated);
+    } catch (e) {
+      _pendingActionMessage = null;
+      emit(ProductDetailError(e.toString()));
+    }
+  }
+
+  Future<void> markAsConsumed({String? note}) async {
+    final current = state;
+    if (current is! ProductDetailLoaded || markProductAsConsumed == null) {
+      return;
+    }
+    try {
+      _pendingActionMessage = 'Produk ditandai telah habis (Consumed)';
+      final updated = await markProductAsConsumed!(
+        current.product,
+        note: note,
+      );
+      _currentProduct = updated;
+      _emitLoaded(updated);
+    } catch (e) {
+      _pendingActionMessage = null;
+      emit(ProductDetailError(e.toString()));
+    }
+  }
+
+  Future<void> markAsDiscarded({String? note}) async {
+    final current = state;
+    if (current is! ProductDetailLoaded || markProductAsDiscarded == null) {
+      return;
+    }
+    try {
+      _pendingActionMessage = 'Produk ditandai telah dibuang (Discarded)';
+      final updated = await markProductAsDiscarded!(
+        current.product,
+        note: note,
+      );
+      _currentProduct = updated;
+      _emitLoaded(updated);
+    } catch (e) {
+      _pendingActionMessage = null;
+      emit(ProductDetailError(e.toString()));
+    }
+  }
+
   Future<void> deleteCurrentProduct(String productId) async {
     try {
       final currentState = state;
       final productName = currentState is ProductDetailLoaded
           ? currentState.product.name
           : 'Produk';
-      _subscription?.cancel();
+      unawaited(_productSubscription?.cancel());
+      unawaited(_eventsSubscription?.cancel());
       await deleteProduct(productId);
       emit(ProductDetailDeleted(productName));
     } catch (e) {
@@ -61,7 +166,8 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
 
   @override
   Future<void> close() {
-    _subscription?.cancel();
+    unawaited(_productSubscription?.cancel());
+    unawaited(_eventsSubscription?.cancel());
     return super.close();
   }
 }

@@ -13,6 +13,12 @@ abstract class ProductRepository {
   /// Mendengarkan perubahan produk aktif secara reaktif
   Stream<List<Product>> watchActiveProducts();
 
+  /// Mendapatkan semua produk riwayat (status consumed atau discarded)
+  Future<List<Product>> getHistoryProducts();
+
+  /// Mendengarkan perubahan produk riwayat secara reaktif
+  Stream<List<Product>> watchHistoryProducts();
+
   /// Mengambil detail satu produk berdasarkan ID
   Future<Product?> getProductById(String id);
 

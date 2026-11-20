@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../domain/entities/product.dart';
+import '../../domain/entities/product_event.dart';
 
 abstract class ProductDetailState extends Equatable {
   const ProductDetailState();
@@ -16,14 +17,18 @@ class ProductDetailLoading extends ProductDetailState {
 class ProductDetailLoaded extends ProductDetailState {
   final Product product;
   final Category? category;
+  final List<ProductEvent> events;
+  final String? actionMessage;
 
   const ProductDetailLoaded({
     required this.product,
     this.category,
+    this.events = const [],
+    this.actionMessage,
   });
 
   @override
-  List<Object?> get props => [product, category];
+  List<Object?> get props => [product, category, events, actionMessage];
 }
 
 class ProductDetailNotFound extends ProductDetailState {

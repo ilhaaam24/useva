@@ -8,6 +8,8 @@ abstract class ProductLocalDataSource {
   Stream<List<ProductModel>> watchAllProducts();
   Future<List<ProductModel>> getActiveProducts();
   Stream<List<ProductModel>> watchActiveProducts();
+  Future<List<ProductModel>> getHistoryProducts();
+  Stream<List<ProductModel>> watchHistoryProducts();
   Future<ProductModel?> getProductById(String id);
   Stream<ProductModel?> watchProductById(String id);
   Future<void> insertProduct(ProductModel product);
@@ -67,6 +69,35 @@ class ProductLocalDataSourceImpl implements ProductLocalDataSource {
   }
 
   @override
+  Future<List<ProductModel>> getHistoryProducts() async {
+    final query = db.select(db.products)
+      ..where(
+        (t) => t.lifecycleStatus.isInValues([
+          LifecycleStatus.consumed,
+          LifecycleStatus.discarded,
+        ]),
+      )
+      ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]);
+    final entries = await query.get();
+    return entries.map(ProductModel.fromEntry).toList();
+  }
+
+  @override
+  Stream<List<ProductModel>> watchHistoryProducts() {
+    final query = db.select(db.products)
+      ..where(
+        (t) => t.lifecycleStatus.isInValues([
+          LifecycleStatus.consumed,
+          LifecycleStatus.discarded,
+        ]),
+      )
+      ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]);
+    return query
+        .watch()
+        .map((entries) => entries.map(ProductModel.fromEntry).toList());
+  }
+
+  @override
   Future<ProductModel?> getProductById(String id) async {
     final query = db.select(db.products)..where((t) => t.id.equals(id));
     final entry = await query.getSingleOrNull();
@@ -93,6 +124,8 @@ class ProductLocalDataSourceImpl implements ProductLocalDataSource {
 
   @override
   Future<void> deleteProduct(String id) async {
+    await (db.delete(db.productEvents)..where((t) => t.productId.equals(id)))
+        .go();
     await (db.delete(db.products)..where((t) => t.id.equals(id))).go();
   }
 }

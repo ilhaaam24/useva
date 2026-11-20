@@ -9,6 +9,8 @@ import '../../features/dashboard/domain/usecases/get_attention_products.dart';
 import '../../features/dashboard/domain/usecases/get_dashboard_summary.dart';
 import '../../features/dashboard/domain/usecases/get_upcoming_products.dart';
 import '../../features/dashboard/presentation/bloc/dashboard_cubit.dart';
+import '../../features/history/domain/usecases/get_history_products.dart';
+import '../../features/history/presentation/bloc/history_cubit.dart';
 import '../../features/products/data/datasources/product_event_local_data_source.dart';
 import '../../features/products/data/datasources/product_local_data_source.dart';
 import '../../features/products/data/repositories/product_event_repository_impl.dart';
@@ -23,6 +25,9 @@ import '../../features/products/domain/usecases/get_active_products.dart';
 import '../../features/products/domain/usecases/get_all_products.dart';
 import '../../features/products/domain/usecases/get_product_by_id.dart';
 import '../../features/products/domain/usecases/get_product_events.dart';
+import '../../features/products/domain/usecases/mark_product_as_consumed.dart';
+import '../../features/products/domain/usecases/mark_product_as_discarded.dart';
+import '../../features/products/domain/usecases/mark_product_as_opened.dart';
 import '../../features/products/domain/usecases/update_product.dart';
 import '../../features/products/presentation/bloc/add_product_cubit.dart';
 import '../../features/products/presentation/bloc/edit_product_cubit.dart';
@@ -99,6 +104,31 @@ Future<void> init() async {
   if (!sl.isRegistered<GetProductEvents>()) {
     sl.registerLazySingleton(() => GetProductEvents(sl()));
   }
+  if (!sl.isRegistered<MarkProductAsOpened>()) {
+    sl.registerLazySingleton(
+      () => MarkProductAsOpened(
+        productRepository: sl(),
+        productEventRepository: sl(),
+        dateCalculationService: sl(),
+      ),
+    );
+  }
+  if (!sl.isRegistered<MarkProductAsConsumed>()) {
+    sl.registerLazySingleton(
+      () => MarkProductAsConsumed(
+        productRepository: sl(),
+        productEventRepository: sl(),
+      ),
+    );
+  }
+  if (!sl.isRegistered<MarkProductAsDiscarded>()) {
+    sl.registerLazySingleton(
+      () => MarkProductAsDiscarded(
+        productRepository: sl(),
+        productEventRepository: sl(),
+      ),
+    );
+  }
 
   // Blocs / Cubits
   if (!sl.isRegistered<ProductListCubit>()) {
@@ -118,6 +148,10 @@ Future<void> init() async {
         getProductById: sl(),
         getCategories: sl(),
         deleteProduct: sl(),
+        getProductEvents: sl(),
+        markProductAsOpened: sl(),
+        markProductAsConsumed: sl(),
+        markProductAsDiscarded: sl(),
       ),
     );
   }
@@ -178,6 +212,21 @@ Future<void> init() async {
         getDashboardSummary: sl(),
         getAttentionProducts: sl(),
         getUpcomingProducts: sl(),
+        getCategories: sl(),
+      ),
+    );
+  }
+
+  // ==========================================
+  // Features - History
+  // ==========================================
+  if (!sl.isRegistered<GetHistoryProducts>()) {
+    sl.registerLazySingleton(() => GetHistoryProducts(sl()));
+  }
+  if (!sl.isRegistered<HistoryCubit>()) {
+    sl.registerFactory(
+      () => HistoryCubit(
+        getHistoryProducts: sl(),
         getCategories: sl(),
       ),
     );

@@ -31,6 +31,16 @@ class ProductRepositoryImpl implements ProductRepository {
   }
 
   @override
+  Future<List<Product>> getHistoryProducts() async {
+    return await localDataSource.getHistoryProducts();
+  }
+
+  @override
+  Stream<List<Product>> watchHistoryProducts() {
+    return localDataSource.watchHistoryProducts();
+  }
+
+  @override
   Future<Product?> getProductById(String id) async {
     return await localDataSource.getProductById(id);
   }
