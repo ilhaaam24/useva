@@ -124,8 +124,8 @@ class ReminderService {
 
     final scheduledRecords = <ReminderSetting>[];
 
-    // 1. Schedule EXP reminders separately if expiryDate exists
-    if (product.expiryDate != null) {
+    // 1. Schedule EXP reminders separately if enabled and expiryDate exists
+    if (settings.expRemindersEnabled && product.expiryDate != null) {
       await _scheduleForDate(
         product: product,
         targetDate: product.expiryDate!,
@@ -138,10 +138,10 @@ class ReminderService {
       );
     }
 
-    // 2. Schedule PAO reminders separately if openedDate + PAO exist
+    // 2. Schedule PAO reminders separately if enabled and openedDate + PAO exist
     final paoEndDate =
         dateCalculationService.calculatePaoEndDateForProduct(product);
-    if (paoEndDate != null) {
+    if (settings.paoRemindersEnabled && paoEndDate != null) {
       await _scheduleForDate(
         product: product,
         targetDate: paoEndDate,

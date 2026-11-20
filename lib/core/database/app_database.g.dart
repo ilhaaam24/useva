@@ -2431,6 +2431,34 @@ class $AppSettingsTableTable extends AppSettingsTable
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _expRemindersEnabledMeta =
+      const VerificationMeta('expRemindersEnabled');
+  @override
+  late final GeneratedColumn<bool> expRemindersEnabled = GeneratedColumn<bool>(
+    'exp_reminders_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("exp_reminders_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _paoRemindersEnabledMeta =
+      const VerificationMeta('paoRemindersEnabled');
+  @override
+  late final GeneratedColumn<bool> paoRemindersEnabled = GeneratedColumn<bool>(
+    'pao_reminders_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pao_reminders_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2438,6 +2466,8 @@ class $AppSettingsTableTable extends AppSettingsTable
     reminderOffsets,
     preferredTime,
     hasSeenOnboarding,
+    expRemindersEnabled,
+    paoRemindersEnabled,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2492,6 +2522,24 @@ class $AppSettingsTableTable extends AppSettingsTable
         ),
       );
     }
+    if (data.containsKey('exp_reminders_enabled')) {
+      context.handle(
+        _expRemindersEnabledMeta,
+        expRemindersEnabled.isAcceptableOrUnknown(
+          data['exp_reminders_enabled']!,
+          _expRemindersEnabledMeta,
+        ),
+      );
+    }
+    if (data.containsKey('pao_reminders_enabled')) {
+      context.handle(
+        _paoRemindersEnabledMeta,
+        paoRemindersEnabled.isAcceptableOrUnknown(
+          data['pao_reminders_enabled']!,
+          _paoRemindersEnabledMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2521,6 +2569,14 @@ class $AppSettingsTableTable extends AppSettingsTable
         DriftSqlType.bool,
         data['${effectivePrefix}has_seen_onboarding'],
       )!,
+      expRemindersEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}exp_reminders_enabled'],
+      )!,
+      paoRemindersEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pao_reminders_enabled'],
+      )!,
     );
   }
 
@@ -2537,12 +2593,16 @@ class AppSettingsEntry extends DataClass
   final String reminderOffsets;
   final String preferredTime;
   final bool hasSeenOnboarding;
+  final bool expRemindersEnabled;
+  final bool paoRemindersEnabled;
   const AppSettingsEntry({
     required this.id,
     required this.notificationsEnabled,
     required this.reminderOffsets,
     required this.preferredTime,
     required this.hasSeenOnboarding,
+    required this.expRemindersEnabled,
+    required this.paoRemindersEnabled,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2552,6 +2612,8 @@ class AppSettingsEntry extends DataClass
     map['reminder_offsets'] = Variable<String>(reminderOffsets);
     map['preferred_time'] = Variable<String>(preferredTime);
     map['has_seen_onboarding'] = Variable<bool>(hasSeenOnboarding);
+    map['exp_reminders_enabled'] = Variable<bool>(expRemindersEnabled);
+    map['pao_reminders_enabled'] = Variable<bool>(paoRemindersEnabled);
     return map;
   }
 
@@ -2562,6 +2624,8 @@ class AppSettingsEntry extends DataClass
       reminderOffsets: Value(reminderOffsets),
       preferredTime: Value(preferredTime),
       hasSeenOnboarding: Value(hasSeenOnboarding),
+      expRemindersEnabled: Value(expRemindersEnabled),
+      paoRemindersEnabled: Value(paoRemindersEnabled),
     );
   }
 
@@ -2578,6 +2642,12 @@ class AppSettingsEntry extends DataClass
       reminderOffsets: serializer.fromJson<String>(json['reminderOffsets']),
       preferredTime: serializer.fromJson<String>(json['preferredTime']),
       hasSeenOnboarding: serializer.fromJson<bool>(json['hasSeenOnboarding']),
+      expRemindersEnabled: serializer.fromJson<bool>(
+        json['expRemindersEnabled'],
+      ),
+      paoRemindersEnabled: serializer.fromJson<bool>(
+        json['paoRemindersEnabled'],
+      ),
     );
   }
   @override
@@ -2589,6 +2659,8 @@ class AppSettingsEntry extends DataClass
       'reminderOffsets': serializer.toJson<String>(reminderOffsets),
       'preferredTime': serializer.toJson<String>(preferredTime),
       'hasSeenOnboarding': serializer.toJson<bool>(hasSeenOnboarding),
+      'expRemindersEnabled': serializer.toJson<bool>(expRemindersEnabled),
+      'paoRemindersEnabled': serializer.toJson<bool>(paoRemindersEnabled),
     };
   }
 
@@ -2598,12 +2670,16 @@ class AppSettingsEntry extends DataClass
     String? reminderOffsets,
     String? preferredTime,
     bool? hasSeenOnboarding,
+    bool? expRemindersEnabled,
+    bool? paoRemindersEnabled,
   }) => AppSettingsEntry(
     id: id ?? this.id,
     notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
     reminderOffsets: reminderOffsets ?? this.reminderOffsets,
     preferredTime: preferredTime ?? this.preferredTime,
     hasSeenOnboarding: hasSeenOnboarding ?? this.hasSeenOnboarding,
+    expRemindersEnabled: expRemindersEnabled ?? this.expRemindersEnabled,
+    paoRemindersEnabled: paoRemindersEnabled ?? this.paoRemindersEnabled,
   );
   AppSettingsEntry copyWithCompanion(AppSettingsTableCompanion data) {
     return AppSettingsEntry(
@@ -2620,6 +2696,12 @@ class AppSettingsEntry extends DataClass
       hasSeenOnboarding: data.hasSeenOnboarding.present
           ? data.hasSeenOnboarding.value
           : this.hasSeenOnboarding,
+      expRemindersEnabled: data.expRemindersEnabled.present
+          ? data.expRemindersEnabled.value
+          : this.expRemindersEnabled,
+      paoRemindersEnabled: data.paoRemindersEnabled.present
+          ? data.paoRemindersEnabled.value
+          : this.paoRemindersEnabled,
     );
   }
 
@@ -2630,7 +2712,9 @@ class AppSettingsEntry extends DataClass
           ..write('notificationsEnabled: $notificationsEnabled, ')
           ..write('reminderOffsets: $reminderOffsets, ')
           ..write('preferredTime: $preferredTime, ')
-          ..write('hasSeenOnboarding: $hasSeenOnboarding')
+          ..write('hasSeenOnboarding: $hasSeenOnboarding, ')
+          ..write('expRemindersEnabled: $expRemindersEnabled, ')
+          ..write('paoRemindersEnabled: $paoRemindersEnabled')
           ..write(')'))
         .toString();
   }
@@ -2642,6 +2726,8 @@ class AppSettingsEntry extends DataClass
     reminderOffsets,
     preferredTime,
     hasSeenOnboarding,
+    expRemindersEnabled,
+    paoRemindersEnabled,
   );
   @override
   bool operator ==(Object other) =>
@@ -2651,7 +2737,9 @@ class AppSettingsEntry extends DataClass
           other.notificationsEnabled == this.notificationsEnabled &&
           other.reminderOffsets == this.reminderOffsets &&
           other.preferredTime == this.preferredTime &&
-          other.hasSeenOnboarding == this.hasSeenOnboarding);
+          other.hasSeenOnboarding == this.hasSeenOnboarding &&
+          other.expRemindersEnabled == this.expRemindersEnabled &&
+          other.paoRemindersEnabled == this.paoRemindersEnabled);
 }
 
 class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
@@ -2660,6 +2748,8 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
   final Value<String> reminderOffsets;
   final Value<String> preferredTime;
   final Value<bool> hasSeenOnboarding;
+  final Value<bool> expRemindersEnabled;
+  final Value<bool> paoRemindersEnabled;
   final Value<int> rowid;
   const AppSettingsTableCompanion({
     this.id = const Value.absent(),
@@ -2667,6 +2757,8 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
     this.reminderOffsets = const Value.absent(),
     this.preferredTime = const Value.absent(),
     this.hasSeenOnboarding = const Value.absent(),
+    this.expRemindersEnabled = const Value.absent(),
+    this.paoRemindersEnabled = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AppSettingsTableCompanion.insert({
@@ -2675,6 +2767,8 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
     this.reminderOffsets = const Value.absent(),
     this.preferredTime = const Value.absent(),
     this.hasSeenOnboarding = const Value.absent(),
+    this.expRemindersEnabled = const Value.absent(),
+    this.paoRemindersEnabled = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id);
   static Insertable<AppSettingsEntry> custom({
@@ -2683,6 +2777,8 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
     Expression<String>? reminderOffsets,
     Expression<String>? preferredTime,
     Expression<bool>? hasSeenOnboarding,
+    Expression<bool>? expRemindersEnabled,
+    Expression<bool>? paoRemindersEnabled,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2692,6 +2788,10 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
       if (reminderOffsets != null) 'reminder_offsets': reminderOffsets,
       if (preferredTime != null) 'preferred_time': preferredTime,
       if (hasSeenOnboarding != null) 'has_seen_onboarding': hasSeenOnboarding,
+      if (expRemindersEnabled != null)
+        'exp_reminders_enabled': expRemindersEnabled,
+      if (paoRemindersEnabled != null)
+        'pao_reminders_enabled': paoRemindersEnabled,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2702,6 +2802,8 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
     Value<String>? reminderOffsets,
     Value<String>? preferredTime,
     Value<bool>? hasSeenOnboarding,
+    Value<bool>? expRemindersEnabled,
+    Value<bool>? paoRemindersEnabled,
     Value<int>? rowid,
   }) {
     return AppSettingsTableCompanion(
@@ -2710,6 +2812,8 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
       reminderOffsets: reminderOffsets ?? this.reminderOffsets,
       preferredTime: preferredTime ?? this.preferredTime,
       hasSeenOnboarding: hasSeenOnboarding ?? this.hasSeenOnboarding,
+      expRemindersEnabled: expRemindersEnabled ?? this.expRemindersEnabled,
+      paoRemindersEnabled: paoRemindersEnabled ?? this.paoRemindersEnabled,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2732,6 +2836,12 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
     if (hasSeenOnboarding.present) {
       map['has_seen_onboarding'] = Variable<bool>(hasSeenOnboarding.value);
     }
+    if (expRemindersEnabled.present) {
+      map['exp_reminders_enabled'] = Variable<bool>(expRemindersEnabled.value);
+    }
+    if (paoRemindersEnabled.present) {
+      map['pao_reminders_enabled'] = Variable<bool>(paoRemindersEnabled.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2746,6 +2856,8 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
           ..write('reminderOffsets: $reminderOffsets, ')
           ..write('preferredTime: $preferredTime, ')
           ..write('hasSeenOnboarding: $hasSeenOnboarding, ')
+          ..write('expRemindersEnabled: $expRemindersEnabled, ')
+          ..write('paoRemindersEnabled: $paoRemindersEnabled, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6048,6 +6160,8 @@ typedef $$AppSettingsTableTableCreateCompanionBuilder =
       Value<String> reminderOffsets,
       Value<String> preferredTime,
       Value<bool> hasSeenOnboarding,
+      Value<bool> expRemindersEnabled,
+      Value<bool> paoRemindersEnabled,
       Value<int> rowid,
     });
 typedef $$AppSettingsTableTableUpdateCompanionBuilder =
@@ -6057,6 +6171,8 @@ typedef $$AppSettingsTableTableUpdateCompanionBuilder =
       Value<String> reminderOffsets,
       Value<String> preferredTime,
       Value<bool> hasSeenOnboarding,
+      Value<bool> expRemindersEnabled,
+      Value<bool> paoRemindersEnabled,
       Value<int> rowid,
     });
 
@@ -6091,6 +6207,16 @@ class $$AppSettingsTableTableFilterComposer
 
   ColumnFilters<bool> get hasSeenOnboarding => $composableBuilder(
     column: $table.hasSeenOnboarding,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get expRemindersEnabled => $composableBuilder(
+    column: $table.expRemindersEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get paoRemindersEnabled => $composableBuilder(
+    column: $table.paoRemindersEnabled,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -6128,6 +6254,16 @@ class $$AppSettingsTableTableOrderingComposer
     column: $table.hasSeenOnboarding,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get expRemindersEnabled => $composableBuilder(
+    column: $table.expRemindersEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get paoRemindersEnabled => $composableBuilder(
+    column: $table.paoRemindersEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsTableTableAnnotationComposer
@@ -6159,6 +6295,16 @@ class $$AppSettingsTableTableAnnotationComposer
 
   GeneratedColumn<bool> get hasSeenOnboarding => $composableBuilder(
     column: $table.hasSeenOnboarding,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get expRemindersEnabled => $composableBuilder(
+    column: $table.expRemindersEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get paoRemindersEnabled => $composableBuilder(
+    column: $table.paoRemindersEnabled,
     builder: (column) => column,
   );
 }
@@ -6205,6 +6351,8 @@ class $$AppSettingsTableTableTableManager
                 Value<String> reminderOffsets = const Value.absent(),
                 Value<String> preferredTime = const Value.absent(),
                 Value<bool> hasSeenOnboarding = const Value.absent(),
+                Value<bool> expRemindersEnabled = const Value.absent(),
+                Value<bool> paoRemindersEnabled = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AppSettingsTableCompanion(
                 id: id,
@@ -6212,6 +6360,8 @@ class $$AppSettingsTableTableTableManager
                 reminderOffsets: reminderOffsets,
                 preferredTime: preferredTime,
                 hasSeenOnboarding: hasSeenOnboarding,
+                expRemindersEnabled: expRemindersEnabled,
+                paoRemindersEnabled: paoRemindersEnabled,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -6221,6 +6371,8 @@ class $$AppSettingsTableTableTableManager
                 Value<String> reminderOffsets = const Value.absent(),
                 Value<String> preferredTime = const Value.absent(),
                 Value<bool> hasSeenOnboarding = const Value.absent(),
+                Value<bool> expRemindersEnabled = const Value.absent(),
+                Value<bool> paoRemindersEnabled = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AppSettingsTableCompanion.insert(
                 id: id,
@@ -6228,6 +6380,8 @@ class $$AppSettingsTableTableTableManager
                 reminderOffsets: reminderOffsets,
                 preferredTime: preferredTime,
                 hasSeenOnboarding: hasSeenOnboarding,
+                expRemindersEnabled: expRemindersEnabled,
+                paoRemindersEnabled: paoRemindersEnabled,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

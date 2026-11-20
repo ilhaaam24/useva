@@ -10,6 +10,8 @@ class AppSettingsModel extends AppSettings {
     super.reminderOffsets = AppSettings.defaultOffsets,
     super.preferredTime = AppSettings.defaultPreferredTime,
     super.hasSeenOnboarding = false,
+    super.expRemindersEnabled = true,
+    super.paoRemindersEnabled = true,
   });
 
   factory AppSettingsModel.fromEntity(AppSettings entity) {
@@ -19,6 +21,8 @@ class AppSettingsModel extends AppSettings {
       reminderOffsets: entity.reminderOffsets,
       preferredTime: entity.preferredTime,
       hasSeenOnboarding: entity.hasSeenOnboarding,
+      expRemindersEnabled: entity.expRemindersEnabled,
+      paoRemindersEnabled: entity.paoRemindersEnabled,
     );
   }
 
@@ -40,6 +44,8 @@ class AppSettingsModel extends AppSettings {
           parsedOffsets.isEmpty ? AppSettings.defaultOffsets : parsedOffsets,
       preferredTime: entry.preferredTime,
       hasSeenOnboarding: entry.hasSeenOnboarding,
+      expRemindersEnabled: entry.expRemindersEnabled,
+      paoRemindersEnabled: entry.paoRemindersEnabled,
     );
   }
 
@@ -50,7 +56,8 @@ class AppSettingsModel extends AppSettings {
       reminderOffsets: Value(jsonEncode(reminderOffsets)),
       preferredTime: Value(preferredTime),
       hasSeenOnboarding: Value(hasSeenOnboarding),
+      expRemindersEnabled: Value(expRemindersEnabled),
+      paoRemindersEnabled: Value(paoRemindersEnabled),
     );
   }
 }
-

@@ -11,6 +11,10 @@ class AppSettingsTable extends Table {
       text().withDefault(const Constant('09:00'))();
   BoolColumn get hasSeenOnboarding =>
       boolean().withDefault(const Constant(false))();
+  BoolColumn get expRemindersEnabled =>
+      boolean().withDefault(const Constant(true))();
+  BoolColumn get paoRemindersEnabled =>
+      boolean().withDefault(const Constant(true))();
 
   @override
   Set<Column> get primaryKey => {id};

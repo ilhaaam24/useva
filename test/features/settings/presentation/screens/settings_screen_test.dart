@@ -91,5 +91,73 @@ void main() {
     expect(find.text('Izin Notifikasi Tidak Aktif'), findsOneWidget);
     verifyNever(() => mockReminderService.rescheduleAllActiveProducts());
   });
+
+  testWidgets(
+      'custom reminder offsets, EXP/PAO toggles, and About section work cleanly (Tasks 14.1-14.3)',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    when(() => mockSettingsRepository.getSettings())
+        .thenAnswer((_) async => const AppSettings(notificationsEnabled: true));
+    when(() => mockSettingsRepository.saveSettings(any()))
+        .thenAnswer((_) async {});
+    when(() => mockReminderService.rescheduleAllActiveProducts())
+        .thenAnswer((_) async => const ReminderScheduleResult());
+
+    await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
+    await tester.pumpAndSettle();
+
+    // Verify About section & version info (Task 14.3)
+    expect(find.text('Useva'), findsOneWidget);
+    expect(find.byKey(const Key('app_version_text')), findsOneWidget);
+    expect(find.text('1.0.0'), findsOneWidget);
+
+    // Toggle H-14 custom offset ON (Task 14.1)
+    await tester.tap(find.byKey(const Key('offset_chip_14')));
+    await tester.pumpAndSettle();
+    expect(find.text('H-14, H-7, H-3, H-1, H-0'), findsOneWidget);
+    verify(
+      () => mockSettingsRepository.saveSettings(
+        const AppSettings(
+          notificationsEnabled: true,
+          reminderOffsets: [14, 7, 3, 1, 0],
+        ),
+      ),
+    ).called(1);
+
+    // Toggle EXP reminders OFF (Task 14.2)
+    await tester.tap(find.byKey(const Key('exp_reminders_switch')));
+    await tester.pumpAndSettle();
+    verify(
+      () => mockSettingsRepository.saveSettings(
+        const AppSettings(
+          notificationsEnabled: true,
+          reminderOffsets: [14, 7, 3, 1, 0],
+          expRemindersEnabled: false,
+        ),
+      ),
+    ).called(1);
+
+    // Toggle PAO reminders OFF (Task 14.2)
+    await tester.tap(find.byKey(const Key('pao_reminders_switch')));
+    await tester.pumpAndSettle();
+    verify(
+      () => mockSettingsRepository.saveSettings(
+        const AppSettings(
+          notificationsEnabled: true,
+          reminderOffsets: [14, 7, 3, 1, 0],
+          expRemindersEnabled: false,
+          paoRemindersEnabled: false,
+        ),
+      ),
+    ).called(1);
+
+    verify(() => mockReminderService.rescheduleAllActiveProducts()).called(3);
+  });
 }
 

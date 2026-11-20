@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 class AppSettings extends Equatable {
   static const List<int> defaultOffsets = [7, 3, 1, 0];
+  static const List<int> availableOffsets = [14, 7, 3, 1, 0];
   static const String defaultPreferredTime = '09:00';
 
   final String id;
@@ -9,6 +10,8 @@ class AppSettings extends Equatable {
   final List<int> reminderOffsets;
   final String preferredTime;
   final bool hasSeenOnboarding;
+  final bool expRemindersEnabled;
+  final bool paoRemindersEnabled;
 
   const AppSettings({
     this.id = 'default',
@@ -16,6 +19,8 @@ class AppSettings extends Equatable {
     this.reminderOffsets = defaultOffsets,
     this.preferredTime = defaultPreferredTime,
     this.hasSeenOnboarding = false,
+    this.expRemindersEnabled = true,
+    this.paoRemindersEnabled = true,
   });
 
   AppSettings copyWith({
@@ -24,6 +29,8 @@ class AppSettings extends Equatable {
     List<int>? reminderOffsets,
     String? preferredTime,
     bool? hasSeenOnboarding,
+    bool? expRemindersEnabled,
+    bool? paoRemindersEnabled,
   }) {
     return AppSettings(
       id: id ?? this.id,
@@ -31,6 +38,8 @@ class AppSettings extends Equatable {
       reminderOffsets: reminderOffsets ?? this.reminderOffsets,
       preferredTime: preferredTime ?? this.preferredTime,
       hasSeenOnboarding: hasSeenOnboarding ?? this.hasSeenOnboarding,
+      expRemindersEnabled: expRemindersEnabled ?? this.expRemindersEnabled,
+      paoRemindersEnabled: paoRemindersEnabled ?? this.paoRemindersEnabled,
     );
   }
 
@@ -54,6 +63,7 @@ class AppSettings extends Equatable {
         reminderOffsets,
         preferredTime,
         hasSeenOnboarding,
+        expRemindersEnabled,
+        paoRemindersEnabled,
       ];
 }
-

@@ -95,5 +95,139 @@ class SettingsCubit extends Cubit<SettingsState> {
       );
     }
   }
-}
 
+  Future<void> toggleExpReminders(bool enabled) async {
+    final current = state;
+    if (current is! SettingsLoaded) return;
+
+    emit(current.copyWith(isUpdating: true, clearFeedbackMessage: true));
+    try {
+      final updated = current.settings.copyWith(expRemindersEnabled: enabled);
+      await settingsRepository.saveSettings(updated);
+      if (updated.notificationsEnabled) {
+        await reminderService.rescheduleAllActiveProducts();
+      }
+      emit(
+        current.copyWith(
+          settings: updated,
+          isUpdating: false,
+          feedbackMessage: enabled
+              ? 'Pengingat EXP diaktifkan.'
+              : 'Pengingat EXP dinonaktifkan.',
+        ),
+      );
+    } catch (e) {
+      emit(
+        current.copyWith(
+          isUpdating: false,
+          feedbackMessage: 'Gagal memperbarui pengingat EXP: $e',
+        ),
+      );
+    }
+  }
+
+  Future<void> togglePaoReminders(bool enabled) async {
+    final current = state;
+    if (current is! SettingsLoaded) return;
+
+    emit(current.copyWith(isUpdating: true, clearFeedbackMessage: true));
+    try {
+      final updated = current.settings.copyWith(paoRemindersEnabled: enabled);
+      await settingsRepository.saveSettings(updated);
+      if (updated.notificationsEnabled) {
+        await reminderService.rescheduleAllActiveProducts();
+      }
+      emit(
+        current.copyWith(
+          settings: updated,
+          isUpdating: false,
+          feedbackMessage: enabled
+              ? 'Pengingat PAO diaktifkan.'
+              : 'Pengingat PAO dinonaktifkan.',
+        ),
+      );
+    } catch (e) {
+      emit(
+        current.copyWith(
+          isUpdating: false,
+          feedbackMessage: 'Gagal memperbarui pengingat PAO: $e',
+        ),
+      );
+    }
+  }
+
+  Future<void> toggleReminderOffset(int daysBefore) async {
+    final current = state;
+    if (current is! SettingsLoaded) return;
+
+    final nextOffsets = List<int>.from(current.settings.reminderOffsets);
+    if (nextOffsets.contains(daysBefore)) {
+      if (nextOffsets.length <= 1) {
+        emit(
+          current.copyWith(
+            feedbackMessage: 'Minimal pilih 1 jadwal pengingat.',
+          ),
+        );
+        return;
+      }
+      nextOffsets.remove(daysBefore);
+    } else {
+      nextOffsets.add(daysBefore);
+    }
+    nextOffsets.sort((a, b) => b.compareTo(a));
+
+    emit(current.copyWith(isUpdating: true, clearFeedbackMessage: true));
+    try {
+      final updated = current.settings.copyWith(reminderOffsets: nextOffsets);
+      await settingsRepository.saveSettings(updated);
+      if (updated.notificationsEnabled) {
+        await reminderService.rescheduleAllActiveProducts();
+      }
+      emit(
+        current.copyWith(
+          settings: updated,
+          isUpdating: false,
+          feedbackMessage: 'Jadwal pengingat diperbarui.',
+        ),
+      );
+    } catch (e) {
+      emit(
+        current.copyWith(
+          isUpdating: false,
+          feedbackMessage: 'Gagal memperbarui jadwal pengingat: $e',
+        ),
+      );
+    }
+  }
+
+  Future<void> updatePreferredTime(int hour, int minute) async {
+    final current = state;
+    if (current is! SettingsLoaded) return;
+
+    final formatted =
+        '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
+
+    emit(current.copyWith(isUpdating: true, clearFeedbackMessage: true));
+    try {
+      final updated = current.settings.copyWith(preferredTime: formatted);
+      await settingsRepository.saveSettings(updated);
+      if (updated.notificationsEnabled) {
+        await reminderService.rescheduleAllActiveProducts();
+      }
+      emit(
+        current.copyWith(
+          settings: updated,
+          isUpdating: false,
+          feedbackMessage: 'Waktu pengingat diubah ke $formatted.',
+        ),
+      );
+    } catch (e) {
+      emit(
+        current.copyWith(
+          isUpdating: false,
+          feedbackMessage: 'Gagal memperbarui waktu pengingat: $e',
+        ),
+      );
+    }
+  }
+}

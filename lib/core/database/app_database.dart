@@ -31,7 +31,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -50,6 +50,16 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 5) {
             await m.createTable(shoppingListItems);
+          }
+          if (from < 6) {
+            await m.addColumn(
+              appSettingsTable,
+              appSettingsTable.expRemindersEnabled,
+            );
+            await m.addColumn(
+              appSettingsTable,
+              appSettingsTable.paoRemindersEnabled,
+            );
           }
         },
         onCreate: (Migrator m) async {

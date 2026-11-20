@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -7,11 +8,30 @@ import '../../../../core/di/injection_container.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/platform_adaptive.dart';
+import '../../domain/entities/app_settings.dart';
 import '../bloc/settings_cubit.dart';
 import '../bloc/settings_state.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
+
+  Future<void> _pickPreferredTime(
+    BuildContext context,
+    AppSettings settings,
+  ) async {
+    final cubit = context.read<SettingsCubit>();
+    final (hour, minute) = settings.parsedPreferredTime;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: hour, minute: minute),
+      helpText: 'Pilih Waktu Pengingat',
+      cancelText: 'Batal',
+      confirmText: 'Simpan',
+    );
+    if (picked != null && context.mounted) {
+      await cubit.updatePreferredTime(picked.hour, picked.minute);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +83,14 @@ class SettingsScreen extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
+                      Icon(
+                        isApple
+                            ? CupertinoIcons.exclamationmark_triangle
+                            : Icons.error_outline,
+                        size: 44,
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                      const SizedBox(height: 12),
                       Text(state.message, textAlign: TextAlign.center),
                       const SizedBox(height: 16),
                       FilledButton(
@@ -81,6 +109,8 @@ class SettingsScreen extends StatelessWidget {
               final offsetsLabel = settings.reminderOffsets
                   .map((d) => 'H-$d')
                   .join(', ');
+              final subControlsEnabled =
+                  settings.notificationsEnabled && !state.isUpdating;
 
               return ListView(
                 padding: EdgeInsets.fromLTRB(
@@ -182,7 +212,7 @@ class SettingsScreen extends StatelessWidget {
                     const SizedBox(height: 12),
                   ],
 
-                  // Main Notification Settings Surface (Task 7.12)
+                  // Main Notification Settings Surface (Tasks 7.12, 14.1, 14.2)
                   Material(
                     color: surfaceColor,
                     shape: RoundedRectangleBorder(
@@ -192,6 +222,7 @@ class SettingsScreen extends StatelessWidget {
                     clipBehavior: Clip.antiAlias,
                     child: Column(
                       children: [
+                        // Master Toggle
                         Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 14,
@@ -260,23 +291,30 @@ class SettingsScreen extends StatelessWidget {
                           indent: 56,
                           color: borderColor,
                         ),
+
+                        // Task 14.2: Per-type EXP Reminder Toggle
                         ListTile(
                           dense: true,
                           leading: Icon(
                             isApple
-                                ? CupertinoIcons.calendar
-                                : Icons.event_repeat_outlined,
+                                ? CupertinoIcons.calendar_badge_minus
+                                : Icons.event_busy_outlined,
                             size: 20,
-                            color: mutedText,
+                            color: AppColors.primaryBlue,
                           ),
-                          title: const Text('Jadwal Pengingat Default'),
-                          trailing: Text(
-                            offsetsLabel,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: primaryText,
-                            ),
+                          title: const Text('Pengingat Tanggal EXP'),
+                          subtitle: Text(
+                            'Batas kedaluwarsa kemasan produk',
+                            style: TextStyle(fontSize: 11.5, color: mutedText),
+                          ),
+                          trailing: Switch.adaptive(
+                            key: const Key('exp_reminders_switch'),
+                            value: settings.expRemindersEnabled,
+                            onChanged: subControlsEnabled
+                                ? (val) => context
+                                    .read<SettingsCubit>()
+                                    .toggleExpReminders(val)
+                                : null,
                           ),
                         ),
                         Divider(
@@ -285,8 +323,142 @@ class SettingsScreen extends StatelessWidget {
                           indent: 56,
                           color: borderColor,
                         ),
+
+                        // Task 14.2: Per-type PAO Reminder Toggle
                         ListTile(
                           dense: true,
+                          leading: Icon(
+                            isApple
+                                ? CupertinoIcons.timer
+                                : Icons.timelapse_outlined,
+                            size: 20,
+                            color: AppColors.skincareAndBeauty,
+                          ),
+                          title: const Text('Pengingat Batas PAO'),
+                          subtitle: Text(
+                            'Masa pakai setelah kemasan dibuka',
+                            style: TextStyle(fontSize: 11.5, color: mutedText),
+                          ),
+                          trailing: Switch.adaptive(
+                            key: const Key('pao_reminders_switch'),
+                            value: settings.paoRemindersEnabled,
+                            onChanged: subControlsEnabled
+                                ? (val) => context
+                                    .read<SettingsCubit>()
+                                    .togglePaoReminders(val)
+                                : null,
+                          ),
+                        ),
+                        Divider(
+                          height: 1,
+                          thickness: 1,
+                          indent: 56,
+                          color: borderColor,
+                        ),
+
+                        // Task 14.1: Custom Reminder Offsets
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(
+                                    isApple
+                                        ? CupertinoIcons.calendar
+                                        : Icons.event_repeat_outlined,
+                                    size: 20,
+                                    color: mutedText,
+                                  ),
+                                  const SizedBox(width: 16),
+                                  Expanded(
+                                    child: Text(
+                                      'Jadwal Pengingat',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w500,
+                                        color: primaryText,
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    offsetsLabel,
+                                    key: const Key('reminder_offsets_summary'),
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: primaryText,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              Padding(
+                                padding: const EdgeInsets.only(left: 36),
+                                child: Wrap(
+                                  spacing: 8,
+                                  runSpacing: 6,
+                                  children: AppSettings.availableOffsets
+                                      .map((days) {
+                                    final isSelected = settings.reminderOffsets
+                                        .contains(days);
+                                    return FilterChip(
+                                      key: Key('offset_chip_$days'),
+                                      label: Text('H-$days'),
+                                      selected: isSelected,
+                                      showCheckmark: false,
+                                      backgroundColor: subtleColor,
+                                      selectedColor: isDark
+                                          ? AppColors.primaryBlue
+                                          : AppColors.darkCharcoal,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(8),
+                                        side: BorderSide(
+                                          color: isSelected
+                                              ? (isDark
+                                                  ? AppColors.primaryBlue
+                                                  : AppColors.darkCharcoal)
+                                              : borderColor,
+                                          width: 1,
+                                        ),
+                                      ),
+                                      labelStyle: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: isSelected
+                                            ? FontWeight.w600
+                                            : FontWeight.w500,
+                                        color: isSelected
+                                            ? Colors.white
+                                            : primaryText,
+                                      ),
+                                      onSelected: subControlsEnabled
+                                          ? (_) {
+                                              HapticFeedback.selectionClick();
+                                              context
+                                                  .read<SettingsCubit>()
+                                                  .toggleReminderOffset(days);
+                                            }
+                                          : null,
+                                    );
+                                  }).toList(),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Divider(
+                          height: 1,
+                          thickness: 1,
+                          indent: 56,
+                          color: borderColor,
+                        ),
+
+                        // Task 14.1: Preferred Notification Time Picker
+                        ListTile(
+                          key: const Key('preferred_time_tile'),
+                          dense: true,
+                          enabled: subControlsEnabled,
                           leading: Icon(
                             isApple
                                 ? CupertinoIcons.clock
@@ -295,14 +467,35 @@ class SettingsScreen extends StatelessWidget {
                             color: mutedText,
                           ),
                           title: const Text('Waktu Pengingat'),
-                          trailing: Text(
-                            settings.preferredTime,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: primaryText,
-                            ),
+                          subtitle: Text(
+                            'Ketuk untuk mengubah jam notifikasi',
+                            style: TextStyle(fontSize: 11.5, color: mutedText),
                           ),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                settings.preferredTime,
+                                key: const Key('preferred_time_value'),
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: primaryText,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Icon(
+                                isApple
+                                    ? CupertinoIcons.chevron_right
+                                    : Icons.chevron_right,
+                                size: 16,
+                                color: mutedText,
+                              ),
+                            ],
+                          ),
+                          onTap: subControlsEnabled
+                              ? () => _pickPreferredTime(context, settings)
+                              : null,
                         ),
                       ],
                     ),
@@ -310,6 +503,7 @@ class SettingsScreen extends StatelessWidget {
 
                   const SizedBox(height: 24),
 
+                  // Task 14.3: About App & Version Info
                   Text(
                     'Tentang Useva',
                     style: TextStyle(
@@ -329,6 +523,67 @@ class SettingsScreen extends StatelessWidget {
                     clipBehavior: Clip.antiAlias,
                     child: Column(
                       children: [
+                        Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Row(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: Image.asset(
+                                  'assets/icons/useva_app_icon.png',
+                                  width: 48,
+                                  height: 48,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) => Container(
+                                    width: 48,
+                                    height: 48,
+                                    decoration: BoxDecoration(
+                                      color: subtleColor,
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: borderColor,
+                                        width: 1,
+                                      ),
+                                    ),
+                                    child: const Icon(
+                                      Icons.inventory_2_outlined,
+                                      color: AppColors.primaryBlue,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Useva',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                        color: primaryText,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      'Personal Product Lifecycle Manager (EXP & PAO)',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: mutedText,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Divider(
+                          height: 1,
+                          thickness: 1,
+                          color: borderColor,
+                        ),
                         ListTile(
                           dense: true,
                           leading: Icon(
@@ -387,6 +642,7 @@ class SettingsScreen extends StatelessWidget {
                           title: const Text('Versi Aplikasi'),
                           trailing: Text(
                             '1.0.0',
+                            key: const Key('app_version_text'),
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
