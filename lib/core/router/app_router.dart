@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../features/calendar/presentation/screens/calendar_screen.dart';
 import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../../features/history/presentation/screens/history_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
@@ -18,6 +19,7 @@ class AppRouter {
   static const String home = '/';
   static const String products = '/products';
   static const String shoppingList = '/shopping-list';
+  static const String calendar = '/calendar';
   static const String history = '/history';
   static const String settings = '/settings';
   static const String addProduct = '/products/add';
@@ -99,6 +101,15 @@ class AppRouter {
           ],
         ),
         // Full-screen / root routes
+        GoRoute(
+          parentNavigatorKey: rootNavigatorKey,
+          path: calendar,
+          builder: (context, state) {
+            final initialDate =
+                state.extra is DateTime ? state.extra as DateTime : null;
+            return CalendarScreen(initialDate: initialDate);
+          },
+        ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: addProduct,

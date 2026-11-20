@@ -35,6 +35,17 @@ class DashboardScreen extends StatelessWidget {
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
           actions: [
+            IconButton(
+              key: const Key('dashboard_calendar_button'),
+              tooltip: 'Kalender EXP & PAO',
+              onPressed: () => context.push(AppRouter.calendar),
+              icon: Icon(
+                isApple
+                    ? CupertinoIcons.calendar
+                    : Icons.calendar_month_outlined,
+                size: 22,
+              ),
+            ),
             if (isApple)
               CupertinoButton(
                 key: const Key('dashboard_add_button'),

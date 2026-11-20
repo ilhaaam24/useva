@@ -100,6 +100,17 @@ class _ProductsScreenState extends State<ProductsScreen> {
           centerTitle: isApple,
           title: const Text('My Products'),
           actions: [
+            IconButton(
+              key: const Key('products_calendar_button'),
+              tooltip: 'Kalender EXP & PAO',
+              onPressed: () => context.push(AppRouter.calendar),
+              icon: Icon(
+                isApple
+                    ? CupertinoIcons.calendar
+                    : Icons.calendar_month_outlined,
+                size: 21,
+              ),
+            ),
             if (sl.isRegistered<TemplateListCubit>())
               IconButton(
                 key: const Key('products_templates_button'),

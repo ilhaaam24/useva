@@ -1,4 +1,6 @@
 import 'package:get_it/get_it.dart';
+import '../../features/calendar/domain/usecases/get_products_by_date_range.dart';
+import '../../features/calendar/presentation/bloc/calendar_cubit.dart';
 import '../../features/categories/data/datasources/category_local_data_source.dart';
 import '../../features/categories/data/repositories/category_repository_impl.dart';
 import '../../features/categories/domain/repositories/category_repository.dart';
@@ -417,6 +419,27 @@ Future<void> init() async {
         addToShoppingList: sl(),
         toggleShoppingItem: sl(),
         removeShoppingItem: sl(),
+        getCategories: sl(),
+      ),
+    );
+  }
+
+  // ==========================================
+  // Features - Calendar View (Sprint 13)
+  // ==========================================
+  if (!sl.isRegistered<GetProductsByDateRange>()) {
+    sl.registerLazySingleton(
+      () => GetProductsByDateRange(
+        productRepository: sl(),
+        dateCalculationService: sl(),
+      ),
+    );
+  }
+  if (!sl.isRegistered<CalendarCubit>()) {
+    sl.registerFactory(
+      () => CalendarCubit(
+        productRepository: sl(),
+        getProductsByDateRange: sl(),
         getCategories: sl(),
       ),
     );
