@@ -1,5 +1,4 @@
 import 'package:drift/drift.dart';
-
 import '../../constants/enums.dart';
 import 'categories_table.dart';
 
@@ -22,3 +21,4 @@ class ProductTemplates extends Table {
   @override
   Set<Column> get primaryKey => {id};
 }
+

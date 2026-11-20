@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -104,7 +103,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
           _categories = list;
           _isLoadingCategories = false;
           if (list.isNotEmpty) {
-            final hasMatch = list.any((c) => c.id == _selectedCategoryId);
+            final hasMatch =
+                list.any((c) => c.id == _selectedCategoryId);
             if (!hasMatch) {
               _selectedCategoryId = list.first.id;
             }
@@ -280,9 +280,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
             Icon(
               icon,
               size: 20,
-              color: isDark
-                  ? AppColors.mutedTextDark
-                  : AppColors.mutedTextLight,
+              color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -292,9 +290,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   fontSize: 14,
                   color: date != null
                       ? (isDark ? AppColors.offWhite : AppColors.darkCharcoal)
-                      : (isDark
-                            ? AppColors.mutedTextDark
-                            : AppColors.mutedTextLight),
+                      : (isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight),
                 ),
               ),
             ),
@@ -306,9 +302,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   child: Icon(
                     Icons.close,
                     size: 18,
-                    color: isDark
-                        ? AppColors.mutedTextDark
-                        : AppColors.mutedTextLight,
+                    color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
                   ),
                 ),
               )
@@ -316,9 +310,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
               Icon(
                 Icons.chevron_right,
                 size: 20,
-                color: isDark
-                    ? AppColors.mutedTextDark
-                    : AppColors.mutedTextLight,
+                color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
               ),
           ],
         ),
@@ -386,8 +378,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) =>
                             const Center(
-                              child: Icon(Icons.broken_image, size: 36),
-                            ),
+                          child: Icon(Icons.broken_image, size: 36),
+                        ),
                       ),
                     ),
                     Positioned(
@@ -415,9 +407,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
-                      isApple
-                          ? CupertinoIcons.camera
-                          : Icons.camera_alt_outlined,
+                      isApple ? CupertinoIcons.camera : Icons.camera_alt_outlined,
                       size: 28,
                       color: isDark
                           ? AppColors.mutedTextDark
@@ -512,9 +502,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 child: LinearProgressIndicator(
                   value: 0.65,
                   minHeight: 3,
-                  backgroundColor: isDark
-                      ? AppColors.subtleDark
-                      : AppColors.subtleLight,
+                  backgroundColor: isDark ? AppColors.subtleDark : AppColors.subtleLight,
                   valueColor: const AlwaysStoppedAnimation(
                     AppColors.primaryBlue,
                   ),
@@ -532,9 +520,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 color: isDark ? const Color(0xFF1F242E) : Colors.white,
                 border: Border(
                   top: BorderSide(
-                    color: isDark
-                        ? AppColors.borderDark
-                        : AppColors.borderLight,
+                    color: isDark ? AppColors.borderDark : AppColors.borderLight,
                     width: 1,
                   ),
                 ),
@@ -633,14 +619,10 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       vertical: 14,
                     ),
                     decoration: BoxDecoration(
-                      color: isDark
-                          ? AppColors.subtleDark
-                          : AppColors.subtleLight,
+                      color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: isDark
-                            ? AppColors.borderDark
-                            : AppColors.borderLight,
+                        color: isDark ? AppColors.borderDark : AppColors.borderLight,
                         width: 1,
                       ),
                     ),
@@ -958,22 +940,14 @@ class _AddProductScreenState extends State<AddProductScreen> {
                           visualDensity: VisualDensity.compact,
                           label: Text('${months}M'),
                           backgroundColor: isSelected
-                              ? (isDark
-                                    ? AppColors.primaryBlue
-                                    : AppColors.darkCharcoal)
-                              : (isDark
-                                    ? AppColors.subtleDark
-                                    : AppColors.subtleLight),
+                              ? (isDark ? AppColors.primaryBlue : AppColors.darkCharcoal)
+                              : (isDark ? AppColors.subtleDark : AppColors.subtleLight),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(6),
                             side: BorderSide(
                               color: isSelected
-                                  ? (isDark
-                                        ? AppColors.primaryBlue
-                                        : AppColors.darkCharcoal)
-                                  : (isDark
-                                        ? AppColors.borderDark
-                                        : AppColors.borderLight),
+                                  ? (isDark ? AppColors.primaryBlue : AppColors.darkCharcoal)
+                                  : (isDark ? AppColors.borderDark : AppColors.borderLight),
                               width: 1,
                             ),
                           ),
@@ -984,9 +958,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                                 : FontWeight.w500,
                             color: isSelected
                                 ? Colors.white
-                                : (isDark
-                                      ? AppColors.offWhite
-                                      : const Color(0xFF374151)),
+                                : (isDark ? AppColors.offWhite : const Color(0xFF374151)),
                           ),
                           onPressed: () {
                             setState(() {
@@ -1008,14 +980,10 @@ class _AddProductScreenState extends State<AddProductScreen> {
                         vertical: 10,
                       ),
                       decoration: BoxDecoration(
-                        color: isDark
-                            ? AppColors.subtleDark
-                            : AppColors.subtleLight,
+                        color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: isDark
-                              ? AppColors.borderDark
-                              : AppColors.borderLight,
+                          color: isDark ? AppColors.borderDark : AppColors.borderLight,
                           width: 1,
                         ),
                       ),
