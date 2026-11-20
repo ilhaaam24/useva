@@ -1,0 +1,145 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:useva/core/constants/enums.dart';
+import 'package:useva/core/di/injection_container.dart';
+import 'package:useva/features/categories/domain/entities/category.dart';
+import 'package:useva/features/categories/domain/usecases/get_categories.dart';
+import 'package:useva/features/dashboard/data/repositories/dashboard_repository_impl.dart';
+import 'package:useva/features/dashboard/domain/usecases/get_attention_products.dart';
+import 'package:useva/features/dashboard/domain/usecases/get_dashboard_summary.dart';
+import 'package:useva/features/dashboard/domain/usecases/get_upcoming_products.dart';
+import 'package:useva/features/dashboard/presentation/bloc/dashboard_cubit.dart';
+import 'package:useva/features/dashboard/presentation/screens/dashboard_screen.dart';
+import 'package:useva/features/products/domain/entities/product.dart';
+import 'package:useva/features/products/domain/repositories/product_repository.dart';
+import 'package:useva/features/products/domain/services/date_calculation_service.dart';
+
+class MockProductRepository extends Mock implements ProductRepository {}
+class MockGetCategories extends Mock implements GetCategories {}
+
+void main() {
+  late MockProductRepository mockProductRepository;
+  late MockGetCategories mockGetCategories;
+  late DashboardRepositoryImpl dashboardRepository;
+
+  final referenceNow = DateTime(2026, 11, 20);
+  final categories = [
+    Category(
+      id: 'cat_food_beverage',
+      name: 'Food & Beverage',
+      icon: 'fastfood',
+      isDefault: true,
+      createdAt: DateTime(2026, 1, 1),
+    ),
+    Category(
+      id: 'cat_skincare_beauty',
+      name: 'Skincare & Beauty',
+      icon: 'spa',
+      isDefault: true,
+      createdAt: DateTime(2026, 1, 1),
+    ),
+  ];
+
+  setUp(() {
+    mockProductRepository = MockProductRepository();
+    mockGetCategories = MockGetCategories();
+    dashboardRepository = DashboardRepositoryImpl(
+      productRepository: mockProductRepository,
+      dateCalculationService: const DateCalculationService(),
+    );
+
+    if (sl.isRegistered<DashboardCubit>()) {
+      sl.unregister<DashboardCubit>();
+    }
+    sl.registerFactory(
+      () => DashboardCubit(
+        dashboardRepository: dashboardRepository,
+        getDashboardSummary: GetDashboardSummary(dashboardRepository),
+        getAttentionProducts: GetAttentionProducts(dashboardRepository),
+        getUpcomingProducts: GetUpcomingProducts(dashboardRepository),
+        getCategories: mockGetCategories,
+      ),
+    );
+  });
+
+  tearDown(() {
+    if (sl.isRegistered<DashboardCubit>()) {
+      sl.unregister<DashboardCubit>();
+    }
+  });
+
+  testWidgets('renders empty state inviting user to add first product',
+      (tester) async {
+    when(() => mockGetCategories()).thenAnswer((_) async => categories);
+    when(() => mockProductRepository.watchActiveProducts())
+        .thenAnswer((_) => Stream.value([]));
+
+    await tester.pumpWidget(
+      MaterialApp(home: DashboardScreen(now: referenceNow)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('dashboard_empty_state')), findsOneWidget);
+    expect(find.text('Belum Ada Produk Aktif'), findsOneWidget);
+    expect(find.text('Tambah Produk Pertama'), findsOneWidget);
+  });
+
+  testWidgets(
+      'renders summary card, attention, upcoming, recent sections and filters by category',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final products = [
+      Product(
+        id: 'p1',
+        name: 'Susu UHT',
+        categoryId: 'cat_food_beverage',
+        expiryDate: DateTime(2026, 11, 18), // overdue
+        lifecycleStatus: LifecycleStatus.stored,
+        createdAt: DateTime(2026, 11, 10),
+        updatedAt: DateTime(2026, 11, 10),
+      ),
+      Product(
+        id: 'p2',
+        name: 'Serum Vitamin C',
+        categoryId: 'cat_skincare_beauty',
+        expiryDate: DateTime(2026, 11, 23), // +3 days
+        lifecycleStatus: LifecycleStatus.inUse,
+        createdAt: DateTime(2026, 11, 18),
+        updatedAt: DateTime(2026, 11, 18),
+      ),
+    ];
+
+    when(() => mockGetCategories()).thenAnswer((_) async => categories);
+    when(() => mockProductRepository.watchActiveProducts())
+        .thenAnswer((_) => Stream.value(products));
+
+    await tester.pumpWidget(
+      MaterialApp(home: DashboardScreen(now: referenceNow)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('dashboard_summary_card')), findsOneWidget);
+    expect(find.byKey(const Key('dashboard_attention_section')), findsOneWidget);
+    expect(find.byKey(const Key('dashboard_upcoming_section')), findsOneWidget);
+    expect(find.byKey(const Key('dashboard_recent_section')), findsOneWidget);
+    expect(find.textContaining('Tanggal EXP telah terlewati'), findsWidgets);
+    expect(find.textContaining('EXP dalam 3 hari'), findsWidgets);
+
+    // Tap Skincare & Beauty filter chip
+    await tester.tap(find.text('Skincare & Beauty'));
+    await tester.pumpAndSettle();
+
+    // Attention section (which only had Susu UHT from food category) should hide
+    expect(find.byKey(const Key('dashboard_attention_section')), findsNothing);
+    expect(find.byKey(const Key('dashboard_upcoming_section')), findsOneWidget);
+    expect(find.text('Serum Vitamin C'), findsWidgets);
+  });
+}
+

@@ -3,6 +3,12 @@ import '../../features/categories/data/datasources/category_local_data_source.da
 import '../../features/categories/data/repositories/category_repository_impl.dart';
 import '../../features/categories/domain/repositories/category_repository.dart';
 import '../../features/categories/domain/usecases/get_categories.dart';
+import '../../features/dashboard/data/repositories/dashboard_repository_impl.dart';
+import '../../features/dashboard/domain/repositories/dashboard_repository.dart';
+import '../../features/dashboard/domain/usecases/get_attention_products.dart';
+import '../../features/dashboard/domain/usecases/get_dashboard_summary.dart';
+import '../../features/dashboard/domain/usecases/get_upcoming_products.dart';
+import '../../features/dashboard/presentation/bloc/dashboard_cubit.dart';
 import '../../features/products/data/datasources/product_event_local_data_source.dart';
 import '../../features/products/data/datasources/product_local_data_source.dart';
 import '../../features/products/data/repositories/product_event_repository_impl.dart';
@@ -148,6 +154,34 @@ Future<void> init() async {
   // ==========================================
   // Features - Dashboard
   // ==========================================
+  if (!sl.isRegistered<DashboardRepository>()) {
+    sl.registerLazySingleton<DashboardRepository>(
+      () => DashboardRepositoryImpl(
+        productRepository: sl(),
+        dateCalculationService: sl(),
+      ),
+    );
+  }
+  if (!sl.isRegistered<GetDashboardSummary>()) {
+    sl.registerLazySingleton(() => GetDashboardSummary(sl()));
+  }
+  if (!sl.isRegistered<GetAttentionProducts>()) {
+    sl.registerLazySingleton(() => GetAttentionProducts(sl()));
+  }
+  if (!sl.isRegistered<GetUpcomingProducts>()) {
+    sl.registerLazySingleton(() => GetUpcomingProducts(sl()));
+  }
+  if (!sl.isRegistered<DashboardCubit>()) {
+    sl.registerFactory(
+      () => DashboardCubit(
+        dashboardRepository: sl(),
+        getDashboardSummary: sl(),
+        getAttentionProducts: sl(),
+        getUpcomingProducts: sl(),
+        getCategories: sl(),
+      ),
+    );
+  }
 
   // ==========================================
   // Features - Reminders

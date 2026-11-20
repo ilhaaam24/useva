@@ -102,6 +102,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
         floatingActionButton: isApple
             ? null
             : FloatingActionButton.extended(
+                heroTag: 'products_add_fab',
                 onPressed: () async {
                   await context.push(AppRouter.addProduct);
                 },
