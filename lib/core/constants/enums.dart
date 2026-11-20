@@ -125,3 +125,40 @@ enum ProductDateStatus {
   }
 }
 
+enum ProductSortOption {
+  newest,
+  relevantDateAsc,
+  nameAsc,
+  nameDesc;
+
+  String get displayName {
+    switch (this) {
+      case ProductSortOption.newest:
+        return 'Terbaru Ditambahkan';
+      case ProductSortOption.relevantDateAsc:
+        return 'Tanggal EXP/PAO Terdekat';
+      case ProductSortOption.nameAsc:
+        return 'Nama (A-Z)';
+      case ProductSortOption.nameDesc:
+        return 'Nama (Z-A)';
+    }
+  }
+}
+
+enum ProductLifecycleFilter {
+  allActive,
+  stored,
+  inUse;
+
+  String get displayName {
+    switch (this) {
+      case ProductLifecycleFilter.allActive:
+        return 'Semua Aktif';
+      case ProductLifecycleFilter.stored:
+        return 'Stored';
+      case ProductLifecycleFilter.inUse:
+        return 'In Use';
+    }
+  }
+}
+

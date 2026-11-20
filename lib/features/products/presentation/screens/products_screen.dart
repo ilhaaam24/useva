@@ -3,20 +3,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/constants/enums.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/platform_adaptive.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../categories/domain/usecases/get_categories.dart';
-import '../../domain/entities/product.dart';
 import '../../domain/services/date_calculation_service.dart';
+import '../bloc/product_filter_cubit.dart';
+import '../bloc/product_filter_state.dart';
 import '../bloc/product_list_cubit.dart';
 import '../bloc/product_list_state.dart';
+import '../widgets/product_filter_sheet.dart';
 import '../widgets/product_list_card.dart';
 
 class ProductsScreen extends StatefulWidget {
-  const ProductsScreen({super.key});
+  final DateTime? now;
+
+  const ProductsScreen({super.key, this.now});
 
   @override
   State<ProductsScreen> createState() => _ProductsScreenState();
@@ -25,8 +30,6 @@ class ProductsScreen extends StatefulWidget {
 class _ProductsScreenState extends State<ProductsScreen> {
   Map<String, Category> _categoriesMap = {};
   List<Category> _categoriesList = [];
-  String? _selectedCategoryId;
-  String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
 
   @override
@@ -54,36 +57,42 @@ class _ProductsScreenState extends State<ProductsScreen> {
     } catch (_) {}
   }
 
-  List<Product> _filterProducts(List<Product> products) {
-    return products.where((product) {
-      if (_selectedCategoryId != null &&
-          product.categoryId != _selectedCategoryId) {
-        return false;
-      }
-      if (_searchQuery.isNotEmpty) {
-        final query = _searchQuery.toLowerCase();
-        final nameMatch = product.name.toLowerCase().contains(query);
-        final brandMatch =
-            product.brand != null &&
-            product.brand!.toLowerCase().contains(query);
-        final locMatch =
-            product.storageLocation != null &&
-            product.storageLocation!.toLowerCase().contains(query);
-        if (!nameMatch && !brandMatch && !locMatch) {
-          return false;
-        }
-      }
-      return true;
-    }).toList();
+  Future<void> _openFilterSheet(
+    BuildContext context,
+    ProductFilterState currentFilter,
+  ) async {
+    final result = await showProductFilterSheet(
+      context: context,
+      initialState: currentFilter,
+    );
+    if (result != null && context.mounted) {
+      context.read<ProductFilterCubit>().applySheetOptions(
+            lifecycleFilter: result.lifecycleFilter,
+            onlyNeedsAttention: result.onlyNeedsAttention,
+            sortOption: result.sortOption,
+          );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final isApple = PlatformAdaptive.isIOS(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final dateService = sl.isRegistered<DateCalculationService>()
+        ? sl<DateCalculationService>()
+        : const DateCalculationService();
 
-    return BlocProvider(
-      create: (_) => sl<ProductListCubit>()..loadActiveProducts(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) => sl<ProductListCubit>()..loadActiveProducts(),
+        ),
+        BlocProvider(
+          create: (_) => sl.isRegistered<ProductFilterCubit>()
+              ? sl<ProductFilterCubit>()
+              : ProductFilterCubit(dateCalculationService: dateService),
+        ),
+      ],
       child: Scaffold(
         appBar: AppBar(
           centerTitle: isApple,
@@ -110,12 +119,12 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 label: const Text('Tambah Produk'),
               ),
         body: BlocBuilder<ProductListCubit, ProductListState>(
-          builder: (context, state) {
-            if (state is ProductListLoading) {
+          builder: (context, listState) {
+            if (listState is ProductListLoading) {
               return const Center(child: CircularProgressIndicator.adaptive());
             }
 
-            if (state is ProductListError) {
+            if (listState is ProductListError) {
               return Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
@@ -132,15 +141,19 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       const SizedBox(height: 12),
                       Text(
                         'Gagal memuat produk',
-                        style: Theme.of(context).textTheme.titleMedium
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
                             ?.copyWith(fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        state.message,
+                        listState.message,
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.outline,
+                          color: isDark
+                              ? AppColors.mutedTextDark
+                              : AppColors.mutedTextLight,
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -159,7 +172,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
               );
             }
 
-            if (state is ProductListEmpty) {
+            if (listState is ProductListEmpty) {
               return Center(
                 child: Padding(
                   padding: const EdgeInsets.all(32),
@@ -169,10 +182,14 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       Container(
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
+                          color: isDark
+                              ? AppColors.subtleDark
+                              : AppColors.subtleLight,
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: isDark ? AppColors.borderDark : AppColors.borderLight,
+                            color: isDark
+                                ? AppColors.borderDark
+                                : AppColors.borderLight,
                             width: 1,
                           ),
                         ),
@@ -181,13 +198,17 @@ class _ProductsScreenState extends State<ProductsScreen> {
                               ? CupertinoIcons.archivebox
                               : Icons.inventory_2_outlined,
                           size: 50,
-                          color: isDark ? AppColors.lightBlue : AppColors.primaryBlue,
+                          color: isDark
+                              ? AppColors.lightBlue
+                              : AppColors.primaryBlue,
                         ),
                       ),
                       const SizedBox(height: 20),
                       Text(
                         'Belum Ada Produk',
-                        style: Theme.of(context).textTheme.titleLarge
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleLarge
                             ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 8),
@@ -195,7 +216,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
                         'Mulai catat produk makanan, skincare, atau kebutuhan rumah tangga untuk memantau tanggal EXP dan PAO.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: Theme.of(context).colorScheme.outline,
+                          color: isDark
+                              ? AppColors.mutedTextDark
+                              : AppColors.mutedTextLight,
                         ),
                       ),
                       const SizedBox(height: 24),
@@ -212,276 +235,352 @@ class _ProductsScreenState extends State<ProductsScreen> {
               );
             }
 
-            if (state is ProductListLoaded) {
-              final allProducts = state.products;
-              final filteredProducts = _filterProducts(allProducts);
+            if (listState is ProductListLoaded) {
+              return BlocBuilder<ProductFilterCubit, ProductFilterState>(
+                builder: (context, filterState) {
+                  final filterCubit = context.read<ProductFilterCubit>();
+                  final filteredProducts = filterCubit.applyFiltersAndSort(
+                    listState.products,
+                    now: widget.now,
+                  );
 
-              return Column(
-                children: [
-                  // --- Search and Category Filter Section ---
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                    child: isApple
-                        ? CupertinoSearchTextField(
-                            controller: _searchController,
-                            placeholder: 'Cari nama, brand, lokasi...',
-                            style: TextStyle(
-                              color: isDark
-                                  ? AppColors.offWhite
-                                  : AppColors.darkCharcoal,
-                            ),
-                            onChanged: (val) {
-                              setState(() {
-                                _searchQuery = val.trim();
-                              });
-                            },
-                          )
-                        : TextField(
-                            controller: _searchController,
-                            decoration: InputDecoration(
-                              hintText: 'Cari nama, brand, lokasi...',
-                              prefixIcon: const Icon(Icons.search, size: 20),
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 10,
-                              ),
-                              suffixIcon: _searchQuery.isNotEmpty
-                                  ? IconButton(
-                                      icon: const Icon(Icons.clear, size: 18),
-                                      onPressed: () {
-                                        _searchController.clear();
-                                        setState(() => _searchQuery = '');
-                                      },
+                  return Column(
+                    children: [
+                      // Search Bar + Filter/Sort Button (Tasks 8.1 & 8.8)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: isApple
+                                  ? CupertinoSearchTextField(
+                                      key: const Key('products_search_field'),
+                                      controller: _searchController,
+                                      placeholder:
+                                          'Cari nama, brand, lokasi...',
+                                      style: TextStyle(
+                                        color: isDark
+                                            ? AppColors.offWhite
+                                            : AppColors.darkCharcoal,
+                                      ),
+                                      onChanged: filterCubit.setSearchQuery,
                                     )
-                                  : null,
+                                  : TextField(
+                                      key: const Key('products_search_field'),
+                                      controller: _searchController,
+                                      decoration: InputDecoration(
+                                        hintText: 'Cari nama, brand, lokasi...',
+                                        prefixIcon:
+                                            const Icon(Icons.search, size: 20),
+                                        contentPadding:
+                                            const EdgeInsets.symmetric(
+                                          horizontal: 14,
+                                          vertical: 10,
+                                        ),
+                                        suffixIcon:
+                                            filterState.searchQuery.isNotEmpty
+                                                ? IconButton(
+                                                    icon: const Icon(
+                                                      Icons.clear,
+                                                      size: 18,
+                                                    ),
+                                                    onPressed: () {
+                                                      _searchController.clear();
+                                                      filterCubit
+                                                          .setSearchQuery('');
+                                                    },
+                                                  )
+                                                : null,
+                                      ),
+                                      onChanged: filterCubit.setSearchQuery,
+                                    ),
                             ),
-                            onChanged: (val) {
-                              setState(() {
-                                _searchQuery = val.trim();
-                              });
-                            },
-                          ),
-                  ),
-
-                  // Category Filter Chips
-                  if (_categoriesList.isNotEmpty)
-                    SizedBox(
-                      height: 44,
-                      child: ListView.separated(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        scrollDirection: Axis.horizontal,
-                        itemCount: _categoriesList.length + 1,
-                        separatorBuilder: (context, index) =>
                             const SizedBox(width: 8),
-                        itemBuilder: (context, idx) {
-                          if (idx == 0) {
-                            final isSelected = _selectedCategoryId == null;
-                            return ChoiceChip(
-                              label: const Text('Semua'),
-                              selected: isSelected,
-                              showCheckmark: false,
-                              backgroundColor: isDark
-                                  ? AppColors.surfaceDark
-                                  : AppColors.surfaceLight,
-                              selectedColor: isDark
-                                  ? AppColors.primaryBlue
-                                  : AppColors.darkCharcoal,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                                side: BorderSide(
-                                  color: isSelected
+                            InkWell(
+                              key: const Key('products_filter_sort_button'),
+                              borderRadius: BorderRadius.circular(10),
+                              onTap: () =>
+                                  _openFilterSheet(context, filterState),
+                              child: Container(
+                                height: isApple ? 36 : 46,
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
+                                decoration: BoxDecoration(
+                                  color: filterState.activeSheetFilterCount > 0
                                       ? (isDark
                                           ? AppColors.primaryBlue
                                           : AppColors.darkCharcoal)
                                       : (isDark
-                                          ? AppColors.borderDark
-                                          : AppColors.borderLight),
-                                  width: 1,
+                                          ? AppColors.surfaceDark
+                                          : AppColors.surfaceLight),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color:
+                                        filterState.activeSheetFilterCount > 0
+                                            ? (isDark
+                                                ? AppColors.primaryBlue
+                                                : AppColors.darkCharcoal)
+                                            : (isDark
+                                                ? AppColors.borderDark
+                                                : AppColors.borderLight),
+                                    width: 1,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      isApple
+                                          ? CupertinoIcons.slider_horizontal_3
+                                          : Icons.tune_outlined,
+                                      size: 18,
+                                      color:
+                                          filterState.activeSheetFilterCount > 0
+                                              ? Colors.white
+                                              : (isDark
+                                                  ? AppColors.offWhite
+                                                  : AppColors.darkCharcoal),
+                                    ),
+                                    if (filterState.activeSheetFilterCount >
+                                        0) ...[
+                                      const SizedBox(width: 5),
+                                      Text(
+                                        '${filterState.activeSheetFilterCount}',
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
                                 ),
                               ),
-                              labelStyle: TextStyle(
-                                fontSize: 13,
-                                fontWeight: isSelected
-                                    ? FontWeight.w600
-                                    : FontWeight.w500,
-                                color: isSelected
-                                    ? Colors.white
-                                    : (isDark
-                                        ? AppColors.offWhite
-                                        : const Color(0xFF4B5563)),
-                              ),
-                              onSelected: (_) {
-                                setState(() => _selectedCategoryId = null);
-                              },
-                            );
-                          }
-
-                          final category = _categoriesList[idx - 1];
-                          final isSelected = _selectedCategoryId == category.id;
-
-                          return ChoiceChip(
-                            label: Text(category.name),
-                            selected: isSelected,
-                            showCheckmark: false,
-                            backgroundColor: isDark
-                                ? AppColors.surfaceDark
-                                : AppColors.surfaceLight,
-                            selectedColor: isDark
-                                ? AppColors.primaryBlue
-                                : AppColors.darkCharcoal,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              side: BorderSide(
-                                color: isSelected
-                                    ? (isDark
-                                        ? AppColors.primaryBlue
-                                        : AppColors.darkCharcoal)
-                                    : (isDark
-                                        ? AppColors.borderDark
-                                        : AppColors.borderLight),
-                                width: 1,
-                              ),
                             ),
-                            labelStyle: TextStyle(
-                              fontSize: 13,
-                              fontWeight: isSelected
-                                  ? FontWeight.w600
-                                  : FontWeight.w500,
-                              color: isSelected
-                                  ? Colors.white
-                                  : (isDark
-                                      ? AppColors.offWhite
-                                      : const Color(0xFF4B5563)),
-                            ),
-                            onSelected: (_) {
-                              setState(() {
-                                _selectedCategoryId = isSelected
-                                    ? null
-                                    : category.id;
-                              });
-                            },
-                          );
-                        },
-                      ),
-                    ),
-
-                  const SizedBox(height: 4),
-
-                  // Product Count & Active Filter Indicator
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          '${filteredProducts.length} Produk',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            color: Theme.of(context).colorScheme.outline,
-                          ),
+                          ],
                         ),
-                        if (_selectedCategoryId != null ||
-                            _searchQuery.isNotEmpty)
-                          GestureDetector(
-                            onTap: () {
-                              _searchController.clear();
-                              setState(() {
-                                _selectedCategoryId = null;
-                                _searchQuery = '';
-                              });
-                            },
-                            child: const Text(
-                              'Reset Filter',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.primaryBlue,
+                      ),
+
+                      // Filter Chips Row: Attention quick toggle + Categories (Tasks 8.3 & 8.5)
+                      SizedBox(
+                        height: 44,
+                        child: ListView(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          scrollDirection: Axis.horizontal,
+                          children: [
+                            // Quick "Perlu Perhatian" filter chip (Task 8.5)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: FilterChip(
+                                key: const Key('filter_attention_chip'),
+                                label: const Text('Perlu Perhatian'),
+                                selected: filterState.onlyNeedsAttention,
+                                showCheckmark: false,
+                                backgroundColor: isDark
+                                    ? AppColors.surfaceDark
+                                    : AppColors.surfaceLight,
+                                selectedColor: isDark
+                                    ? const Color(0xFF2D1A1E)
+                                    : const Color(0xFFFEF2F2),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                  side: BorderSide(
+                                    color: filterState.onlyNeedsAttention
+                                        ? (isDark
+                                            ? const Color(0xFF991B1B)
+                                            : const Color(0xFFFCA5A5))
+                                        : (isDark
+                                            ? AppColors.borderDark
+                                            : AppColors.borderLight),
+                                    width: 1,
+                                  ),
+                                ),
+                                labelStyle: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: filterState.onlyNeedsAttention
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: filterState.onlyNeedsAttention
+                                      ? (isDark
+                                          ? const Color(0xFFFCA5A5)
+                                          : const Color(0xFFB91C1C))
+                                      : (isDark
+                                          ? AppColors.offWhite
+                                          : const Color(0xFF4B5563)),
+                                ),
+                                onSelected: (_) =>
+                                    filterCubit.toggleNeedsAttention(),
                               ),
                             ),
-                          ),
-                      ],
-                    ),
-                  ),
 
-                  const SizedBox(height: 4),
+                            // "Semua" Category Chip
+                            if (_categoriesList.isNotEmpty) ...[
+                              Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: _buildCategoryChip(
+                                  label: 'Semua',
+                                  isSelected:
+                                      filterState.selectedCategoryId == null,
+                                  isDark: isDark,
+                                  onSelected: () =>
+                                      filterCubit.selectCategory(null),
+                                ),
+                              ),
+                              ..._categoriesList.map((category) {
+                                final isSelected =
+                                    filterState.selectedCategoryId ==
+                                        category.id;
+                                return Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: _buildCategoryChip(
+                                    label: category.name,
+                                    isSelected: isSelected,
+                                    isDark: isDark,
+                                    onSelected: () => filterCubit
+                                        .selectCategory(
+                                            isSelected ? null : category.id),
+                                  ),
+                                );
+                              }),
+                            ],
+                          ],
+                        ),
+                      ),
 
-                  // Products List / No Matches State
-                  Expanded(
-                    child: filteredProducts.isEmpty
-                        ? Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(24),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    isApple
-                                        ? CupertinoIcons.search
-                                        : Icons.search_off_outlined,
-                                    size: 40,
-                                    color: isDark
-                                        ? AppColors.mutedTextDark
-                                        : AppColors.mutedTextLight,
-                                  ),
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    'Tidak Ada Produk yang Cocok',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleSmall
-                                        ?.copyWith(fontWeight: FontWeight.w600),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    'Coba sesuaikan kata kunci pencarian atau kategori filter.',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .outline,
-                                    ),
-                                  ),
-                                ],
+                      const SizedBox(height: 4),
+
+                      // Product Count, Active Sort & Reset Indicator
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '${filteredProducts.length} Produk · ${filterState.sortOption.displayName}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                  color: isDark
+                                      ? AppColors.mutedTextDark
+                                      : AppColors.mutedTextLight,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                          )
-                        : RefreshIndicator.adaptive(
-                            onRefresh: () async {
-                              context
-                                  .read<ProductListCubit>()
-                                  .loadActiveProducts();
-                            },
-                            child: ListView.builder(
-                              padding: EdgeInsets.only(
-                                top: 4,
-                                bottom: isApple ? 96 : 88,
+                            if (filterState.hasAnyFilter ||
+                                filterState.sortOption !=
+                                    ProductSortOption.newest)
+                              GestureDetector(
+                                key: const Key('products_reset_filter_button'),
+                                onTap: () {
+                                  _searchController.clear();
+                                  filterCubit.resetFilters();
+                                },
+                                child: const Text(
+                                  'Reset Filter',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.primaryBlue,
+                                  ),
+                                ),
                               ),
-                              itemCount: filteredProducts.length,
-                              itemBuilder: (context, index) {
-                                final product = filteredProducts[index];
-                                final category =
-                                    _categoriesMap[product.categoryId];
+                          ],
+                        ),
+                      ),
 
-                                return ProductListCard(
-                                  product: product,
-                                  category: category,
-                                  dateCalculationService:
-                                      sl.isRegistered<DateCalculationService>()
-                                          ? sl<DateCalculationService>()
-                                          : const DateCalculationService(),
-                                  onTap: () async {
-                                    await context.push(
-                                      AppRouter.productDetailPath(product.id),
+                      const SizedBox(height: 4),
+
+                      // Products List or No Matches Empty State (Task 8.9)
+                      Expanded(
+                        child: filteredProducts.isEmpty
+                            ? Center(
+                                key: const Key('products_no_matches_state'),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(24),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        isApple
+                                            ? CupertinoIcons.search
+                                            : Icons.search_off_outlined,
+                                        size: 40,
+                                        color: isDark
+                                            ? AppColors.mutedTextDark
+                                            : AppColors.mutedTextLight,
+                                      ),
+                                      const SizedBox(height: 12),
+                                      Text(
+                                        'Tidak Ada Produk yang Cocok',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleSmall
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        'Coba sesuaikan kata kunci pencarian atau filter yang aktif.',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          color: isDark
+                                              ? AppColors.mutedTextDark
+                                              : AppColors.mutedTextLight,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 16),
+                                      OutlinedButton(
+                                        onPressed: () {
+                                          _searchController.clear();
+                                          filterCubit.resetFilters();
+                                        },
+                                        child: const Text('Reset Filter'),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              )
+                            : RefreshIndicator.adaptive(
+                                onRefresh: () async {
+                                  context
+                                      .read<ProductListCubit>()
+                                      .loadActiveProducts();
+                                },
+                                child: ListView.builder(
+                                  padding: EdgeInsets.only(
+                                    top: 4,
+                                    bottom: isApple ? 96 : 88,
+                                  ),
+                                  itemCount: filteredProducts.length,
+                                  itemBuilder: (context, index) {
+                                    final product = filteredProducts[index];
+                                    final category =
+                                        _categoriesMap[product.categoryId];
+
+                                    return ProductListCard(
+                                      product: product,
+                                      category: category,
+                                      dateCalculationService: dateService,
+                                      now: widget.now,
+                                      onTap: () async {
+                                        await context.push(
+                                          AppRouter.productDetailPath(
+                                              product.id),
+                                        );
+                                      },
                                     );
                                   },
-                                );
-                              },
-                            ),
-                          ),
-                  ),
-                ],
+                                ),
+                              ),
+                      ),
+                    ],
+                  );
+                },
               );
             }
 
@@ -489,6 +588,38 @@ class _ProductsScreenState extends State<ProductsScreen> {
           },
         ),
       ),
+    );
+  }
+
+  Widget _buildCategoryChip({
+    required String label,
+    required bool isSelected,
+    required bool isDark,
+    required VoidCallback onSelected,
+  }) {
+    return ChoiceChip(
+      label: Text(label),
+      selected: isSelected,
+      showCheckmark: false,
+      backgroundColor: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+      selectedColor: isDark ? AppColors.primaryBlue : AppColors.darkCharcoal,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(
+          color: isSelected
+              ? (isDark ? AppColors.primaryBlue : AppColors.darkCharcoal)
+              : (isDark ? AppColors.borderDark : AppColors.borderLight),
+          width: 1,
+        ),
+      ),
+      labelStyle: TextStyle(
+        fontSize: 13,
+        fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+        color: isSelected
+            ? Colors.white
+            : (isDark ? AppColors.offWhite : const Color(0xFF4B5563)),
+      ),
+      onSelected: (_) => onSelected(),
     );
   }
 }

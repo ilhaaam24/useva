@@ -10,6 +10,7 @@ abstract class ProductLocalDataSource {
   Stream<List<ProductModel>> watchActiveProducts();
   Future<List<ProductModel>> getHistoryProducts();
   Stream<List<ProductModel>> watchHistoryProducts();
+  Future<List<ProductModel>> searchActiveProducts(String query);
   Future<ProductModel?> getProductById(String id);
   Stream<ProductModel?> watchProductById(String id);
   Future<void> insertProduct(ProductModel product);
@@ -95,6 +96,29 @@ class ProductLocalDataSourceImpl implements ProductLocalDataSource {
     return query
         .watch()
         .map((entries) => entries.map(ProductModel.fromEntry).toList());
+  }
+
+  @override
+  Future<List<ProductModel>> searchActiveProducts(String queryText) async {
+    final trimmed = queryText.trim().toLowerCase();
+    if (trimmed.isEmpty) {
+      return getActiveProducts();
+    }
+    final pattern = '%$trimmed%';
+    final query = db.select(db.products)
+      ..where(
+        (t) =>
+            t.lifecycleStatus.isInValues([
+              LifecycleStatus.stored,
+              LifecycleStatus.inUse,
+            ]) &
+            (t.name.lower().like(pattern) |
+                t.brand.lower().like(pattern) |
+                t.storageLocation.lower().like(pattern)),
+      )
+      ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]);
+    final entries = await query.get();
+    return entries.map(ProductModel.fromEntry).toList();
   }
 
   @override

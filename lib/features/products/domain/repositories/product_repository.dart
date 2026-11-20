@@ -19,6 +19,9 @@ abstract class ProductRepository {
   /// Mendengarkan perubahan produk riwayat secara reaktif
   Stream<List<Product>> watchHistoryProducts();
 
+  /// Mencari produk aktif berdasarkan nama, brand, atau lokasi (SQL LIKE)
+  Future<List<Product>> searchActiveProducts(String query);
+
   /// Mengambil detail satu produk berdasarkan ID
   Future<Product?> getProductById(String id);
 

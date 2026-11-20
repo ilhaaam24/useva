@@ -99,5 +99,19 @@ void main() {
     final retrieved = await dataSource.getProductById('prod_1');
     expect(retrieved, isNull);
   });
+
+  test('searchActiveProducts performs case-insensitive SQL LIKE search on active products only', () async {
+    await dataSource.insertProduct(testProduct1); // Milk (stored)
+    await dataSource.insertProduct(testProduct2); // Face Serum (inUse)
+    await dataSource.insertProduct(testProduct3); // Old Detergent (consumed)
+
+    final serumMatches = await dataSource.searchActiveProducts('serum');
+    expect(serumMatches.length, 1);
+    expect(serumMatches.first.id, 'prod_2');
+
+    // Consumed product must not match active search
+    final consumedMatches = await dataSource.searchActiveProducts('detergent');
+    expect(consumedMatches, isEmpty);
+  });
 }
 

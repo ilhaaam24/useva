@@ -41,6 +41,11 @@ class ProductRepositoryImpl implements ProductRepository {
   }
 
   @override
+  Future<List<Product>> searchActiveProducts(String query) async {
+    return await localDataSource.searchActiveProducts(query);
+  }
+
+  @override
   Future<Product?> getProductById(String id) async {
     return await localDataSource.getProductById(id);
   }
