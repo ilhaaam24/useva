@@ -5,18 +5,21 @@ import '../entities/product.dart';
 import '../entities/product_event.dart';
 import '../repositories/product_event_repository.dart';
 import '../repositories/product_repository.dart';
+import '../services/consumption_duration_service.dart';
 import '../services/lifecycle_transition_validator.dart';
 
 class MarkProductAsConsumed {
   final ProductRepository productRepository;
   final ProductEventRepository productEventRepository;
   final ReminderService? reminderService;
+  final ConsumptionDurationService durationService;
   final Uuid uuid;
 
   MarkProductAsConsumed({
     required this.productRepository,
     required this.productEventRepository,
     this.reminderService,
+    this.durationService = const ConsumptionDurationService(),
     Uuid? uuid,
   }) : uuid = uuid ?? const Uuid();
 
@@ -40,13 +43,18 @@ class MarkProductAsConsumed {
 
     await productRepository.updateProduct(updatedProduct);
 
+    final durationText = durationService.formatDuration(updatedProduct);
+    final defaultNote = durationText != null
+        ? 'Produk selesai digunakan (durasi pakai: $durationText)'
+        : 'Produk selesai digunakan (habis)';
+
     await productEventRepository.addEvent(
       ProductEvent(
         id: uuid.v4(),
         productId: updatedProduct.id,
         eventType: EventType.consumed,
         eventDate: effectiveConsumedAt,
-        note: note ?? 'Produk selesai digunakan (habis)',
+        note: note ?? defaultNote,
       ),
     );
 

@@ -24,6 +24,7 @@ class ProductModel extends Product {
     required super.updatedAt,
     super.consumedAt,
     super.discardedAt,
+    super.discardReason,
   });
 
   factory ProductModel.fromEntity(Product product) {
@@ -48,6 +49,7 @@ class ProductModel extends Product {
       updatedAt: product.updatedAt,
       consumedAt: product.consumedAt,
       discardedAt: product.discardedAt,
+      discardReason: product.discardReason,
     );
   }
 
@@ -73,6 +75,7 @@ class ProductModel extends Product {
       updatedAt: entry.updatedAt,
       consumedAt: entry.consumedAt,
       discardedAt: entry.discardedAt,
+      discardReason: entry.discardReason,
     );
   }
 
@@ -98,6 +101,7 @@ class ProductModel extends Product {
       updatedAt: Value(updatedAt),
       consumedAt: Value(consumedAt),
       discardedAt: Value(discardedAt),
+      discardReason: Value(discardReason),
     );
   }
 }

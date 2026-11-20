@@ -24,6 +24,7 @@ class MarkProductAsDiscarded {
   Future<Product> call(
     Product product, {
     DateTime? discardedAt,
+    DiscardReason? reason,
     String? note,
   }) async {
     LifecycleTransitionValidator.validate(
@@ -36,10 +37,15 @@ class MarkProductAsDiscarded {
     final updatedProduct = product.copyWith(
       lifecycleStatus: LifecycleStatus.discarded,
       discardedAt: effectiveDiscardedAt,
+      discardReason: reason,
       updatedAt: effectiveDiscardedAt,
     );
 
     await productRepository.updateProduct(updatedProduct);
+
+    final defaultNote = reason != null
+        ? 'Produk dibuang (Alasan: ${reason.displayName})'
+        : 'Produk dibuang';
 
     await productEventRepository.addEvent(
       ProductEvent(
@@ -47,7 +53,7 @@ class MarkProductAsDiscarded {
         productId: updatedProduct.id,
         eventType: EventType.discarded,
         eventDate: effectiveDiscardedAt,
-        note: note ?? 'Produk dibuang',
+        note: (note != null && note.trim().isNotEmpty) ? note.trim() : defaultNote,
       ),
     );
 

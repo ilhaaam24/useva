@@ -162,3 +162,23 @@ enum ProductLifecycleFilter {
   }
 }
 
+enum DiscardReason {
+  expired,
+  disliked,
+  damaged,
+  other;
+
+  String get displayName {
+    switch (this) {
+      case DiscardReason.expired:
+        return 'Kedaluwarsa';
+      case DiscardReason.disliked:
+        return 'Tidak Suka';
+      case DiscardReason.damaged:
+        return 'Rusak';
+      case DiscardReason.other:
+        return 'Lainnya';
+    }
+  }
+}
+

@@ -22,6 +22,7 @@ class Product extends Equatable {
   final DateTime updatedAt;
   final DateTime? consumedAt;
   final DateTime? discardedAt;
+  final DiscardReason? discardReason;
 
   const Product({
     required this.id,
@@ -44,6 +45,7 @@ class Product extends Equatable {
     required this.updatedAt,
     this.consumedAt,
     this.discardedAt,
+    this.discardReason,
   });
 
   bool get isStored => lifecycleStatus == LifecycleStatus.stored;
@@ -74,6 +76,7 @@ class Product extends Equatable {
     DateTime? updatedAt,
     DateTime? consumedAt,
     DateTime? discardedAt,
+    DiscardReason? discardReason,
   }) {
     return Product(
       id: id ?? this.id,
@@ -96,6 +99,7 @@ class Product extends Equatable {
       updatedAt: updatedAt ?? this.updatedAt,
       consumedAt: consumedAt ?? this.consumedAt,
       discardedAt: discardedAt ?? this.discardedAt,
+      discardReason: discardReason ?? this.discardReason,
     );
   }
 
@@ -121,6 +125,7 @@ class Product extends Equatable {
         updatedAt,
         consumedAt,
         discardedAt,
+        discardReason,
       ];
 }
 

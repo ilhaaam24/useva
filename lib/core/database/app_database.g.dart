@@ -580,6 +580,15 @@ class $ProductsTable extends Products
     requiredDuringInsert: false,
   );
   @override
+  late final GeneratedColumnWithTypeConverter<DiscardReason?, String>
+  discardReason = GeneratedColumn<String>(
+    'discard_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<DiscardReason?>($ProductsTable.$converterdiscardReasonn);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     name,
@@ -601,6 +610,7 @@ class $ProductsTable extends Products
     updatedAt,
     consumedAt,
     discardedAt,
+    discardReason,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -830,6 +840,12 @@ class $ProductsTable extends Products
         DriftSqlType.dateTime,
         data['${effectivePrefix}discarded_at'],
       ),
+      discardReason: $ProductsTable.$converterdiscardReasonn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}discard_reason'],
+        ),
+      ),
     );
   }
 
@@ -845,6 +861,14 @@ class $ProductsTable extends Products
   static JsonTypeConverter2<LifecycleStatus, String, String>
   $converterlifecycleStatus = const EnumNameConverter<LifecycleStatus>(
     LifecycleStatus.values,
+  );
+  static JsonTypeConverter2<DiscardReason, String, String>
+  $converterdiscardReason = const EnumNameConverter<DiscardReason>(
+    DiscardReason.values,
+  );
+  static JsonTypeConverter2<DiscardReason?, String?, String?>
+  $converterdiscardReasonn = JsonTypeConverter2.asNullable(
+    $converterdiscardReason,
   );
 }
 
@@ -869,6 +893,7 @@ class ProductEntry extends DataClass implements Insertable<ProductEntry> {
   final DateTime updatedAt;
   final DateTime? consumedAt;
   final DateTime? discardedAt;
+  final DiscardReason? discardReason;
   const ProductEntry({
     required this.id,
     required this.name,
@@ -890,6 +915,7 @@ class ProductEntry extends DataClass implements Insertable<ProductEntry> {
     required this.updatedAt,
     this.consumedAt,
     this.discardedAt,
+    this.discardReason,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -948,6 +974,11 @@ class ProductEntry extends DataClass implements Insertable<ProductEntry> {
     if (!nullToAbsent || discardedAt != null) {
       map['discarded_at'] = Variable<DateTime>(discardedAt);
     }
+    if (!nullToAbsent || discardReason != null) {
+      map['discard_reason'] = Variable<String>(
+        $ProductsTable.$converterdiscardReasonn.toSql(discardReason),
+      );
+    }
     return map;
   }
 
@@ -999,6 +1030,9 @@ class ProductEntry extends DataClass implements Insertable<ProductEntry> {
       discardedAt: discardedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(discardedAt),
+      discardReason: discardReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(discardReason),
     );
   }
 
@@ -1032,6 +1066,9 @@ class ProductEntry extends DataClass implements Insertable<ProductEntry> {
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       consumedAt: serializer.fromJson<DateTime?>(json['consumedAt']),
       discardedAt: serializer.fromJson<DateTime?>(json['discardedAt']),
+      discardReason: $ProductsTable.$converterdiscardReasonn.fromJson(
+        serializer.fromJson<String?>(json['discardReason']),
+      ),
     );
   }
   @override
@@ -1062,6 +1099,9 @@ class ProductEntry extends DataClass implements Insertable<ProductEntry> {
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'consumedAt': serializer.toJson<DateTime?>(consumedAt),
       'discardedAt': serializer.toJson<DateTime?>(discardedAt),
+      'discardReason': serializer.toJson<String?>(
+        $ProductsTable.$converterdiscardReasonn.toJson(discardReason),
+      ),
     };
   }
 
@@ -1086,6 +1126,7 @@ class ProductEntry extends DataClass implements Insertable<ProductEntry> {
     DateTime? updatedAt,
     Value<DateTime?> consumedAt = const Value.absent(),
     Value<DateTime?> discardedAt = const Value.absent(),
+    Value<DiscardReason?> discardReason = const Value.absent(),
   }) => ProductEntry(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -1111,6 +1152,9 @@ class ProductEntry extends DataClass implements Insertable<ProductEntry> {
     updatedAt: updatedAt ?? this.updatedAt,
     consumedAt: consumedAt.present ? consumedAt.value : this.consumedAt,
     discardedAt: discardedAt.present ? discardedAt.value : this.discardedAt,
+    discardReason: discardReason.present
+        ? discardReason.value
+        : this.discardReason,
   );
   ProductEntry copyWithCompanion(ProductsCompanion data) {
     return ProductEntry(
@@ -1152,6 +1196,9 @@ class ProductEntry extends DataClass implements Insertable<ProductEntry> {
       discardedAt: data.discardedAt.present
           ? data.discardedAt.value
           : this.discardedAt,
+      discardReason: data.discardReason.present
+          ? data.discardReason.value
+          : this.discardReason,
     );
   }
 
@@ -1177,13 +1224,14 @@ class ProductEntry extends DataClass implements Insertable<ProductEntry> {
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('consumedAt: $consumedAt, ')
-          ..write('discardedAt: $discardedAt')
+          ..write('discardedAt: $discardedAt, ')
+          ..write('discardReason: $discardReason')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     name,
     brand,
@@ -1204,7 +1252,8 @@ class ProductEntry extends DataClass implements Insertable<ProductEntry> {
     updatedAt,
     consumedAt,
     discardedAt,
-  );
+    discardReason,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1228,7 +1277,8 @@ class ProductEntry extends DataClass implements Insertable<ProductEntry> {
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.consumedAt == this.consumedAt &&
-          other.discardedAt == this.discardedAt);
+          other.discardedAt == this.discardedAt &&
+          other.discardReason == this.discardReason);
 }
 
 class ProductsCompanion extends UpdateCompanion<ProductEntry> {
@@ -1252,6 +1302,7 @@ class ProductsCompanion extends UpdateCompanion<ProductEntry> {
   final Value<DateTime> updatedAt;
   final Value<DateTime?> consumedAt;
   final Value<DateTime?> discardedAt;
+  final Value<DiscardReason?> discardReason;
   final Value<int> rowid;
   const ProductsCompanion({
     this.id = const Value.absent(),
@@ -1274,6 +1325,7 @@ class ProductsCompanion extends UpdateCompanion<ProductEntry> {
     this.updatedAt = const Value.absent(),
     this.consumedAt = const Value.absent(),
     this.discardedAt = const Value.absent(),
+    this.discardReason = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ProductsCompanion.insert({
@@ -1297,6 +1349,7 @@ class ProductsCompanion extends UpdateCompanion<ProductEntry> {
     this.updatedAt = const Value.absent(),
     this.consumedAt = const Value.absent(),
     this.discardedAt = const Value.absent(),
+    this.discardReason = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -1322,6 +1375,7 @@ class ProductsCompanion extends UpdateCompanion<ProductEntry> {
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? consumedAt,
     Expression<DateTime>? discardedAt,
+    Expression<String>? discardReason,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1345,6 +1399,7 @@ class ProductsCompanion extends UpdateCompanion<ProductEntry> {
       if (updatedAt != null) 'updated_at': updatedAt,
       if (consumedAt != null) 'consumed_at': consumedAt,
       if (discardedAt != null) 'discarded_at': discardedAt,
+      if (discardReason != null) 'discard_reason': discardReason,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1370,6 +1425,7 @@ class ProductsCompanion extends UpdateCompanion<ProductEntry> {
     Value<DateTime>? updatedAt,
     Value<DateTime?>? consumedAt,
     Value<DateTime?>? discardedAt,
+    Value<DiscardReason?>? discardReason,
     Value<int>? rowid,
   }) {
     return ProductsCompanion(
@@ -1393,6 +1449,7 @@ class ProductsCompanion extends UpdateCompanion<ProductEntry> {
       updatedAt: updatedAt ?? this.updatedAt,
       consumedAt: consumedAt ?? this.consumedAt,
       discardedAt: discardedAt ?? this.discardedAt,
+      discardReason: discardReason ?? this.discardReason,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1464,6 +1521,11 @@ class ProductsCompanion extends UpdateCompanion<ProductEntry> {
     if (discardedAt.present) {
       map['discarded_at'] = Variable<DateTime>(discardedAt.value);
     }
+    if (discardReason.present) {
+      map['discard_reason'] = Variable<String>(
+        $ProductsTable.$converterdiscardReasonn.toSql(discardReason.value),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1493,6 +1555,7 @@ class ProductsCompanion extends UpdateCompanion<ProductEntry> {
           ..write('updatedAt: $updatedAt, ')
           ..write('consumedAt: $consumedAt, ')
           ..write('discardedAt: $discardedAt, ')
+          ..write('discardReason: $discardReason, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3807,6 +3870,7 @@ typedef $$ProductsTableCreateCompanionBuilder = ProductsCompanion Function({
   Value<DateTime> updatedAt,
   Value<DateTime?> consumedAt,
   Value<DateTime?> discardedAt,
+  Value<DiscardReason?> discardReason,
   Value<int> rowid,
 });
 typedef $$ProductsTableUpdateCompanionBuilder = ProductsCompanion Function({
@@ -3830,6 +3894,7 @@ typedef $$ProductsTableUpdateCompanionBuilder = ProductsCompanion Function({
   Value<DateTime> updatedAt,
   Value<DateTime?> consumedAt,
   Value<DateTime?> discardedAt,
+  Value<DiscardReason?> discardReason,
   Value<int> rowid,
 });
 
@@ -3997,6 +4062,12 @@ class $$ProductsTableFilterComposer
   ColumnFilters<DateTime> get discardedAt => $composableBuilder(
     column: $table.discardedAt,
     builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DiscardReason?, DiscardReason, String>
+  get discardReason => $composableBuilder(
+    column: $table.discardReason,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
   $$CategoriesTableFilterComposer get categoryId {
@@ -4177,6 +4248,11 @@ class $$ProductsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get discardReason => $composableBuilder(
+    column: $table.discardReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$CategoriesTableOrderingComposer get categoryId {
     final $$CategoriesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -4283,6 +4359,12 @@ class $$ProductsTableAnnotationComposer
     column: $table.discardedAt,
     builder: (column) => column,
   );
+
+  GeneratedColumnWithTypeConverter<DiscardReason?, String> get discardReason =>
+      $composableBuilder(
+        column: $table.discardReason,
+        builder: (column) => column,
+      );
 
   $$CategoriesTableAnnotationComposer get categoryId {
     final $$CategoriesTableAnnotationComposer composer = $composerBuilder(
@@ -4410,6 +4492,7 @@ class $$ProductsTableTableManager
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> consumedAt = const Value.absent(),
                 Value<DateTime?> discardedAt = const Value.absent(),
+                Value<DiscardReason?> discardReason = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProductsCompanion(
                 id: id,
@@ -4432,6 +4515,7 @@ class $$ProductsTableTableManager
                 updatedAt: updatedAt,
                 consumedAt: consumedAt,
                 discardedAt: discardedAt,
+                discardReason: discardReason,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4456,6 +4540,7 @@ class $$ProductsTableTableManager
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> consumedAt = const Value.absent(),
                 Value<DateTime?> discardedAt = const Value.absent(),
+                Value<DiscardReason?> discardReason = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProductsCompanion.insert(
                 id: id,
@@ -4478,6 +4563,7 @@ class $$ProductsTableTableManager
                 updatedAt: updatedAt,
                 consumedAt: consumedAt,
                 discardedAt: discardedAt,
+                discardReason: discardReason,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/platform_adaptive.dart';
 import '../../../categories/domain/entities/category.dart';
@@ -34,8 +35,9 @@ class _DashboardUpcomingSectionState extends State<DashboardUpcomingSection> {
     final isApple = PlatformAdaptive.isIOS(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final duration =
-        disableAnimations ? Duration.zero : const Duration(milliseconds: 200);
+    final duration = disableAnimations
+        ? Duration.zero
+        : const Duration(milliseconds: 200);
 
     return Column(
       key: const Key('dashboard_upcoming_section'),
@@ -57,14 +59,15 @@ class _DashboardUpcomingSectionState extends State<DashboardUpcomingSection> {
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color:
-                        isDark ? AppColors.offWhite : AppColors.darkCharcoal,
+                    color: isDark ? AppColors.offWhite : AppColors.darkCharcoal,
                   ),
                 ),
                 const SizedBox(width: 8),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: isDark
                         ? const Color(0xFF2D2417)

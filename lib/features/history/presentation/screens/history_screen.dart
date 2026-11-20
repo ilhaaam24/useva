@@ -12,6 +12,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/platform_adaptive.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../products/domain/entities/product.dart';
+import '../../../products/domain/services/consumption_duration_service.dart';
 import '../bloc/history_cubit.dart';
 import '../bloc/history_state.dart';
 
@@ -305,6 +306,14 @@ class HistoryScreen extends StatelessWidget {
     final isConsumed = product.lifecycleStatus == LifecycleStatus.consumed;
     final completedDate =
         isConsumed ? (product.consumedAt ?? product.updatedAt) : (product.discardedAt ?? product.updatedAt);
+    final durationService = sl.isRegistered<ConsumptionDurationService>()
+        ? sl<ConsumptionDurationService>()
+        : const ConsumptionDurationService();
+    final usageDurationLabel =
+        isConsumed ? durationService.formatUsageLabel(product) : null;
+    final discardReasonLabel = !isConsumed && product.discardReason != null
+        ? 'Alasan: ${product.discardReason!.displayName}'
+        : null;
     final catColor = _getCategoryColor(product.categoryId);
     final hasImage = product.imagePath != null && product.imagePath!.isNotEmpty;
 
@@ -445,6 +454,38 @@ class HistoryScreen extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
+                      if (usageDurationLabel != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          usageDurationLabel,
+                          key: Key('history_usage_duration_${product.id}'),
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: isDark
+                                ? const Color(0xFF6EE7B7)
+                                : const Color(0xFF065F46),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                      if (discardReasonLabel != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          discardReasonLabel,
+                          key: Key('history_discard_reason_${product.id}'),
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: isDark
+                                ? const Color(0xFFFCA5A5)
+                                : const Color(0xFFB91C1C),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                     ],
                   ),
                 ),

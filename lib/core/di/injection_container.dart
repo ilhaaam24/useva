@@ -17,9 +17,11 @@ import '../../features/products/data/repositories/product_event_repository_impl.
 import '../../features/products/data/repositories/product_repository_impl.dart';
 import '../../features/products/domain/repositories/product_event_repository.dart';
 import '../../features/products/domain/repositories/product_repository.dart';
+import '../../features/products/domain/services/consumption_duration_service.dart';
 import '../../features/products/domain/services/date_calculation_service.dart';
 import '../../features/products/domain/usecases/add_product.dart';
 import '../../features/products/domain/usecases/add_product_event.dart';
+import '../../features/products/domain/usecases/decrease_product_quantity.dart';
 import '../../features/products/domain/usecases/delete_product.dart';
 import '../../features/products/domain/usecases/get_active_products.dart';
 import '../../features/products/domain/usecases/get_all_products.dart';
@@ -75,6 +77,11 @@ Future<void> init() async {
   if (!sl.isRegistered<DateCalculationService>()) {
     sl.registerLazySingleton<DateCalculationService>(
       () => const DateCalculationService(),
+    );
+  }
+  if (!sl.isRegistered<ConsumptionDurationService>()) {
+    sl.registerLazySingleton<ConsumptionDurationService>(
+      () => const ConsumptionDurationService(),
     );
   }
 
@@ -209,6 +216,14 @@ Future<void> init() async {
       ),
     );
   }
+  if (!sl.isRegistered<DecreaseProductQuantity>()) {
+    sl.registerLazySingleton(
+      () => DecreaseProductQuantity(
+        productRepository: sl(),
+        productEventRepository: sl(),
+      ),
+    );
+  }
 
   // Product Blocs / Cubits
   if (!sl.isRegistered<ProductListCubit>()) {
@@ -238,6 +253,7 @@ Future<void> init() async {
         markProductAsOpened: sl(),
         markProductAsConsumed: sl(),
         markProductAsDiscarded: sl(),
+        decreaseProductQuantity: sl(),
         reminderService: sl(),
         saveAsTemplate: sl(),
       ),

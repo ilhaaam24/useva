@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/constants/enums.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../categories/domain/usecases/get_categories.dart';
 import '../../../reminders/domain/services/reminder_service.dart';
@@ -7,6 +8,7 @@ import '../../../templates/domain/entities/product_template.dart';
 import '../../../templates/domain/usecases/save_as_template.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/entities/product_event.dart';
+import '../../domain/usecases/decrease_product_quantity.dart';
 import '../../domain/usecases/delete_product.dart';
 import '../../domain/usecases/get_product_by_id.dart';
 import '../../domain/usecases/get_product_events.dart';
@@ -23,6 +25,7 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
   final MarkProductAsOpened? markProductAsOpened;
   final MarkProductAsConsumed? markProductAsConsumed;
   final MarkProductAsDiscarded? markProductAsDiscarded;
+  final DecreaseProductQuantity? decreaseProductQuantity;
   final ReminderService? reminderService;
   final SaveAsTemplate? saveAsTemplate;
 
@@ -42,6 +45,7 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
     this.markProductAsOpened,
     this.markProductAsConsumed,
     this.markProductAsDiscarded,
+    this.decreaseProductQuantity,
     this.reminderService,
     this.saveAsTemplate,
   }) : super(const ProductDetailLoading());
@@ -137,15 +141,18 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
     }
   }
 
-  Future<void> markAsDiscarded({String? note}) async {
+  Future<void> markAsDiscarded({DiscardReason? reason, String? note}) async {
     final current = state;
     if (current is! ProductDetailLoaded || markProductAsDiscarded == null) {
       return;
     }
     try {
-      _pendingActionMessage = 'Produk ditandai telah dibuang (Discarded)';
+      _pendingActionMessage = reason != null
+          ? 'Produk ditandai dibuang (${reason.displayName})'
+          : 'Produk ditandai telah dibuang (Discarded)';
       final updated = await markProductAsDiscarded!(
         current.product,
+        reason: reason,
         note: note,
       );
       _currentProduct = updated;
@@ -153,6 +160,33 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
     } catch (e) {
       _pendingActionMessage = null;
       emit(ProductDetailError(e.toString()));
+    }
+  }
+
+  Future<Product?> decreaseQuantity(double usedAmount) async {
+    final current = state;
+    if (current is! ProductDetailLoaded || decreaseProductQuantity == null) {
+      return null;
+    }
+    try {
+      final updated = await decreaseProductQuantity!(
+        current.product,
+        usedAmount: usedAmount,
+      );
+      final unitLabel =
+          (updated.unit != null && updated.unit!.trim().isNotEmpty)
+              ? ' ${updated.unit!.trim()}'
+              : '';
+      final remText =
+          DecreaseProductQuantity.formatQuantity(updated.quantity ?? 0);
+      _pendingActionMessage = 'Jumlah diperbarui (sisa $remText$unitLabel)';
+      _currentProduct = updated;
+      _emitLoaded(updated);
+      return updated;
+    } catch (e) {
+      _pendingActionMessage = null;
+      emit(ProductDetailError(e.toString()));
+      return null;
     }
   }
 

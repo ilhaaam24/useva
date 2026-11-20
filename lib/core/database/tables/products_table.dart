@@ -27,6 +27,7 @@ class Products extends Table {
       dateTime().clientDefault(() => DateTime.now())();
   DateTimeColumn get consumedAt => dateTime().nullable()();
   DateTimeColumn get discardedAt => dateTime().nullable()();
+  TextColumn get discardReason => textEnum<DiscardReason>().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

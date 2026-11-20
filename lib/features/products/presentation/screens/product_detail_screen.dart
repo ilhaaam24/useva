@@ -11,7 +11,9 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/platform_adaptive.dart';
 import '../../domain/entities/product.dart';
+import '../../domain/services/consumption_duration_service.dart';
 import '../../domain/services/date_calculation_service.dart';
+import '../../domain/usecases/decrease_product_quantity.dart';
 import '../../../templates/domain/entities/product_template.dart';
 import '../bloc/product_detail_cubit.dart';
 import '../bloc/product_detail_state.dart';
@@ -222,18 +224,128 @@ class ProductDetailScreen extends StatelessWidget {
     BuildContext context,
     Product product,
   ) async {
-    final confirmed = await PlatformAdaptive.showConfirmationDialog(
+    final cubit = context.read<ProductDetailCubit>();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    DiscardReason? selectedReason;
+
+    final confirmed = await showDialog<bool>(
       context: context,
-      title: 'Tandai Produk Dibuang',
-      content:
-          'Tandai "${product.name}" sebagai dibuang (Discarded)? Produk akan dipindahkan ke halaman History.',
-      confirmLabel: 'Buang Produk',
-      cancelLabel: 'Batal',
-      isDestructive: true,
+      builder: (dialogCtx) {
+        return StatefulBuilder(
+          builder: (dialogCtx, setDialogState) {
+            return AlertDialog(
+              title: const Text('Tandai Produk Dibuang'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Tandai "${product.name}" sebagai dibuang (Discarded)? Produk akan dipindahkan ke halaman History.',
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    'Alasan dibuang (opsional):',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: isDark
+                          ? AppColors.mutedTextDark
+                          : AppColors.mutedTextLight,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: DiscardReason.values.map((reason) {
+                      final isSelected = selectedReason == reason;
+                      return ChoiceChip(
+                        key: Key('discard_reason_${reason.name}'),
+                        label: Text(reason.displayName),
+                        selected: isSelected,
+                        showCheckmark: false,
+                        backgroundColor: isDark
+                            ? AppColors.subtleDark
+                            : AppColors.subtleLight,
+                        selectedColor: isDark
+                            ? const Color(0xFF991B1B)
+                            : const Color(0xFFDC2626),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          side: BorderSide(
+                            color: isSelected
+                                ? (isDark
+                                    ? const Color(0xFFFCA5A5)
+                                    : const Color(0xFFDC2626))
+                                : (isDark
+                                    ? AppColors.borderDark
+                                    : AppColors.borderLight),
+                            width: 1,
+                          ),
+                        ),
+                        labelStyle: TextStyle(
+                          fontSize: 12,
+                          fontWeight:
+                              isSelected ? FontWeight.w600 : FontWeight.w500,
+                          color: isSelected
+                              ? Colors.white
+                              : (isDark
+                                  ? AppColors.offWhite
+                                  : AppColors.darkCharcoal),
+                        ),
+                        onSelected: (selected) {
+                          setDialogState(() {
+                            selectedReason = selected ? reason : null;
+                          });
+                        },
+                      );
+                    }).toList(),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogCtx).pop(false),
+                  child: const Text('Batal'),
+                ),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFFDC2626),
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed: () => Navigator.of(dialogCtx).pop(true),
+                  child: const Text('Buang Produk'),
+                ),
+              ],
+            );
+          },
+        );
+      },
     );
 
-    if (confirmed && context.mounted) {
-      await context.read<ProductDetailCubit>().markAsDiscarded();
+    if (confirmed == true && context.mounted) {
+      await cubit.markAsDiscarded(reason: selectedReason);
+    }
+  }
+
+  Future<void> _showDecreaseQuantityDialog(
+    BuildContext context,
+    Product product,
+  ) async {
+    final currentQty = product.quantity;
+    if (currentQty == null || currentQty <= 0) return;
+
+    final cubit = context.read<ProductDetailCubit>();
+    final usedAmount = await showDialog<double>(
+      context: context,
+      builder: (_) => _DecreaseQuantityDialog(
+        currentQty: currentQty,
+        unit: product.unit,
+      ),
+    );
+
+    if (usedAmount != null && context.mounted) {
+      await cubit.decreaseQuantity(usedAmount);
     }
   }
 
@@ -716,8 +828,9 @@ class ProductDetailScreen extends StatelessWidget {
                           ),
                           title: const Text('Jumlah Stok'),
                           trailing: Text(
+                            key: const Key('product_detail_quantity_value'),
                             product.quantity != null
-                                ? '${product.quantity} ${product.unit ?? ""}'
+                                ? '${DecreaseProductQuantity.formatQuantity(product.quantity!)}${product.unit != null && product.unit!.isNotEmpty ? " ${product.unit}" : ""}'
                                 : '-',
                             style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
@@ -965,6 +1078,15 @@ class ProductDetailScreen extends StatelessWidget {
           ? (isDark ? const Color(0xFF6EE7B7) : const Color(0xFF065F46))
           : (isDark ? const Color(0xFFFCA5A5) : const Color(0xFFB91C1C));
 
+      final durationService = sl.isRegistered<ConsumptionDurationService>()
+          ? sl<ConsumptionDurationService>()
+          : const ConsumptionDurationService();
+      final usageDurationLabel =
+          isConsumed ? durationService.formatUsageLabel(product) : null;
+      final discardReasonLabel = !isConsumed && product.discardReason != null
+          ? 'Alasan dibuang: ${product.discardReason!.displayName}'
+          : null;
+
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -977,29 +1099,62 @@ class ProductDetailScreen extends StatelessWidget {
               border: Border.all(color: borderColor, width: 1),
             ),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  isConsumed
-                      ? (isApple
-                          ? CupertinoIcons.check_mark_circled_solid
-                          : Icons.check_circle_outline)
-                      : (isApple
-                          ? CupertinoIcons.xmark_circle_fill
-                          : Icons.cancel_outlined),
-                  size: 20,
-                  color: textColor,
+                Padding(
+                  padding: const EdgeInsets.only(top: 1),
+                  child: Icon(
+                    isConsumed
+                        ? (isApple
+                            ? CupertinoIcons.check_mark_circled_solid
+                            : Icons.check_circle_outline)
+                        : (isApple
+                            ? CupertinoIcons.xmark_circle_fill
+                            : Icons.cancel_outlined),
+                    size: 20,
+                    color: textColor,
+                  ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
-                    isConsumed
-                        ? 'Produk telah ditandai Habis pada ${dateFormatter.format(completedDate)}'
-                        : 'Produk telah ditandai Dibuang pada ${dateFormatter.format(completedDate)}',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: textColor,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isConsumed
+                            ? 'Produk telah ditandai Habis pada ${dateFormatter.format(completedDate)}'
+                            : 'Produk telah ditandai Dibuang pada ${dateFormatter.format(completedDate)}',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: textColor,
+                        ),
+                      ),
+                      if (usageDurationLabel != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          usageDurationLabel,
+                          key: const Key('detail_usage_duration'),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: textColor,
+                          ),
+                        ),
+                      ],
+                      if (discardReasonLabel != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          discardReasonLabel,
+                          key: const Key('detail_discard_reason'),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: textColor,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
               ],
@@ -1087,6 +1242,44 @@ class ProductDetailScreen extends StatelessWidget {
               label: const Text(
                 'Tandai Dibuka',
                 style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+        if (product.quantity != null && product.quantity! > 0) ...[
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              key: const Key('decrease_quantity_button'),
+              style: OutlinedButton.styleFrom(
+                backgroundColor: isDark
+                    ? AppColors.surfaceDark
+                    : AppColors.surfaceLight,
+                foregroundColor:
+                    isDark ? AppColors.lightBlue : AppColors.primaryBlue,
+                side: BorderSide(
+                  color: isDark ? AppColors.borderDark : AppColors.borderLight,
+                  width: 1,
+                ),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              onPressed: () => _showDecreaseQuantityDialog(context, product),
+              icon: Icon(
+                isApple
+                    ? CupertinoIcons.minus_circle
+                    : Icons.remove_circle_outline,
+                size: 18,
+              ),
+              label: Text(
+                'Kurangi Jumlah (Sisa: ${DecreaseProductQuantity.formatQuantity(product.quantity!)}${product.unit != null && product.unit!.isNotEmpty ? " ${product.unit}" : ""})',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
               ),
             ),
           ),
@@ -1381,6 +1574,142 @@ class ProductDetailScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _DecreaseQuantityDialog extends StatefulWidget {
+  final double currentQty;
+  final String? unit;
+
+  const _DecreaseQuantityDialog({
+    required this.currentQty,
+    this.unit,
+  });
+
+  @override
+  State<_DecreaseQuantityDialog> createState() =>
+      _DecreaseQuantityDialogState();
+}
+
+class _DecreaseQuantityDialogState extends State<_DecreaseQuantityDialog> {
+  late final TextEditingController _controller;
+  String? _errorText;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(
+      text: widget.currentQty >= 1
+          ? '1'
+          : DecreaseProductQuantity.formatQuantity(widget.currentQty),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final unitSuffix = (widget.unit != null && widget.unit!.trim().isNotEmpty)
+        ? ' ${widget.unit!.trim()}'
+        : '';
+
+    return AlertDialog(
+      title: const Text('Kurangi Jumlah'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Sisa stok saat ini: ${DecreaseProductQuantity.formatQuantity(widget.currentQty)}$unitSuffix',
+            style: TextStyle(
+              fontSize: 13,
+              color:
+                  isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('decrease_quantity_input'),
+            controller: _controller,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              labelText: 'Jumlah digunakan$unitSuffix',
+              errorText: _errorText,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            onChanged: (_) {
+              if (_errorText != null) {
+                setState(() => _errorText = null);
+              }
+            },
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            children: [
+              if (widget.currentQty >= 0.5 && widget.currentQty != 0.5)
+                ActionChip(
+                  visualDensity: VisualDensity.compact,
+                  label: const Text('0.5'),
+                  onPressed: () {
+                    _controller.text = '0.5';
+                    setState(() => _errorText = null);
+                  },
+                ),
+              if (widget.currentQty >= 1)
+                ActionChip(
+                  visualDensity: VisualDensity.compact,
+                  label: const Text('1'),
+                  onPressed: () {
+                    _controller.text = '1';
+                    setState(() => _errorText = null);
+                  },
+                ),
+              ActionChip(
+                visualDensity: VisualDensity.compact,
+                label: const Text('Semua'),
+                onPressed: () {
+                  _controller.text =
+                      DecreaseProductQuantity.formatQuantity(widget.currentQty);
+                  setState(() => _errorText = null);
+                },
+              ),
+            ],
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(null),
+          child: const Text('Batal'),
+        ),
+        FilledButton(
+          key: const Key('confirm_decrease_quantity_button'),
+          onPressed: () {
+            final parsed = double.tryParse(
+              _controller.text.trim().replaceAll(',', '.'),
+            );
+            if (parsed == null || parsed <= 0) {
+              setState(() => _errorText = 'Masukkan angka lebih dari 0');
+              return;
+            }
+            if (parsed > widget.currentQty) {
+              setState(() => _errorText = 'Melebihi sisa stok saat ini');
+              return;
+            }
+            Navigator.of(context).pop(parsed);
+          },
+          child: const Text('Kurangi'),
+        ),
+      ],
     );
   }
 }
