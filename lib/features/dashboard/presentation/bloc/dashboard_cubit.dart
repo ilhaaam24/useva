@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/constants/enums.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../categories/domain/usecases/get_categories.dart';
 import '../../domain/entities/dashboard_product_item.dart';
@@ -20,6 +21,7 @@ class DashboardCubit extends Cubit<DashboardState> {
   List<DashboardProductItem> _allActiveItems = const [];
   List<Category> _categories = const [];
   String? _selectedCategoryId;
+  DashboardMetricFilter _selectedMetricFilter = DashboardMetricFilter.all;
 
   DashboardCubit({
     required this.dashboardRepository,
@@ -60,28 +62,74 @@ class DashboardCubit extends Cubit<DashboardState> {
     _emitComputedState();
   }
 
+  void selectMetricFilter(DashboardMetricFilter filter) {
+    if (_selectedMetricFilter == filter && filter != DashboardMetricFilter.all) {
+      _selectedMetricFilter = DashboardMetricFilter.all;
+    } else {
+      _selectedMetricFilter = filter;
+    }
+    if (_allActiveItems.isEmpty && state is DashboardEmpty) {
+      return;
+    }
+    _emitComputedState();
+  }
+
+  void clearFilters() {
+    _selectedCategoryId = null;
+    _selectedMetricFilter = DashboardMetricFilter.all;
+    if (_allActiveItems.isEmpty && state is DashboardEmpty) {
+      return;
+    }
+    _emitComputedState();
+  }
+
+  List<DashboardProductItem> _applyMetricFilter(
+    List<DashboardProductItem> items,
+  ) {
+    switch (_selectedMetricFilter) {
+      case DashboardMetricFilter.all:
+        return items;
+      case DashboardMetricFilter.stored:
+        return items
+            .where((i) => i.product.lifecycleStatus == LifecycleStatus.stored)
+            .toList();
+      case DashboardMetricFilter.inUse:
+        return items
+            .where((i) => i.product.lifecycleStatus == LifecycleStatus.inUse)
+            .toList();
+      case DashboardMetricFilter.attention:
+        return items.where((i) => i.needsImmediateAttention).toList();
+      case DashboardMetricFilter.upcoming:
+        return items.where((i) => i.isUpcomingWithin(7)).toList();
+    }
+  }
+
   void _emitComputedState() {
     if (_allActiveItems.isEmpty) {
       emit(const DashboardEmpty());
       return;
     }
 
-    final filteredItems =
+    final categoryFilteredItems =
         (_selectedCategoryId == null || _selectedCategoryId!.isEmpty)
             ? _allActiveItems
             : _allActiveItems
                 .where((item) => item.product.categoryId == _selectedCategoryId)
                 .toList();
 
-    final summary = dashboardRepository.computeSummary(filteredItems);
-    final attention = filteredItems
+    // Summary stays scoped to category so metric buttons remain visible & interactive
+    final summary = dashboardRepository.computeSummary(categoryFilteredItems);
+
+    final visibleItems = _applyMetricFilter(categoryFilteredItems);
+
+    final attention = visibleItems
         .where((item) => item.needsImmediateAttention)
         .toList();
-    final overdue = filteredItems.where((item) => item.isOverdue).toList();
+    final overdue = visibleItems.where((item) => item.isOverdue).toList();
     final upcoming =
-        filteredItems.where((item) => item.isUpcomingWithin(7)).toList();
+        visibleItems.where((item) => item.isUpcomingWithin(7)).toList();
 
-    final recent = List<DashboardProductItem>.from(filteredItems)
+    final recent = List<DashboardProductItem>.from(visibleItems)
       ..sort(
         (a, b) => b.product.createdAt.compareTo(a.product.createdAt),
       );
@@ -95,6 +143,7 @@ class DashboardCubit extends Cubit<DashboardState> {
         recentProducts: recent.take(5).toList(),
         categories: _categories,
         selectedCategoryId: _selectedCategoryId,
+        selectedMetricFilter: _selectedMetricFilter,
       ),
     );
   }
@@ -105,4 +154,3 @@ class DashboardCubit extends Cubit<DashboardState> {
     return super.close();
   }
 }
-

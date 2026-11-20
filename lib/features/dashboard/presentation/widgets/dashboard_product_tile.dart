@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/constants/enums.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -8,7 +9,7 @@ import '../../../../core/utils/platform_adaptive.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../domain/entities/dashboard_product_item.dart';
 
-class DashboardProductTile extends StatelessWidget {
+class DashboardProductTile extends StatefulWidget {
   final DashboardProductItem item;
   final Category? category;
   final VoidCallback onTap;
@@ -19,6 +20,13 @@ class DashboardProductTile extends StatelessWidget {
     this.category,
     required this.onTap,
   });
+
+  @override
+  State<DashboardProductTile> createState() => _DashboardProductTileState();
+}
+
+class _DashboardProductTileState extends State<DashboardProductTile> {
+  bool _isPressed = false;
 
   IconData _getCategoryIcon(BuildContext context, String? iconName) {
     final isApple = PlatformAdaptive.isIOS(context);
@@ -55,10 +63,17 @@ class DashboardProductTile extends StatelessWidget {
     }
   }
 
+  void _setPressed(bool value) {
+    if (_isPressed == value) return;
+    setState(() => _isPressed = value);
+  }
+
   @override
   Widget build(BuildContext context) {
     final isApple = PlatformAdaptive.isIOS(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final item = widget.item;
     final product = item.product;
     final catColor = _getCategoryColor(product.categoryId);
     final hasImage = product.imagePath != null && product.imagePath!.isNotEmpty;
@@ -80,133 +95,152 @@ class DashboardProductTile extends StatelessWidget {
       dotColor = AppColors.primaryBlue;
     }
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark ? AppColors.borderDark : AppColors.borderLight,
-          width: 1,
-        ),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                // Leading Thumbnail or Category Icon
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
+    return AnimatedScale(
+      scale: (_isPressed && !disableAnimations) ? 0.985 : 1.0,
+      duration:
+          disableAnimations ? Duration.zero : const Duration(milliseconds: 110),
+      curve: Curves.easeOutCubic,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Material(
+          color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(
+              color: _isPressed
+                  ? (isDark ? AppColors.lightBlue : AppColors.primaryBlue)
+                  : (isDark ? AppColors.borderDark : AppColors.borderLight),
+              width: 1,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onHighlightChanged: _setPressed,
+            onTap: () {
+              HapticFeedback.selectionClick();
+              widget.onTap();
+            },
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  // Leading Thumbnail or Category Icon
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
                       color:
-                          isDark ? AppColors.borderDark : AppColors.borderLight,
-                      width: 1,
+                          isDark ? AppColors.subtleDark : AppColors.subtleLight,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: isDark
+                            ? AppColors.borderDark
+                            : AppColors.borderLight,
+                        width: 1,
+                      ),
                     ),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(9),
-                    child: hasImage
-                        ? Image.file(
-                            File(product.imagePath!),
-                            width: 42,
-                            height: 42,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) =>
-                                Center(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(9),
+                      child: hasImage
+                          ? Image.file(
+                              File(product.imagePath!),
+                              width: 42,
+                              height: 42,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  Center(
+                                child: Icon(
+                                  _getCategoryIcon(
+                                    context,
+                                    widget.category?.icon,
+                                  ),
+                                  color: catColor,
+                                  size: 20,
+                                ),
+                              ),
+                            )
+                          : Center(
                               child: Icon(
-                                _getCategoryIcon(context, category?.icon),
+                                _getCategoryIcon(
+                                  context,
+                                  widget.category?.icon,
+                                ),
                                 color: catColor,
                                 size: 20,
                               ),
                             ),
-                          )
-                        : Center(
-                            child: Icon(
-                              _getCategoryIcon(context, category?.icon),
-                              color: catColor,
-                              size: 20,
-                            ),
-                          ),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
+                  const SizedBox(width: 12),
 
-                // Product Name + Reason Label
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        product.name,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: isDark
-                              ? AppColors.offWhite
-                              : AppColors.darkCharcoal,
+                  // Product Name + Reason Label
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          product.name,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: isDark
+                                ? AppColors.offWhite
+                                : AppColors.darkCharcoal,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 3),
-                      Row(
-                        children: [
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              color: dotColor,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              item.relevantDate != null
-                                  ? '${item.statusLabel} · ${dateFormatter.format(item.relevantDate!)}'
-                                  : item.statusLabel,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: item.dateStatus.needsAttention
-                                    ? FontWeight.w600
-                                    : FontWeight.w500,
-                                color: reasonColor,
+                        const SizedBox(height: 3),
+                        Row(
+                          children: [
+                            Container(
+                              width: 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color: dotColor,
+                                shape: BoxShape.circle,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
-                          ),
-                        ],
-                      ),
-                    ],
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                item.relevantDate != null
+                                    ? '${item.statusLabel} · ${dateFormatter.format(item.relevantDate!)}'
+                                    : item.statusLabel,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: item.dateStatus.needsAttention
+                                      ? FontWeight.w600
+                                      : FontWeight.w500,
+                                  color: reasonColor,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                ),
 
-                if (item.dateStatus.needsAttention) ...[
-                  const SizedBox(width: 8),
-                  _buildCompactStatusBadge(context, item.dateStatus),
-                ],
+                  if (item.dateStatus.needsAttention) ...[
+                    const SizedBox(width: 8),
+                    _buildCompactStatusBadge(context, item.dateStatus),
+                  ],
 
-                if (isApple) ...[
                   const SizedBox(width: 4),
                   Icon(
-                    CupertinoIcons.chevron_right,
-                    size: 14,
+                    isApple
+                        ? CupertinoIcons.chevron_right
+                        : Icons.chevron_right,
+                    size: 16,
                     color: isDark
                         ? AppColors.mutedTextDark
                         : AppColors.mutedTextLight,
                   ),
                 ],
-              ],
+              ),
             ),
           ),
         ),
@@ -249,4 +283,3 @@ class DashboardProductTile extends StatelessWidget {
     );
   }
 }
-

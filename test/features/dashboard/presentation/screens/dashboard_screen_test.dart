@@ -250,5 +250,101 @@ void main() {
       findsNothing,
     );
   });
+
+  testWidgets(
+      'interactive summary filters, freshness bar, collapsible sections, and dark mode work cleanly',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final products = [
+      Product(
+        id: 'p_stored_overdue',
+        name: 'Susu UHT',
+        categoryId: 'cat_food_beverage',
+        expiryDate: DateTime(2026, 11, 18), // overdue, stored
+        lifecycleStatus: LifecycleStatus.stored,
+        createdAt: DateTime(2026, 11, 10),
+        updatedAt: DateTime(2026, 11, 10),
+      ),
+      Product(
+        id: 'p_inuse_upcoming',
+        name: 'Serum Vitamin C',
+        categoryId: 'cat_skincare_beauty',
+        expiryDate: DateTime(2026, 11, 23), // +3 days, inUse
+        lifecycleStatus: LifecycleStatus.inUse,
+        createdAt: DateTime(2026, 11, 18),
+        updatedAt: DateTime(2026, 11, 18),
+      ),
+      Product(
+        id: 'p_inuse_safe',
+        name: 'Moisturizer Ceramide',
+        categoryId: 'cat_skincare_beauty',
+        expiryDate: DateTime(2027, 6, 1), // safe, inUse
+        lifecycleStatus: LifecycleStatus.inUse,
+        createdAt: DateTime(2026, 11, 19),
+        updatedAt: DateTime(2026, 11, 19),
+      ),
+    ];
+
+    when(() => mockGetCategories()).thenAnswer((_) async => categories);
+    when(() => mockProductRepository.watchActiveProducts())
+        .thenAnswer((_) => Stream.value(products));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData.dark(),
+        home: DashboardScreen(now: referenceNow),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // 1. Freshness bar & real percentage (1 safe of 3 = 33% Aman)
+    expect(find.byKey(const Key('dashboard_freshness_bar')), findsOneWidget);
+    expect(find.text('33% Aman'), findsOneWidget);
+
+    // 2. Tap "In Use" metric tile -> filters out Stored product (Susu UHT)
+    await tester.tap(find.byKey(const Key('summary_metric_in_use')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const Key('dashboard_active_metric_filter_strip')),
+      findsOneWidget,
+    );
+    expect(find.text('Menampilkan: In Use'), findsOneWidget);
+    expect(find.byKey(const Key('dashboard_attention_section')), findsNothing);
+    expect(find.text('Susu UHT'), findsNothing);
+    expect(find.text('Serum Vitamin C'), findsWidgets);
+
+    // 3. Reset filter -> all products return
+    await tester.tap(
+      find.byKey(const Key('dashboard_clear_metric_filter_button')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('dashboard_active_metric_filter_strip')),
+      findsNothing,
+    );
+    expect(find.byKey(const Key('dashboard_attention_section')), findsOneWidget);
+
+    // 4. Tap "1 Perlu Perhatian" pill -> filters strictly to urgent products
+    await tester.tap(find.byKey(const Key('summary_pill_attention')));
+    await tester.pumpAndSettle();
+    expect(find.text('Menampilkan: Perlu Perhatian'), findsOneWidget);
+    expect(find.byKey(const Key('dashboard_attention_section')), findsOneWidget);
+    expect(find.byKey(const Key('dashboard_upcoming_section')), findsNothing);
+
+    // 5. Collapse Attention section header
+    await tester.tap(find.byKey(const Key('attention_section_header')));
+    await tester.pumpAndSettle();
+    // Re-expand Attention section header
+    await tester.tap(find.byKey(const Key('attention_section_header')));
+    await tester.pumpAndSettle();
+    expect(find.text('Susu UHT'), findsWidgets);
+  });
 }
 

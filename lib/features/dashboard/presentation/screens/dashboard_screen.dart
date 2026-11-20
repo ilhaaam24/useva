@@ -117,6 +117,10 @@ class DashboardScreen extends StatelessWidget {
               final categoriesMap = <String, Category>{
                 for (final cat in state.categories) cat.id: cat,
               };
+              final disableAnimations = MediaQuery.disableAnimationsOf(context);
+              final switchDuration = disableAnimations
+                  ? Duration.zero
+                  : const Duration(milliseconds: 220);
 
               return RefreshIndicator.adaptive(
                 onRefresh: () =>
@@ -129,8 +133,14 @@ class DashboardScreen extends StatelessWidget {
                     isApple ? 104 : 96,
                   ),
                   children: [
-                    // Summary Card (Task 5.4)
-                    DashboardSummaryCard(summary: state.summary),
+                    // Interactive Summary Card with Freshness Bar & Tappable Filters
+                    DashboardSummaryCard(
+                      summary: state.summary,
+                      selectedFilter: state.selectedMetricFilter,
+                      onFilterSelected: (filter) => context
+                          .read<DashboardCubit>()
+                          .selectMetricFilter(filter),
+                    ),
 
                     // Category Filter Chips (Task 5.9)
                     if (state.categories.isNotEmpty) ...[
@@ -143,63 +153,103 @@ class DashboardScreen extends StatelessWidget {
                       ),
                     ],
 
-                    const SizedBox(height: 18),
-
-                    // Empty result for selected category filter
-                    if (state.summary.totalActive == 0 &&
-                        state.isCategoryFilterActive)
-                      _buildFilteredEmptyState(context, isDark: isDark)
-                    else ...[
-                      // Attention Section: Overdue & Today (Task 5.5)
-                      if (state.attentionProducts.isNotEmpty) ...[
-                        DashboardAttentionSection(
-                          items: state.attentionProducts,
-                          categoriesMap: categoriesMap,
-                          onProductTap: (id) =>
-                              context.push(AppRouter.productDetailPath(id)),
-                        ),
-                        const SizedBox(height: 18),
-                      ],
-
-                      // Upcoming Section: Within 7 days (Task 5.6)
-                      if (state.upcomingProducts.isNotEmpty) ...[
-                        DashboardUpcomingSection(
-                          items: state.upcomingProducts,
-                          categoriesMap: categoriesMap,
-                          onProductTap: (id) =>
-                              context.push(AppRouter.productDetailPath(id)),
-                        ),
-                        const SizedBox(height: 18),
-                      ],
-
-                      // Calm status strip when no products need immediate attention
-                      if (!state.hasAttentionOrUpcoming) ...[
-                        _buildAllClearBanner(
-                          context,
-                          isApple: isApple,
-                          isDark: isDark,
-                        ),
-                        const SizedBox(height: 18),
-                      ],
-
-                      // Recent Products Section (Task 5.7)
-                      if (state.recentProducts.isNotEmpty) ...[
-                        DashboardRecentSection(
-                          items: state.recentProducts,
-                          categoriesMap: categoriesMap,
-                          onProductTap: (id) =>
-                              context.push(AppRouter.productDetailPath(id)),
-                        ),
-                        const SizedBox(height: 16),
-                      ],
-
-                      // Safety Disclaimer (Sprint 9 Task 9.4 & PRD 5.4)
-                      _buildSafetyDisclaimer(
+                    // Active Metric Filter Strip (only shown when a metric pill/tile is active)
+                    if (state.isMetricFilterActive) ...[
+                      const SizedBox(height: 10),
+                      _buildActiveMetricFilterStrip(
                         context,
+                        filter: state.selectedMetricFilter,
                         isApple: isApple,
                         isDark: isDark,
                       ),
                     ],
+
+                    const SizedBox(height: 16),
+
+                    // Smooth AnimatedSwitcher when toggling categories or metric filters
+                    AnimatedSwitcher(
+                      duration: switchDuration,
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeInCubic,
+                      layoutBuilder: (currentChild, previousChildren) {
+                        return Stack(
+                          alignment: Alignment.topCenter,
+                          children: [
+                            ...previousChildren,
+                            ?currentChild,
+                          ],
+                        );
+                      },
+                      child: KeyedSubtree(
+                        key: ValueKey(
+                          '${state.selectedCategoryId ?? "all"}_${state.selectedMetricFilter.name}',
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (!state.hasAnyVisibleProducts &&
+                                (state.isCategoryFilterActive ||
+                                    state.isMetricFilterActive))
+                              _buildFilteredEmptyState(
+                                context,
+                                state: state,
+                                isDark: isDark,
+                              )
+                            else ...[
+                              // Attention Section: Overdue & Today (Task 5.5)
+                              if (state.attentionProducts.isNotEmpty) ...[
+                                DashboardAttentionSection(
+                                  items: state.attentionProducts,
+                                  categoriesMap: categoriesMap,
+                                  onProductTap: (id) => context
+                                      .push(AppRouter.productDetailPath(id)),
+                                ),
+                                const SizedBox(height: 16),
+                              ],
+
+                              // Upcoming Section: Within 7 days (Task 5.6)
+                              if (state.upcomingProducts.isNotEmpty) ...[
+                                DashboardUpcomingSection(
+                                  items: state.upcomingProducts,
+                                  categoriesMap: categoriesMap,
+                                  onProductTap: (id) => context
+                                      .push(AppRouter.productDetailPath(id)),
+                                ),
+                                const SizedBox(height: 16),
+                              ],
+
+                              // Calm status strip when no products need immediate attention
+                              if (!state.hasAttentionOrUpcoming) ...[
+                                _buildAllClearBanner(
+                                  context,
+                                  isApple: isApple,
+                                  isDark: isDark,
+                                ),
+                                const SizedBox(height: 16),
+                              ],
+
+                              // Recent Products Section (Task 5.7)
+                              if (state.recentProducts.isNotEmpty) ...[
+                                DashboardRecentSection(
+                                  items: state.recentProducts,
+                                  categoriesMap: categoriesMap,
+                                  onProductTap: (id) => context
+                                      .push(AppRouter.productDetailPath(id)),
+                                ),
+                                const SizedBox(height: 14),
+                              ],
+
+                              // Safety Disclaimer (Sprint 9 Task 9.4 & PRD 5.4)
+                              _buildSafetyDisclaimer(
+                                context,
+                                isApple: isApple,
+                                isDark: isDark,
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               );
@@ -455,11 +505,75 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildFilteredEmptyState(
+  Widget _buildActiveMetricFilterStrip(
     BuildContext context, {
+    required DashboardMetricFilter filter,
+    required bool isApple,
     required bool isDark,
   }) {
     return Container(
+      key: const Key('dashboard_active_metric_filter_strip'),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF172538) : const Color(0xFFEFF6FF),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: isDark ? const Color(0xFF1D4ED8) : const Color(0xFF93C5FD),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            isApple ? CupertinoIcons.slider_horizontal_3 : Icons.filter_alt_outlined,
+            size: 16,
+            color: isDark ? AppColors.lightBlue : AppColors.primaryBlue,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'Menampilkan: ${filter.displayLabel}',
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: isDark ? AppColors.offWhite : AppColors.darkCharcoal,
+              ),
+            ),
+          ),
+          InkWell(
+            key: const Key('dashboard_clear_metric_filter_button'),
+            borderRadius: BorderRadius.circular(6),
+            onTap: () => context
+                .read<DashboardCubit>()
+                .selectMetricFilter(DashboardMetricFilter.all),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              child: Text(
+                'Reset',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: isDark ? AppColors.lightBlue : AppColors.primaryBlue,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFilteredEmptyState(
+    BuildContext context, {
+    required DashboardLoaded state,
+    required bool isDark,
+  }) {
+    final title = state.isMetricFilterActive
+        ? 'Tidak ada produk untuk filter "${state.selectedMetricFilter.displayLabel}"'
+        : 'Tidak ada produk pada kategori ini';
+
+    return Container(
+      key: const Key('dashboard_filtered_empty_state'),
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
@@ -472,7 +586,8 @@ class DashboardScreen extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            'Tidak ada produk pada kategori ini',
+            title,
+            textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
@@ -481,9 +596,8 @@ class DashboardScreen extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           TextButton(
-            onPressed: () =>
-                context.read<DashboardCubit>().selectCategory(null),
-            child: const Text('Tampilkan Semua Kategori'),
+            onPressed: () => context.read<DashboardCubit>().clearFilters(),
+            child: const Text('Reset Filter'),
           ),
         ],
       ),

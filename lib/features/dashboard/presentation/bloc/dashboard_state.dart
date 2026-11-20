@@ -3,6 +3,29 @@ import '../../../categories/domain/entities/category.dart';
 import '../../domain/entities/dashboard_product_item.dart';
 import '../../domain/entities/dashboard_summary.dart';
 
+enum DashboardMetricFilter {
+  all,
+  stored,
+  inUse,
+  attention,
+  upcoming;
+
+  String get displayLabel {
+    switch (this) {
+      case DashboardMetricFilter.all:
+        return 'Semua Aktif';
+      case DashboardMetricFilter.stored:
+        return 'Stored';
+      case DashboardMetricFilter.inUse:
+        return 'In Use';
+      case DashboardMetricFilter.attention:
+        return 'Perlu Perhatian';
+      case DashboardMetricFilter.upcoming:
+        return 'Dalam 7 Hari';
+    }
+  }
+}
+
 abstract class DashboardState extends Equatable {
   const DashboardState();
 
@@ -26,6 +49,7 @@ class DashboardLoaded extends DashboardState {
   final List<DashboardProductItem> recentProducts;
   final List<Category> categories;
   final String? selectedCategoryId;
+  final DashboardMetricFilter selectedMetricFilter;
 
   const DashboardLoaded({
     required this.summary,
@@ -35,13 +59,22 @@ class DashboardLoaded extends DashboardState {
     required this.recentProducts,
     required this.categories,
     this.selectedCategoryId,
+    this.selectedMetricFilter = DashboardMetricFilter.all,
   });
 
   bool get isCategoryFilterActive =>
       selectedCategoryId != null && selectedCategoryId!.isNotEmpty;
 
+  bool get isMetricFilterActive =>
+      selectedMetricFilter != DashboardMetricFilter.all;
+
   bool get hasAttentionOrUpcoming =>
       attentionProducts.isNotEmpty || upcomingProducts.isNotEmpty;
+
+  bool get hasAnyVisibleProducts =>
+      attentionProducts.isNotEmpty ||
+      upcomingProducts.isNotEmpty ||
+      recentProducts.isNotEmpty;
 
   @override
   List<Object?> get props => [
@@ -52,6 +85,7 @@ class DashboardLoaded extends DashboardState {
         recentProducts,
         categories,
         selectedCategoryId,
+        selectedMetricFilter,
       ];
 }
 
@@ -63,4 +97,3 @@ class DashboardError extends DashboardState {
   @override
   List<Object?> get props => [message];
 }
-
