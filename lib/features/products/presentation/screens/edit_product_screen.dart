@@ -16,6 +16,7 @@ import '../../domain/entities/product.dart';
 import '../../domain/services/date_calculation_service.dart';
 import '../bloc/edit_product_cubit.dart';
 import '../bloc/edit_product_state.dart';
+import '../widgets/pao_info_button.dart';
 
 class EditProductScreen extends StatelessWidget {
   final String productId;
@@ -805,6 +806,25 @@ class _EditProductViewState extends State<_EditProductView> {
                   ),
                 ),
                 const SizedBox(height: 16),
+
+                // PAO Header with info dialog trigger
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Period After Opening (PAO)',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: isDark
+                            ? AppColors.mutedTextDark
+                            : AppColors.mutedTextLight,
+                      ),
+                    ),
+                    const PaoInfoButton(),
+                  ],
+                ),
+                const SizedBox(height: 8),
 
                 // Side-by-side: Durasi PAO & Satuan PAO
                 Row(

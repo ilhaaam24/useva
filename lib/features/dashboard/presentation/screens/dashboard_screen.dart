@@ -183,13 +183,22 @@ class DashboardScreen extends StatelessWidget {
                       ],
 
                       // Recent Products Section (Task 5.7)
-                      if (state.recentProducts.isNotEmpty)
+                      if (state.recentProducts.isNotEmpty) ...[
                         DashboardRecentSection(
                           items: state.recentProducts,
                           categoriesMap: categoriesMap,
                           onProductTap: (id) =>
                               context.push(AppRouter.productDetailPath(id)),
                         ),
+                        const SizedBox(height: 16),
+                      ],
+
+                      // Safety Disclaimer (Sprint 9 Task 9.4 & PRD 5.4)
+                      _buildSafetyDisclaimer(
+                        context,
+                        isApple: isApple,
+                        isDark: isDark,
+                      ),
                     ],
                   ],
                 ),
@@ -392,6 +401,53 @@ class DashboardScreen extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSafetyDisclaimer(
+    BuildContext context, {
+    required bool isApple,
+    required bool isDark,
+  }) {
+    return Container(
+      key: const Key('dashboard_safety_disclaimer'),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: isDark ? AppColors.borderDark : AppColors.borderLight,
+          width: 1,
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 1),
+            child: Icon(
+              isApple ? CupertinoIcons.info_circle : Icons.info_outline,
+              size: 16,
+              color: isDark
+                  ? AppColors.mutedTextDark
+                  : AppColors.mutedTextLight,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Use First adalah pengingat, bukan pernyataan keamanan produk. Selalu periksa kondisi fisik produk dan ikuti petunjuk penyimpanan kemasan.',
+              style: TextStyle(
+                fontSize: 12,
+                height: 1.4,
+                color: isDark
+                    ? AppColors.mutedTextDark
+                    : AppColors.mutedTextLight,
+              ),
             ),
           ),
         ],

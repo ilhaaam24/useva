@@ -2353,12 +2353,28 @@ class $AppSettingsTableTable extends AppSettingsTable
     requiredDuringInsert: false,
     defaultValue: const Constant('09:00'),
   );
+  static const VerificationMeta _hasSeenOnboardingMeta = const VerificationMeta(
+    'hasSeenOnboarding',
+  );
+  @override
+  late final GeneratedColumn<bool> hasSeenOnboarding = GeneratedColumn<bool>(
+    'has_seen_onboarding',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("has_seen_onboarding" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
     notificationsEnabled,
     reminderOffsets,
     preferredTime,
+    hasSeenOnboarding,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2404,6 +2420,15 @@ class $AppSettingsTableTable extends AppSettingsTable
         ),
       );
     }
+    if (data.containsKey('has_seen_onboarding')) {
+      context.handle(
+        _hasSeenOnboardingMeta,
+        hasSeenOnboarding.isAcceptableOrUnknown(
+          data['has_seen_onboarding']!,
+          _hasSeenOnboardingMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2429,6 +2454,10 @@ class $AppSettingsTableTable extends AppSettingsTable
         DriftSqlType.string,
         data['${effectivePrefix}preferred_time'],
       )!,
+      hasSeenOnboarding: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}has_seen_onboarding'],
+      )!,
     );
   }
 
@@ -2444,11 +2473,13 @@ class AppSettingsEntry extends DataClass
   final bool notificationsEnabled;
   final String reminderOffsets;
   final String preferredTime;
+  final bool hasSeenOnboarding;
   const AppSettingsEntry({
     required this.id,
     required this.notificationsEnabled,
     required this.reminderOffsets,
     required this.preferredTime,
+    required this.hasSeenOnboarding,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2457,6 +2488,7 @@ class AppSettingsEntry extends DataClass
     map['notifications_enabled'] = Variable<bool>(notificationsEnabled);
     map['reminder_offsets'] = Variable<String>(reminderOffsets);
     map['preferred_time'] = Variable<String>(preferredTime);
+    map['has_seen_onboarding'] = Variable<bool>(hasSeenOnboarding);
     return map;
   }
 
@@ -2466,6 +2498,7 @@ class AppSettingsEntry extends DataClass
       notificationsEnabled: Value(notificationsEnabled),
       reminderOffsets: Value(reminderOffsets),
       preferredTime: Value(preferredTime),
+      hasSeenOnboarding: Value(hasSeenOnboarding),
     );
   }
 
@@ -2481,6 +2514,7 @@ class AppSettingsEntry extends DataClass
       ),
       reminderOffsets: serializer.fromJson<String>(json['reminderOffsets']),
       preferredTime: serializer.fromJson<String>(json['preferredTime']),
+      hasSeenOnboarding: serializer.fromJson<bool>(json['hasSeenOnboarding']),
     );
   }
   @override
@@ -2491,6 +2525,7 @@ class AppSettingsEntry extends DataClass
       'notificationsEnabled': serializer.toJson<bool>(notificationsEnabled),
       'reminderOffsets': serializer.toJson<String>(reminderOffsets),
       'preferredTime': serializer.toJson<String>(preferredTime),
+      'hasSeenOnboarding': serializer.toJson<bool>(hasSeenOnboarding),
     };
   }
 
@@ -2499,11 +2534,13 @@ class AppSettingsEntry extends DataClass
     bool? notificationsEnabled,
     String? reminderOffsets,
     String? preferredTime,
+    bool? hasSeenOnboarding,
   }) => AppSettingsEntry(
     id: id ?? this.id,
     notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
     reminderOffsets: reminderOffsets ?? this.reminderOffsets,
     preferredTime: preferredTime ?? this.preferredTime,
+    hasSeenOnboarding: hasSeenOnboarding ?? this.hasSeenOnboarding,
   );
   AppSettingsEntry copyWithCompanion(AppSettingsTableCompanion data) {
     return AppSettingsEntry(
@@ -2517,6 +2554,9 @@ class AppSettingsEntry extends DataClass
       preferredTime: data.preferredTime.present
           ? data.preferredTime.value
           : this.preferredTime,
+      hasSeenOnboarding: data.hasSeenOnboarding.present
+          ? data.hasSeenOnboarding.value
+          : this.hasSeenOnboarding,
     );
   }
 
@@ -2526,14 +2566,20 @@ class AppSettingsEntry extends DataClass
           ..write('id: $id, ')
           ..write('notificationsEnabled: $notificationsEnabled, ')
           ..write('reminderOffsets: $reminderOffsets, ')
-          ..write('preferredTime: $preferredTime')
+          ..write('preferredTime: $preferredTime, ')
+          ..write('hasSeenOnboarding: $hasSeenOnboarding')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, notificationsEnabled, reminderOffsets, preferredTime);
+  int get hashCode => Object.hash(
+    id,
+    notificationsEnabled,
+    reminderOffsets,
+    preferredTime,
+    hasSeenOnboarding,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2541,7 +2587,8 @@ class AppSettingsEntry extends DataClass
           other.id == this.id &&
           other.notificationsEnabled == this.notificationsEnabled &&
           other.reminderOffsets == this.reminderOffsets &&
-          other.preferredTime == this.preferredTime);
+          other.preferredTime == this.preferredTime &&
+          other.hasSeenOnboarding == this.hasSeenOnboarding);
 }
 
 class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
@@ -2549,12 +2596,14 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
   final Value<bool> notificationsEnabled;
   final Value<String> reminderOffsets;
   final Value<String> preferredTime;
+  final Value<bool> hasSeenOnboarding;
   final Value<int> rowid;
   const AppSettingsTableCompanion({
     this.id = const Value.absent(),
     this.notificationsEnabled = const Value.absent(),
     this.reminderOffsets = const Value.absent(),
     this.preferredTime = const Value.absent(),
+    this.hasSeenOnboarding = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AppSettingsTableCompanion.insert({
@@ -2562,6 +2611,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
     this.notificationsEnabled = const Value.absent(),
     this.reminderOffsets = const Value.absent(),
     this.preferredTime = const Value.absent(),
+    this.hasSeenOnboarding = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id);
   static Insertable<AppSettingsEntry> custom({
@@ -2569,6 +2619,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
     Expression<bool>? notificationsEnabled,
     Expression<String>? reminderOffsets,
     Expression<String>? preferredTime,
+    Expression<bool>? hasSeenOnboarding,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2577,6 +2628,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
         'notifications_enabled': notificationsEnabled,
       if (reminderOffsets != null) 'reminder_offsets': reminderOffsets,
       if (preferredTime != null) 'preferred_time': preferredTime,
+      if (hasSeenOnboarding != null) 'has_seen_onboarding': hasSeenOnboarding,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2586,6 +2638,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
     Value<bool>? notificationsEnabled,
     Value<String>? reminderOffsets,
     Value<String>? preferredTime,
+    Value<bool>? hasSeenOnboarding,
     Value<int>? rowid,
   }) {
     return AppSettingsTableCompanion(
@@ -2593,6 +2646,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
       reminderOffsets: reminderOffsets ?? this.reminderOffsets,
       preferredTime: preferredTime ?? this.preferredTime,
+      hasSeenOnboarding: hasSeenOnboarding ?? this.hasSeenOnboarding,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2612,6 +2666,9 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
     if (preferredTime.present) {
       map['preferred_time'] = Variable<String>(preferredTime.value);
     }
+    if (hasSeenOnboarding.present) {
+      map['has_seen_onboarding'] = Variable<bool>(hasSeenOnboarding.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2625,6 +2682,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
           ..write('notificationsEnabled: $notificationsEnabled, ')
           ..write('reminderOffsets: $reminderOffsets, ')
           ..write('preferredTime: $preferredTime, ')
+          ..write('hasSeenOnboarding: $hasSeenOnboarding, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4447,6 +4505,7 @@ typedef $$AppSettingsTableTableCreateCompanionBuilder =
       Value<bool> notificationsEnabled,
       Value<String> reminderOffsets,
       Value<String> preferredTime,
+      Value<bool> hasSeenOnboarding,
       Value<int> rowid,
     });
 typedef $$AppSettingsTableTableUpdateCompanionBuilder =
@@ -4455,6 +4514,7 @@ typedef $$AppSettingsTableTableUpdateCompanionBuilder =
       Value<bool> notificationsEnabled,
       Value<String> reminderOffsets,
       Value<String> preferredTime,
+      Value<bool> hasSeenOnboarding,
       Value<int> rowid,
     });
 
@@ -4484,6 +4544,11 @@ class $$AppSettingsTableTableFilterComposer
 
   ColumnFilters<String> get preferredTime => $composableBuilder(
     column: $table.preferredTime,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hasSeenOnboarding => $composableBuilder(
+    column: $table.hasSeenOnboarding,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -4516,6 +4581,11 @@ class $$AppSettingsTableTableOrderingComposer
     column: $table.preferredTime,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get hasSeenOnboarding => $composableBuilder(
+    column: $table.hasSeenOnboarding,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsTableTableAnnotationComposer
@@ -4542,6 +4612,11 @@ class $$AppSettingsTableTableAnnotationComposer
 
   GeneratedColumn<String> get preferredTime => $composableBuilder(
     column: $table.preferredTime,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get hasSeenOnboarding => $composableBuilder(
+    column: $table.hasSeenOnboarding,
     builder: (column) => column,
   );
 }
@@ -4587,12 +4662,14 @@ class $$AppSettingsTableTableTableManager
                 Value<bool> notificationsEnabled = const Value.absent(),
                 Value<String> reminderOffsets = const Value.absent(),
                 Value<String> preferredTime = const Value.absent(),
+                Value<bool> hasSeenOnboarding = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AppSettingsTableCompanion(
                 id: id,
                 notificationsEnabled: notificationsEnabled,
                 reminderOffsets: reminderOffsets,
                 preferredTime: preferredTime,
+                hasSeenOnboarding: hasSeenOnboarding,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4601,12 +4678,14 @@ class $$AppSettingsTableTableTableManager
                 Value<bool> notificationsEnabled = const Value.absent(),
                 Value<String> reminderOffsets = const Value.absent(),
                 Value<String> preferredTime = const Value.absent(),
+                Value<bool> hasSeenOnboarding = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AppSettingsTableCompanion.insert(
                 id: id,
                 notificationsEnabled: notificationsEnabled,
                 reminderOffsets: reminderOffsets,
                 preferredTime: preferredTime,
+                hasSeenOnboarding: hasSeenOnboarding,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

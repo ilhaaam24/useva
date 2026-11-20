@@ -8,12 +8,14 @@ class AppSettings extends Equatable {
   final bool notificationsEnabled;
   final List<int> reminderOffsets;
   final String preferredTime;
+  final bool hasSeenOnboarding;
 
   const AppSettings({
     this.id = 'default',
     this.notificationsEnabled = true,
     this.reminderOffsets = defaultOffsets,
     this.preferredTime = defaultPreferredTime,
+    this.hasSeenOnboarding = false,
   });
 
   AppSettings copyWith({
@@ -21,12 +23,14 @@ class AppSettings extends Equatable {
     bool? notificationsEnabled,
     List<int>? reminderOffsets,
     String? preferredTime,
+    bool? hasSeenOnboarding,
   }) {
     return AppSettings(
       id: id ?? this.id,
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
       reminderOffsets: reminderOffsets ?? this.reminderOffsets,
       preferredTime: preferredTime ?? this.preferredTime,
+      hasSeenOnboarding: hasSeenOnboarding ?? this.hasSeenOnboarding,
     );
   }
 
@@ -49,6 +53,7 @@ class AppSettings extends Equatable {
         notificationsEnabled,
         reminderOffsets,
         preferredTime,
+        hasSeenOnboarding,
       ];
 }
 

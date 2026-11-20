@@ -225,6 +225,19 @@ class ProductListCard extends StatelessWidget {
                                   'Dibuka: ${dateFormatter.format(product.openedDate!)}',
                               color: AppColors.info,
                             ),
+                          if (product.expiryDate == null &&
+                              product.paoValue == null &&
+                              product.openedDate == null)
+                            _buildDateChip(
+                              context: context,
+                              icon: isApple
+                                  ? CupertinoIcons.calendar
+                                  : Icons.event_note_outlined,
+                              label: 'Tanpa tanggal EXP/PAO',
+                              color: isDark
+                                  ? AppColors.mutedTextDark
+                                  : AppColors.mutedTextLight,
+                            ),
                         ],
                       ),
 

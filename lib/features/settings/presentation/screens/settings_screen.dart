@@ -1,8 +1,10 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/injection_container.dart';
+import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/platform_adaptive.dart';
 import '../bloc/settings_cubit.dart';
@@ -181,12 +183,13 @@ class SettingsScreen extends StatelessWidget {
                   ],
 
                   // Main Notification Settings Surface (Task 7.12)
-                  Container(
-                    decoration: BoxDecoration(
-                      color: surfaceColor,
+                  Material(
+                    color: surfaceColor,
+                    shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: borderColor, width: 1),
+                      side: BorderSide(color: borderColor, width: 1),
                     ),
+                    clipBehavior: Clip.antiAlias,
                     child: Column(
                       children: [
                         Padding(
@@ -317,12 +320,13 @@ class SettingsScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: surfaceColor,
+                  Material(
+                    color: surfaceColor,
+                    shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: borderColor, width: 1),
+                      side: BorderSide(color: borderColor, width: 1),
                     ),
+                    clipBehavior: Clip.antiAlias,
                     child: Column(
                       children: [
                         ListTile(
@@ -339,6 +343,31 @@ class SettingsScreen extends StatelessWidget {
                             'Seluruh data produk dan jadwal pengingat tersimpan aman di perangkat Anda.',
                             style: TextStyle(fontSize: 12, color: mutedText),
                           ),
+                        ),
+                        Divider(
+                          height: 1,
+                          thickness: 1,
+                          indent: 56,
+                          color: borderColor,
+                        ),
+                        ListTile(
+                          dense: true,
+                          leading: Icon(
+                            isApple
+                                ? CupertinoIcons.book
+                                : Icons.menu_book_outlined,
+                            size: 20,
+                            color: mutedText,
+                          ),
+                          title: const Text('Lihat Panduan Awal'),
+                          trailing: Icon(
+                            isApple
+                                ? CupertinoIcons.chevron_right
+                                : Icons.chevron_right,
+                            size: 18,
+                            color: mutedText,
+                          ),
+                          onTap: () => context.push(AppRouter.onboarding),
                         ),
                         Divider(
                           height: 1,

@@ -129,6 +129,11 @@ void main() {
     expect(find.byKey(const Key('dashboard_attention_section')), findsOneWidget);
     expect(find.byKey(const Key('dashboard_upcoming_section')), findsOneWidget);
     expect(find.byKey(const Key('dashboard_recent_section')), findsOneWidget);
+    expect(find.byKey(const Key('dashboard_safety_disclaimer')), findsOneWidget);
+    expect(
+      find.textContaining('Use First adalah pengingat, bukan pernyataan keamanan produk'),
+      findsOneWidget,
+    );
     expect(find.textContaining('Tanggal EXP telah terlewati'), findsWidgets);
     expect(find.textContaining('EXP dalam 3 hari'), findsWidgets);
 
@@ -140,6 +145,110 @@ void main() {
     expect(find.byKey(const Key('dashboard_attention_section')), findsNothing);
     expect(find.byKey(const Key('dashboard_upcoming_section')), findsOneWidget);
     expect(find.text('Serum Vitamin C'), findsWidgets);
+  });
+
+  testWidgets(
+      'orders priority products vertically: overdue before due-today before upcoming',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final products = [
+      // Undated product
+      Product(
+        id: 'p_undated',
+        name: 'Spons Dapur',
+        categoryId: 'cat_food_beverage',
+        lifecycleStatus: LifecycleStatus.stored,
+        createdAt: DateTime(2026, 11, 19),
+        updatedAt: DateTime(2026, 11, 19),
+      ),
+      // Upcoming +4 days
+      Product(
+        id: 'p_upcoming',
+        name: 'Yogurt Plain',
+        categoryId: 'cat_food_beverage',
+        expiryDate: DateTime(2026, 11, 24),
+        lifecycleStatus: LifecycleStatus.stored,
+        createdAt: DateTime(2026, 11, 18),
+        updatedAt: DateTime(2026, 11, 18),
+      ),
+      // Due today (PAO ends today)
+      Product(
+        id: 'p_today',
+        name: 'Toner Cica',
+        categoryId: 'cat_skincare_beauty',
+        openedDate: DateTime(2026, 5, 20),
+        paoValue: 6,
+        paoUnit: PaoUnit.month,
+        lifecycleStatus: LifecycleStatus.inUse,
+        createdAt: DateTime(2026, 11, 17),
+        updatedAt: DateTime(2026, 11, 17),
+      ),
+      // Overdue -2 days
+      Product(
+        id: 'p_overdue',
+        name: 'Keju Parut',
+        categoryId: 'cat_food_beverage',
+        expiryDate: DateTime(2026, 11, 18),
+        lifecycleStatus: LifecycleStatus.stored,
+        createdAt: DateTime(2026, 11, 16),
+        updatedAt: DateTime(2026, 11, 16),
+      ),
+    ];
+
+    when(() => mockGetCategories()).thenAnswer((_) async => categories);
+    when(() => mockProductRepository.watchActiveProducts())
+        .thenAnswer((_) => Stream.value(products));
+
+    await tester.pumpWidget(
+      MaterialApp(home: DashboardScreen(now: referenceNow)),
+    );
+    await tester.pumpAndSettle();
+
+    final attentionSection = find.byKey(const Key('dashboard_attention_section'));
+    final upcomingSection = find.byKey(const Key('dashboard_upcoming_section'));
+
+    final overdueFinder = find.descendant(
+      of: attentionSection,
+      matching: find.text('Keju Parut'),
+    );
+    final todayFinder = find.descendant(
+      of: attentionSection,
+      matching: find.text('Toner Cica'),
+    );
+    final upcomingFinder = find.descendant(
+      of: upcomingSection,
+      matching: find.text('Yogurt Plain'),
+    );
+
+    expect(overdueFinder, findsOneWidget);
+    expect(todayFinder, findsOneWidget);
+    expect(upcomingFinder, findsOneWidget);
+
+    // Overdue must appear above due-today, and due-today above upcoming
+    expect(
+      tester.getTopLeft(overdueFinder).dy,
+      lessThan(tester.getTopLeft(todayFinder).dy),
+    );
+    expect(
+      tester.getTopLeft(todayFinder).dy,
+      lessThan(tester.getTopLeft(upcomingFinder).dy),
+    );
+
+    // Undated product must NOT be in attention or upcoming
+    expect(
+      find.descendant(of: attentionSection, matching: find.text('Spons Dapur')),
+      findsNothing,
+    );
+    expect(
+      find.descendant(of: upcomingSection, matching: find.text('Spons Dapur')),
+      findsNothing,
+    );
   });
 }
 

@@ -9,6 +9,8 @@ class AppSettingsTable extends Table {
       text().withDefault(const Constant('[7, 3, 1, 0]'))();
   TextColumn get preferredTime =>
       text().withDefault(const Constant('09:00'))();
+  BoolColumn get hasSeenOnboarding =>
+      boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};

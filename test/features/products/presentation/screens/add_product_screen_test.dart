@@ -88,5 +88,16 @@ void main() {
 
     // Verify validation error
     expect(find.text('Nama produk wajib diisi'), findsOneWidget);
+
+    // Verify PAO info button opens explanation dialog
+    expect(find.byKey(const Key('pao_info_button')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('pao_info_button')));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('PAO (Period After Opening) adalah masa ketahanan produk'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Mengerti'));
+    await tester.pumpAndSettle();
   });
 }

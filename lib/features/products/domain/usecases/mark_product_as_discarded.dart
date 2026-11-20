@@ -1,4 +1,5 @@
 import 'package:uuid/uuid.dart';
+
 import '../../../../core/constants/enums.dart';
 import '../../../reminders/domain/services/reminder_service.dart';
 import '../entities/product.dart';
@@ -59,4 +60,3 @@ class MarkProductAsDiscarded {
     return updatedProduct;
   }
 }
-

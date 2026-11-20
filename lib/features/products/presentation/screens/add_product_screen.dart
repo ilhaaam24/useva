@@ -16,6 +16,7 @@ import '../../../categories/domain/usecases/get_categories.dart';
 import '../../domain/services/date_calculation_service.dart';
 import '../bloc/add_product_cubit.dart';
 import '../bloc/add_product_state.dart';
+import '../widgets/pao_info_button.dart';
 
 class AddProductScreen extends StatefulWidget {
   const AddProductScreen({super.key});
@@ -721,6 +722,25 @@ class _AddProductScreenState extends State<AddProductScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
+
+                  // PAO Header with info dialog trigger
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Period After Opening (PAO)',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: isDark
+                              ? AppColors.mutedTextDark
+                              : AppColors.mutedTextLight,
+                        ),
+                      ),
+                      const PaoInfoButton(),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
 
                   // Side-by-side: Durasi PAO & Satuan PAO
                   Row(

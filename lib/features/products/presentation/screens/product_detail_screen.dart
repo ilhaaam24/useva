@@ -15,6 +15,7 @@ import '../../domain/services/date_calculation_service.dart';
 import '../bloc/product_detail_cubit.dart';
 import '../bloc/product_detail_state.dart';
 import '../widgets/lifecycle_timeline_widget.dart';
+import '../widgets/pao_info_button.dart';
 
 class ProductDetailScreen extends StatelessWidget {
   final String productId;
@@ -594,6 +595,7 @@ class ProductDetailScreen extends StatelessWidget {
                         : Icons.timelapse_outlined,
                     iconColor: AppColors.skincareAndBeauty,
                     title: 'Period After Opening (PAO)',
+                    titleTrailing: const PaoInfoButton(),
                     value: product.paoValue != null
                         ? '${product.paoValue} ${product.paoUnit?.displayName ?? "Bulan"}'
                         : 'Tidak ada batas PAO',
@@ -645,7 +647,22 @@ class ProductDetailScreen extends StatelessWidget {
                               ],
                             ),
                           )
-                        : null,
+                        : (product.paoValue != null
+                            ? Padding(
+                                key: const Key('product_detail_pao_pending_hint'),
+                                padding: const EdgeInsets.only(top: 6),
+                                child: Text(
+                                  'Tandai dibuka untuk mulai menghitung batas PAO.',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w500,
+                                    color: isDark
+                                        ? AppColors.lightBlue
+                                        : AppColors.primaryBlue,
+                                  ),
+                                ),
+                              )
+                            : null),
                   ),
                   const SizedBox(height: 8),
 
@@ -1199,6 +1216,7 @@ class ProductDetailScreen extends StatelessWidget {
     required String title,
     required String value,
     required String subtitle,
+    Widget? titleTrailing,
     Widget? extraWidget,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -1233,12 +1251,21 @@ class ProductDetailScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: isDark
+                              ? AppColors.mutedTextDark
+                              : AppColors.mutedTextLight,
+                        ),
+                      ),
+                    ),
+                    ?titleTrailing,
+                  ],
                 ),
                 const SizedBox(height: 2),
                 Text(
