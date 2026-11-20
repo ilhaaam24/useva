@@ -12,6 +12,7 @@ import 'tables/product_events_table.dart';
 import 'tables/product_templates_table.dart';
 import 'tables/products_table.dart';
 import 'tables/reminder_settings_table.dart';
+import 'tables/shopping_list_items_table.dart';
 
 part 'app_database.g.dart';
 
@@ -23,13 +24,14 @@ part 'app_database.g.dart';
     ReminderSettings,
     AppSettingsTable,
     ProductTemplates,
+    ShoppingListItems,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -45,6 +47,9 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 4) {
             await m.addColumn(products, products.discardReason);
+          }
+          if (from < 5) {
+            await m.createTable(shoppingListItems);
           }
         },
         onCreate: (Migrator m) async {

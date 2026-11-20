@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -63,16 +64,11 @@ class HistoryScreen extends StatelessWidget {
     return BlocProvider(
       create: (_) => sl<HistoryCubit>()..loadHistory(),
       child: Scaffold(
-        appBar: AppBar(
-          centerTitle: isApple,
-          title: const Text('History'),
-        ),
+        appBar: AppBar(centerTitle: isApple, title: const Text('History')),
         body: BlocBuilder<HistoryCubit, HistoryState>(
           builder: (context, state) {
             if (state is HistoryLoading) {
-              return const Center(
-                child: CircularProgressIndicator.adaptive(),
-              );
+              return const Center(child: CircularProgressIndicator.adaptive());
             }
 
             if (state is HistoryError) {
@@ -138,9 +134,7 @@ class HistoryScreen extends StatelessWidget {
                       const SizedBox(height: 20),
                       Text(
                         'Belum Ada Riwayat Produk',
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleLarge
+                        style: Theme.of(context).textTheme.titleLarge
                             ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 8),
@@ -183,9 +177,9 @@ class HistoryScreen extends StatelessWidget {
                           isSelected:
                               state.filterStatus == LifecycleStatus.consumed,
                           isDark: isDark,
-                          onTap: () => context
-                              .read<HistoryCubit>()
-                              .setFilter(LifecycleStatus.consumed),
+                          onTap: () => context.read<HistoryCubit>().setFilter(
+                            LifecycleStatus.consumed,
+                          ),
                         ),
                         const SizedBox(width: 8),
                         _buildSegmentChip(
@@ -194,9 +188,9 @@ class HistoryScreen extends StatelessWidget {
                           isSelected:
                               state.filterStatus == LifecycleStatus.discarded,
                           isDark: isDark,
-                          onTap: () => context
-                              .read<HistoryCubit>()
-                              .setFilter(LifecycleStatus.discarded),
+                          onTap: () => context.read<HistoryCubit>().setFilter(
+                            LifecycleStatus.discarded,
+                          ),
                         ),
                       ],
                     ),
@@ -304,13 +298,15 @@ class HistoryScreen extends StatelessWidget {
     required bool isDark,
   }) {
     final isConsumed = product.lifecycleStatus == LifecycleStatus.consumed;
-    final completedDate =
-        isConsumed ? (product.consumedAt ?? product.updatedAt) : (product.discardedAt ?? product.updatedAt);
+    final completedDate = isConsumed
+        ? (product.consumedAt ?? product.updatedAt)
+        : (product.discardedAt ?? product.updatedAt);
     final durationService = sl.isRegistered<ConsumptionDurationService>()
         ? sl<ConsumptionDurationService>()
         : const ConsumptionDurationService();
-    final usageDurationLabel =
-        isConsumed ? durationService.formatUsageLabel(product) : null;
+    final usageDurationLabel = isConsumed
+        ? durationService.formatUsageLabel(product)
+        : null;
     final discardReasonLabel = !isConsumed && product.discardReason != null
         ? 'Alasan: ${product.discardReason!.displayName}'
         : null;
@@ -351,11 +347,14 @@ class HistoryScreen extends StatelessWidget {
                   width: 42,
                   height: 42,
                   decoration: BoxDecoration(
-                    color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
+                    color: isDark
+                        ? AppColors.subtleDark
+                        : AppColors.subtleLight,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color:
-                          isDark ? AppColors.borderDark : AppColors.borderLight,
+                      color: isDark
+                          ? AppColors.borderDark
+                          : AppColors.borderLight,
                       width: 1,
                     ),
                   ),
@@ -369,12 +368,12 @@ class HistoryScreen extends StatelessWidget {
                             fit: BoxFit.cover,
                             errorBuilder: (context, error, stackTrace) =>
                                 Center(
-                              child: Icon(
-                                _getCategoryIcon(context, category?.icon),
-                                color: catColor,
-                                size: 20,
-                              ),
-                            ),
+                                  child: Icon(
+                                    _getCategoryIcon(context, category?.icon),
+                                    color: catColor,
+                                    size: 20,
+                                  ),
+                                ),
                           )
                         : Center(
                             child: Icon(

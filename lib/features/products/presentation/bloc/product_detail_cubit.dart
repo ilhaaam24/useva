@@ -4,6 +4,7 @@ import '../../../../core/constants/enums.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../categories/domain/usecases/get_categories.dart';
 import '../../../reminders/domain/services/reminder_service.dart';
+import '../../../shopping_list/domain/usecases/add_to_shopping_list.dart';
 import '../../../templates/domain/entities/product_template.dart';
 import '../../../templates/domain/usecases/save_as_template.dart';
 import '../../domain/entities/product.dart';
@@ -28,6 +29,7 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
   final DecreaseProductQuantity? decreaseProductQuantity;
   final ReminderService? reminderService;
   final SaveAsTemplate? saveAsTemplate;
+  final AddToShoppingList? addToShoppingList;
 
   StreamSubscription<Product?>? _productSubscription;
   StreamSubscription<List<ProductEvent>>? _eventsSubscription;
@@ -48,6 +50,7 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
     this.decreaseProductQuantity,
     this.reminderService,
     this.saveAsTemplate,
+    this.addToShoppingList,
   }) : super(const ProductDetailLoading());
 
   Future<void> loadProduct(String productId) async {
@@ -122,17 +125,27 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
     }
   }
 
-  Future<void> markAsConsumed({String? note}) async {
+  Future<void> markAsConsumed({
+    String? note,
+    bool alsoAddToShoppingList = false,
+  }) async {
     final current = state;
     if (current is! ProductDetailLoaded || markProductAsConsumed == null) {
       return;
     }
     try {
-      _pendingActionMessage = 'Produk ditandai telah habis (Consumed)';
+      _pendingActionMessage = alsoAddToShoppingList
+          ? 'Produk ditandai Habis dan ditambahkan ke Shopping List'
+          : 'Produk ditandai telah habis (Consumed)';
       final updated = await markProductAsConsumed!(
         current.product,
         note: note,
       );
+      if (alsoAddToShoppingList && addToShoppingList != null) {
+        try {
+          await addToShoppingList!.fromProduct(current.product);
+        } catch (_) {}
+      }
       _currentProduct = updated;
       _emitLoaded(updated);
     } catch (e) {
@@ -141,25 +154,51 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
     }
   }
 
-  Future<void> markAsDiscarded({DiscardReason? reason, String? note}) async {
+  Future<void> markAsDiscarded({
+    DiscardReason? reason,
+    String? note,
+    bool alsoAddToShoppingList = false,
+  }) async {
     final current = state;
     if (current is! ProductDetailLoaded || markProductAsDiscarded == null) {
       return;
     }
     try {
-      _pendingActionMessage = reason != null
-          ? 'Produk ditandai dibuang (${reason.displayName})'
-          : 'Produk ditandai telah dibuang (Discarded)';
+      _pendingActionMessage = alsoAddToShoppingList
+          ? 'Produk ditandai Dibuang dan ditambahkan ke Shopping List'
+          : (reason != null
+              ? 'Produk ditandai dibuang (${reason.displayName})'
+              : 'Produk ditandai telah dibuang (Discarded)');
       final updated = await markProductAsDiscarded!(
         current.product,
         reason: reason,
         note: note,
       );
+      if (alsoAddToShoppingList && addToShoppingList != null) {
+        try {
+          await addToShoppingList!.fromProduct(current.product);
+        } catch (_) {}
+      }
       _currentProduct = updated;
       _emitLoaded(updated);
     } catch (e) {
       _pendingActionMessage = null;
       emit(ProductDetailError(e.toString()));
+    }
+  }
+
+  Future<void> addCurrentProductToShoppingList() async {
+    final current = state;
+    if (current is! ProductDetailLoaded || addToShoppingList == null) {
+      return;
+    }
+    try {
+      await addToShoppingList!.fromProduct(current.product);
+      _pendingActionMessage =
+          '"${current.product.name}" ditambahkan ke Shopping List.';
+      _emitLoaded(current.product);
+    } catch (e) {
+      emit(ProductDetailError('Gagal menambah ke Shopping List: $e'));
     }
   }
 

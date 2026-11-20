@@ -45,6 +45,15 @@ import '../../features/settings/data/datasources/settings_local_data_source.dart
 import '../../features/settings/data/repositories/settings_repository_impl.dart';
 import '../../features/settings/domain/repositories/settings_repository.dart';
 import '../../features/settings/presentation/bloc/settings_cubit.dart';
+import '../../features/shopping_list/data/datasources/shopping_list_local_data_source.dart';
+import '../../features/shopping_list/data/repositories/shopping_list_repository_impl.dart';
+import '../../features/shopping_list/domain/repositories/shopping_list_repository.dart';
+import '../../features/shopping_list/domain/usecases/add_to_shopping_list.dart';
+import '../../features/shopping_list/domain/usecases/create_product_from_shopping_item.dart';
+import '../../features/shopping_list/domain/usecases/get_shopping_list.dart';
+import '../../features/shopping_list/domain/usecases/remove_shopping_item.dart';
+import '../../features/shopping_list/domain/usecases/toggle_shopping_item.dart';
+import '../../features/shopping_list/presentation/bloc/shopping_list_cubit.dart';
 import '../../features/templates/data/datasources/product_template_local_data_source.dart';
 import '../../features/templates/data/repositories/product_template_repository_impl.dart';
 import '../../features/templates/domain/repositories/product_template_repository.dart';
@@ -256,6 +265,7 @@ Future<void> init() async {
         decreaseProductQuantity: sl(),
         reminderService: sl(),
         saveAsTemplate: sl(),
+        addToShoppingList: sl(),
       ),
     );
   }
@@ -367,6 +377,46 @@ Future<void> init() async {
       () => TemplateListCubit(
         getTemplates: sl(),
         deleteTemplate: sl(),
+        getCategories: sl(),
+      ),
+    );
+  }
+
+  // ==========================================
+  // Features - Shopping List (Sprint 12)
+  // ==========================================
+  if (!sl.isRegistered<ShoppingListLocalDataSource>()) {
+    sl.registerLazySingleton<ShoppingListLocalDataSource>(
+      () => ShoppingListLocalDataSourceImpl(sl()),
+    );
+  }
+  if (!sl.isRegistered<ShoppingListRepository>()) {
+    sl.registerLazySingleton<ShoppingListRepository>(
+      () => ShoppingListRepositoryImpl(sl()),
+    );
+  }
+  if (!sl.isRegistered<AddToShoppingList>()) {
+    sl.registerLazySingleton(() => AddToShoppingList(sl()));
+  }
+  if (!sl.isRegistered<GetShoppingList>()) {
+    sl.registerLazySingleton(() => GetShoppingList(sl()));
+  }
+  if (!sl.isRegistered<ToggleShoppingItem>()) {
+    sl.registerLazySingleton(() => ToggleShoppingItem(sl()));
+  }
+  if (!sl.isRegistered<RemoveShoppingItem>()) {
+    sl.registerLazySingleton(() => RemoveShoppingItem(sl()));
+  }
+  if (!sl.isRegistered<CreateProductFromShoppingItem>()) {
+    sl.registerLazySingleton(() => CreateProductFromShoppingItem());
+  }
+  if (!sl.isRegistered<ShoppingListCubit>()) {
+    sl.registerFactory(
+      () => ShoppingListCubit(
+        getShoppingList: sl(),
+        addToShoppingList: sl(),
+        toggleShoppingItem: sl(),
+        removeShoppingItem: sl(),
         getCategories: sl(),
       ),
     );

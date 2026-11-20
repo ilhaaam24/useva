@@ -8,6 +8,8 @@ import '../../features/products/presentation/screens/edit_product_screen.dart';
 import '../../features/products/presentation/screens/product_detail_screen.dart';
 import '../../features/products/presentation/screens/products_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
+import '../../features/shopping_list/domain/entities/shopping_list_item.dart';
+import '../../features/shopping_list/presentation/screens/shopping_list_screen.dart';
 import '../../features/templates/domain/entities/product_template.dart';
 import 'main_navigation_shell.dart';
 
@@ -15,6 +17,7 @@ class AppRouter {
   static const String onboarding = '/onboarding';
   static const String home = '/';
   static const String products = '/products';
+  static const String shoppingList = '/shopping-list';
   static const String history = '/history';
   static const String settings = '/settings';
   static const String addProduct = '/products/add';
@@ -66,7 +69,16 @@ class AppRouter {
                 ),
               ],
             ),
-            // Branch 2: History
+            // Branch 2: Shopping List (Sprint 12)
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: shoppingList,
+                  builder: (context, state) => const ShoppingListScreen(),
+                ),
+              ],
+            ),
+            // Branch 3: History
             StatefulShellBranch(
               routes: [
                 GoRoute(
@@ -75,7 +87,7 @@ class AppRouter {
                 ),
               ],
             ),
-            // Branch 3: Settings
+            // Branch 4: Settings
             StatefulShellBranch(
               routes: [
                 GoRoute(
@@ -94,7 +106,13 @@ class AppRouter {
             final template = state.extra is ProductTemplate
                 ? state.extra as ProductTemplate
                 : null;
-            return AddProductScreen(initialTemplate: template);
+            final shoppingItem = state.extra is ShoppingListItem
+                ? state.extra as ShoppingListItem
+                : null;
+            return AddProductScreen(
+              initialTemplate: template,
+              initialShoppingItem: shoppingItem,
+            );
           },
         ),
         GoRoute(

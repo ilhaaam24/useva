@@ -13,18 +13,26 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/platform_adaptive.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../categories/domain/usecases/get_categories.dart';
+import '../../../shopping_list/domain/entities/shopping_list_item.dart';
+import '../../../shopping_list/domain/usecases/remove_shopping_item.dart';
 import '../../../templates/domain/entities/product_template.dart';
 import '../../../templates/presentation/bloc/template_list_cubit.dart';
 import '../../../templates/presentation/widgets/template_list_sheet.dart';
 import '../../domain/services/date_calculation_service.dart';
+import '../../domain/usecases/decrease_product_quantity.dart';
 import '../bloc/add_product_cubit.dart';
 import '../bloc/add_product_state.dart';
 import '../widgets/pao_info_button.dart';
 
 class AddProductScreen extends StatefulWidget {
   final ProductTemplate? initialTemplate;
+  final ShoppingListItem? initialShoppingItem;
 
-  const AddProductScreen({super.key, this.initialTemplate});
+  const AddProductScreen({
+    super.key,
+    this.initialTemplate,
+    this.initialShoppingItem,
+  });
 
   @override
   State<AddProductScreen> createState() => _AddProductScreenState();
@@ -50,6 +58,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
   DateTime? _openedDate;
   String? _imagePath;
   ProductTemplate? _appliedTemplate;
+  ShoppingListItem? _appliedShoppingItem;
 
   List<Category> _categories = [];
   bool _isLoadingCategories = true;
@@ -61,12 +70,31 @@ class _AddProductScreenState extends State<AddProductScreen> {
     super.initState();
     if (widget.initialTemplate != null) {
       _applyTemplateFields(widget.initialTemplate!);
+    } else if (widget.initialShoppingItem != null) {
+      _applyShoppingItemFields(widget.initialShoppingItem!);
     }
     _loadCategories();
   }
 
+  void _applyShoppingItemFields(ShoppingListItem item) {
+    _appliedShoppingItem = item;
+    _appliedTemplate = null;
+    _nameController.text = item.name;
+    _brandController.text = item.brand ?? '';
+    _selectedCategoryId = item.categoryId;
+    if (item.quantity != null) {
+      _quantityController.text =
+          DecreaseProductQuantity.formatQuantity(item.quantity!);
+    }
+    _unitController.text = item.unit ?? '';
+    _purchaseDate = null;
+    _expiryDate = null;
+    _openedDate = null;
+  }
+
   void _applyTemplateFields(ProductTemplate template) {
     _appliedTemplate = template;
+    _appliedShoppingItem = null;
     _nameController.text = template.name;
     _brandController.text = template.brand ?? '';
     _selectedCategoryId = template.categoryId;
@@ -442,6 +470,10 @@ class _AddProductScreenState extends State<AddProductScreen> {
       child: BlocConsumer<AddProductCubit, AddProductState>(
         listener: (context, state) {
           if (state is AddProductSuccess) {
+            if (_appliedShoppingItem != null &&
+                sl.isRegistered<RemoveShoppingItem>()) {
+              sl<RemoveShoppingItem>()(_appliedShoppingItem!.id);
+            }
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(
@@ -596,6 +628,57 @@ class _AddProductScreenState extends State<AddProductScreen> {
                           Expanded(
                             child: Text(
                               'Dibuat dari template "${_appliedTemplate!.name}". Silakan isi atau konfirmasi tanggal pembelian, EXP, atau tanggal dibuka.',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w500,
+                                height: 1.4,
+                                color: isDark
+                                    ? AppColors.offWhite
+                                    : AppColors.darkCharcoal,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+
+                  if (_appliedShoppingItem != null) ...[
+                    Container(
+                      key: const Key('shopping_prefill_banner'),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xFF172538)
+                            : const Color(0xFFEFF6FF),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: isDark
+                              ? const Color(0xFF1D4ED8)
+                              : const Color(0xFF93C5FD),
+                          width: 1,
+                        ),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            isApple
+                                ? CupertinoIcons.cart_badge_plus
+                                : Icons.add_shopping_cart_outlined,
+                            size: 18,
+                            color: isDark
+                                ? AppColors.lightBlue
+                                : AppColors.primaryBlue,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'Dibuat dari Shopping List "${_appliedShoppingItem!.name}". Silakan isi tanggal pembelian, EXP, atau tanggal dibuka.',
                               style: TextStyle(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w500,
