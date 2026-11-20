@@ -11,13 +11,21 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/platform_adaptive.dart';
 import '../../domain/entities/product.dart';
+import '../../domain/services/date_calculation_service.dart';
 import '../bloc/product_detail_cubit.dart';
 import '../bloc/product_detail_state.dart';
 
 class ProductDetailScreen extends StatelessWidget {
   final String productId;
+  final DateCalculationService? dateCalculationService;
+  final DateTime? now;
 
-  const ProductDetailScreen({super.key, required this.productId});
+  const ProductDetailScreen({
+    super.key,
+    required this.productId,
+    this.dateCalculationService,
+    this.now,
+  });
 
   IconData _getCategoryIcon(BuildContext context, String? iconName) {
     final isApple = PlatformAdaptive.isIOS(context);
@@ -141,6 +149,15 @@ class ProductDetailScreen extends StatelessWidget {
             final product = state.product;
             final category = state.category;
             final catColor = _getCategoryColor(product.categoryId);
+            final dateService = dateCalculationService ??
+                (sl.isRegistered<DateCalculationService>()
+                    ? sl<DateCalculationService>()
+                    : const DateCalculationService());
+            final paoEndDate = dateService.calculatePaoEndDateForProduct(product);
+            final relevantInfo = dateService.getRelevantDateInfo(product);
+            final dateStatus = dateService.getDateStatus(product, now: now);
+            final dateStatusLabel =
+                dateService.getDateStatusLabel(product, now: now);
 
             return Scaffold(
               appBar: AppBar(
@@ -366,6 +383,17 @@ class ProductDetailScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
 
+                  // Status Banner for Next Relevant Date
+                  if (relevantInfo != null) ...[
+                    _buildDateStatusBanner(
+                      context: context,
+                      status: dateStatus,
+                      label: dateStatusLabel,
+                      dateText: dateFormatter.format(relevantInfo.date),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+
                   // EXP Card
                   _buildDetailTile(
                     context: context,
@@ -394,6 +422,53 @@ class ProductDetailScreen extends StatelessWidget {
                         : 'Tidak ada batas PAO',
                     subtitle:
                         'Masa ketahanan produk setelah kemasan pertama dibuka.',
+                    extraWidget: paoEndDate != null
+                        ? Container(
+                            key: const Key('product_detail_pao_end_date'),
+                            margin: const EdgeInsets.only(top: 8),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? AppColors.subtleDark
+                                  : AppColors.subtleLight,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: isDark
+                                    ? AppColors.borderDark
+                                    : AppColors.borderLight,
+                                width: 1,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  isApple
+                                      ? CupertinoIcons.calendar_today
+                                      : Icons.event_available_outlined,
+                                  size: 14,
+                                  color: AppColors.skincareAndBeauty,
+                                ),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    'Estimasi PAO berakhir: ${dateFormatter.format(paoEndDate)}',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: isDark
+                                          ? AppColors.offWhite
+                                          : AppColors.darkCharcoal,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        : null,
                   ),
                   const SizedBox(height: 8),
 
@@ -645,6 +720,102 @@ class ProductDetailScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildDateStatusBanner({
+    required BuildContext context,
+    required ProductDateStatus status,
+    required String label,
+    required String dateText,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final Color bgColor;
+    final Color borderColor;
+    final Color dotColor;
+    final Color textColor;
+
+    if (status.isUrgent) {
+      bgColor = isDark ? const Color(0xFF2D1A1E) : const Color(0xFFFEF2F2);
+      borderColor = isDark ? const Color(0xFF991B1B) : const Color(0xFFFCA5A5);
+      dotColor = AppColors.expired;
+      textColor = isDark ? const Color(0xFFFCA5A5) : const Color(0xFFB91C1C);
+    } else if (status.isSoon) {
+      bgColor = isDark ? const Color(0xFF2D2417) : const Color(0xFFFFFBEB);
+      borderColor = isDark ? const Color(0xFF92400E) : const Color(0xFFFCD34D);
+      dotColor = AppColors.expiringSoon;
+      textColor = isDark ? const Color(0xFFFDE68A) : const Color(0xFF92400E);
+    } else {
+      bgColor = isDark ? AppColors.subtleDark : AppColors.subtleLight;
+      borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
+      dotColor = AppColors.primaryBlue;
+      textColor = isDark ? AppColors.offWhite : AppColors.darkCharcoal;
+    }
+
+    return Container(
+      key: const Key('product_detail_status_banner'),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: borderColor, width: 1),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              color: dotColor,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: textColor,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Tanggal relevan terdekat: $dateText',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: isDark
+                        ? AppColors.mutedTextDark
+                        : AppColors.mutedTextLight,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (status.needsAttention)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: borderColor, width: 1),
+              ),
+              child: Text(
+                status.badgeLabel,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: textColor,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildDetailTile({
     required BuildContext context,
     required IconData icon,
@@ -652,6 +823,7 @@ class ProductDetailScreen extends StatelessWidget {
     required String title,
     required String value,
     required String subtitle,
+    Widget? extraWidget,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -708,6 +880,7 @@ class ProductDetailScreen extends StatelessWidget {
                     color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
                   ),
                 ),
+                ?extraWidget,
               ],
             ),
           ),

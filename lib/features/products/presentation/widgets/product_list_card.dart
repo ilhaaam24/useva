@@ -8,17 +8,22 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/platform_adaptive.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../domain/entities/product.dart';
+import '../../domain/services/date_calculation_service.dart';
 
 class ProductListCard extends StatelessWidget {
   final Product product;
   final Category? category;
   final VoidCallback onTap;
+  final DateCalculationService dateCalculationService;
+  final DateTime? now;
 
   const ProductListCard({
     super.key,
     required this.product,
     this.category,
     required this.onTap,
+    this.dateCalculationService = const DateCalculationService(),
+    this.now,
   });
 
   IconData _getCategoryIcon(BuildContext context, String? iconName) {
@@ -63,6 +68,11 @@ class ProductListCard extends StatelessWidget {
     final dateFormatter = DateFormat('dd MMM yyyy');
     final catColor = _getCategoryColor(product.categoryId);
     final hasImage = product.imagePath != null && product.imagePath!.isNotEmpty;
+    final dateStatus = dateCalculationService.getDateStatus(product, now: now);
+    final dateStatusLabel =
+        dateCalculationService.getDateStatusLabel(product, now: now);
+    final paoEndDate =
+        dateCalculationService.calculatePaoEndDateForProduct(product);
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -167,6 +177,16 @@ class ProductListCard extends StatelessWidget {
                         ),
                       ],
 
+                      // Date Status Badge (Expired, Expiring Soon, PAO Ending, etc.)
+                      if (dateStatus.needsAttention) ...[
+                        const SizedBox(height: 6),
+                        _buildDateStatusChip(
+                          context: context,
+                          status: dateStatus,
+                          detailLabel: dateStatusLabel,
+                        ),
+                      ],
+
                       const SizedBox(height: 6),
 
                       // Date Badges (EXP & PAO separated cleanly)
@@ -190,8 +210,9 @@ class ProductListCard extends StatelessWidget {
                               icon: isApple
                                   ? CupertinoIcons.timer
                                   : Icons.timelapse_outlined,
-                              label:
-                                  'PAO: ${product.paoValue}${product.paoUnit?.shortLabel ?? "M"}',
+                              label: paoEndDate != null
+                                  ? 'PAO: ${dateFormatter.format(paoEndDate)}'
+                                  : 'PAO: ${product.paoValue}${product.paoUnit?.shortLabel ?? "M"}',
                               color: AppColors.skincareAndBeauty,
                             ),
                           if (product.openedDate != null)
@@ -280,6 +301,62 @@ class ProductListCard extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildDateStatusChip({
+    required BuildContext context,
+    required ProductDateStatus status,
+    required String detailLabel,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isUrgent = status.isUrgent;
+
+    final bgColor = isUrgent
+        ? (isDark ? const Color(0xFF2D1A1E) : const Color(0xFFFEF2F2))
+        : (isDark ? const Color(0xFF2D2417) : const Color(0xFFFFFBEB));
+    final borderColor = isUrgent
+        ? (isDark ? const Color(0xFF991B1B) : const Color(0xFFFCA5A5))
+        : (isDark ? const Color(0xFF92400E) : const Color(0xFFFCD34D));
+    final dotColor = isUrgent ? AppColors.expired : AppColors.expiringSoon;
+    final textColor = isUrgent
+        ? (isDark ? const Color(0xFFFCA5A5) : const Color(0xFFB91C1C))
+        : (isDark ? const Color(0xFFFDE68A) : const Color(0xFF92400E));
+
+    return Container(
+      key: const Key('product_date_status_badge'),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: borderColor, width: 1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(
+              color: dotColor,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              '${status.badgeLabel} · $detailLabel',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: textColor,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
       ),
     );
   }

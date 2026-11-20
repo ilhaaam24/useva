@@ -13,6 +13,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/platform_adaptive.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../categories/domain/usecases/get_categories.dart';
+import '../../domain/services/date_calculation_service.dart';
 import '../bloc/add_product_cubit.dart';
 import '../bloc/add_product_state.dart';
 
@@ -106,21 +107,11 @@ class _AddProductScreenState extends State<AddProductScreen> {
   }
 
   DateTime? _calculatePaoExpiryDate() {
-    if (_openedDate == null) return null;
     final paoVal = int.tryParse(_paoValueController.text.trim());
-    if (paoVal == null || paoVal <= 0) return null;
-
-    switch (_selectedPaoUnit) {
-      case PaoUnit.month:
-        final newMonth = _openedDate!.month + paoVal;
-        return DateTime(_openedDate!.year, newMonth, _openedDate!.day);
-      case PaoUnit.year:
-        return DateTime(
-          _openedDate!.year + paoVal,
-          _openedDate!.month,
-          _openedDate!.day,
-        );
-    }
+    final service = sl.isRegistered<DateCalculationService>()
+        ? sl<DateCalculationService>()
+        : const DateCalculationService();
+    return service.calculatePaoEndDate(_openedDate, paoVal, _selectedPaoUnit);
   }
 
   void _submit(BuildContext context) {

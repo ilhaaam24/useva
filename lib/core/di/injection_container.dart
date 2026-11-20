@@ -9,6 +9,7 @@ import '../../features/products/data/repositories/product_event_repository_impl.
 import '../../features/products/data/repositories/product_repository_impl.dart';
 import '../../features/products/domain/repositories/product_event_repository.dart';
 import '../../features/products/domain/repositories/product_repository.dart';
+import '../../features/products/domain/services/date_calculation_service.dart';
 import '../../features/products/domain/usecases/add_product.dart';
 import '../../features/products/domain/usecases/add_product_event.dart';
 import '../../features/products/domain/usecases/delete_product.dart';
@@ -35,6 +36,11 @@ Future<void> init() async {
   }
   if (!sl.isRegistered<ImageService>()) {
     sl.registerLazySingleton<ImageService>(() => ImageService());
+  }
+  if (!sl.isRegistered<DateCalculationService>()) {
+    sl.registerLazySingleton<DateCalculationService>(
+      () => const DateCalculationService(),
+    );
   }
 
   // ==========================================

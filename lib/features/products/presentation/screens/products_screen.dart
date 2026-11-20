@@ -10,6 +10,7 @@ import '../../../../core/utils/platform_adaptive.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../categories/domain/usecases/get_categories.dart';
 import '../../domain/entities/product.dart';
+import '../../domain/services/date_calculation_service.dart';
 import '../bloc/product_list_cubit.dart';
 import '../bloc/product_list_state.dart';
 import '../widgets/product_list_card.dart';
@@ -465,6 +466,10 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                 return ProductListCard(
                                   product: product,
                                   category: category,
+                                  dateCalculationService:
+                                      sl.isRegistered<DateCalculationService>()
+                                          ? sl<DateCalculationService>()
+                                          : const DateCalculationService(),
                                   onTap: () async {
                                     await context.push(
                                       AppRouter.productDetailPath(product.id),

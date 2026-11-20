@@ -81,3 +81,47 @@ enum ReminderDateType {
   }
 }
 
+enum ProductDateStatus {
+  expired,
+  expiringToday,
+  expiringSoon,
+  paoEnded,
+  paoEndingToday,
+  paoEndingSoon,
+  ok;
+
+  bool get isOverdue =>
+      this == ProductDateStatus.expired || this == ProductDateStatus.paoEnded;
+
+  bool get isToday =>
+      this == ProductDateStatus.expiringToday ||
+      this == ProductDateStatus.paoEndingToday;
+
+  bool get isUrgent => isOverdue || isToday;
+
+  bool get isSoon =>
+      this == ProductDateStatus.expiringSoon ||
+      this == ProductDateStatus.paoEndingSoon;
+
+  bool get needsAttention => this != ProductDateStatus.ok;
+
+  String get badgeLabel {
+    switch (this) {
+      case ProductDateStatus.expired:
+        return 'Expired';
+      case ProductDateStatus.expiringToday:
+        return 'EXP Hari Ini';
+      case ProductDateStatus.expiringSoon:
+        return 'Expiring Soon';
+      case ProductDateStatus.paoEnded:
+        return 'PAO Berakhir';
+      case ProductDateStatus.paoEndingToday:
+        return 'PAO Hari Ini';
+      case ProductDateStatus.paoEndingSoon:
+        return 'PAO Ending';
+      case ProductDateStatus.ok:
+        return 'Aktif';
+    }
+  }
+}
+
