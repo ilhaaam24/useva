@@ -9,6 +9,7 @@ import '../constants/enums.dart';
 import 'tables/app_settings_table.dart';
 import 'tables/categories_table.dart';
 import 'tables/product_events_table.dart';
+import 'tables/product_templates_table.dart';
 import 'tables/products_table.dart';
 import 'tables/reminder_settings_table.dart';
 
@@ -21,76 +22,77 @@ part 'app_database.g.dart';
     ProductEvents,
     ReminderSettings,
     AppSettingsTable,
+    ProductTemplates,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onUpgrade: (Migrator m, int from, int to) async {
-          if (from < 2) {
-            await m.addColumn(
-              appSettingsTable,
-              appSettingsTable.hasSeenOnboarding,
-            );
-          }
-        },
-        onCreate: (Migrator m) async {
-          await m.createAll();
+    onUpgrade: (Migrator m, int from, int to) async {
+      if (from < 2) {
+        await m.addColumn(appSettingsTable, appSettingsTable.hasSeenOnboarding);
+      }
+      if (from < 3) {
+        await m.createTable(productTemplates);
+      }
+    },
+    onCreate: (Migrator m) async {
+      await m.createAll();
 
-          // Seed default categories (PRD 8.2 & Sprint Task 1.8)
-          final defaultCategories = [
-            CategoriesCompanion.insert(
-              id: 'cat_food_beverage',
-              name: 'Food & Beverage',
-              icon: const Value('fastfood'),
-              isDefault: const Value(true),
-            ),
-            CategoriesCompanion.insert(
-              id: 'cat_skincare_beauty',
-              name: 'Skincare & Beauty',
-              icon: const Value('spa'),
-              isDefault: const Value(true),
-            ),
-            CategoriesCompanion.insert(
-              id: 'cat_household',
-              name: 'Household',
-              icon: const Value('home'),
-              isDefault: const Value(true),
-            ),
-            CategoriesCompanion.insert(
-              id: 'cat_personal_care',
-              name: 'Personal Care',
-              icon: const Value('soap'),
-              isDefault: const Value(true),
-            ),
-            CategoriesCompanion.insert(
-              id: 'cat_other',
-              name: 'Other',
-              icon: const Value('category'),
-              isDefault: const Value(true),
-            ),
-          ];
+      // Seed default categories (PRD 8.2 & Sprint Task 1.8)
+      final defaultCategories = [
+        CategoriesCompanion.insert(
+          id: 'cat_food_beverage',
+          name: 'Food & Beverage',
+          icon: const Value('fastfood'),
+          isDefault: const Value(true),
+        ),
+        CategoriesCompanion.insert(
+          id: 'cat_skincare_beauty',
+          name: 'Skincare & Beauty',
+          icon: const Value('spa'),
+          isDefault: const Value(true),
+        ),
+        CategoriesCompanion.insert(
+          id: 'cat_household',
+          name: 'Household',
+          icon: const Value('home'),
+          isDefault: const Value(true),
+        ),
+        CategoriesCompanion.insert(
+          id: 'cat_personal_care',
+          name: 'Personal Care',
+          icon: const Value('soap'),
+          isDefault: const Value(true),
+        ),
+        CategoriesCompanion.insert(
+          id: 'cat_other',
+          name: 'Other',
+          icon: const Value('category'),
+          isDefault: const Value(true),
+        ),
+      ];
 
-          for (final category in defaultCategories) {
-            await into(categories).insert(category);
-          }
+      for (final category in defaultCategories) {
+        await into(categories).insert(category);
+      }
 
-          // Seed default app settings (PRD 8.5 & Sprint Task 1.9)
-          await into(appSettingsTable).insert(
-            AppSettingsTableCompanion.insert(
-              id: 'default',
-              notificationsEnabled: const Value(true),
-              reminderOffsets: const Value('[7, 3, 1, 0]'),
-              preferredTime: const Value('09:00'),
-            ),
-          );
-        },
+      // Seed default app settings (PRD 8.5 & Sprint Task 1.9)
+      await into(appSettingsTable).insert(
+        AppSettingsTableCompanion.insert(
+          id: 'default',
+          notificationsEnabled: const Value(true),
+          reminderOffsets: const Value('[7, 3, 1, 0]'),
+          preferredTime: const Value('09:00'),
+        ),
       );
+    },
+  );
 }
 
 LazyDatabase _openConnection() {
@@ -100,4 +102,3 @@ LazyDatabase _openConnection() {
     return NativeDatabase.createInBackground(file);
   });
 }
-

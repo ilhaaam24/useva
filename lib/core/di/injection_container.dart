@@ -43,6 +43,14 @@ import '../../features/settings/data/datasources/settings_local_data_source.dart
 import '../../features/settings/data/repositories/settings_repository_impl.dart';
 import '../../features/settings/domain/repositories/settings_repository.dart';
 import '../../features/settings/presentation/bloc/settings_cubit.dart';
+import '../../features/templates/data/datasources/product_template_local_data_source.dart';
+import '../../features/templates/data/repositories/product_template_repository_impl.dart';
+import '../../features/templates/domain/repositories/product_template_repository.dart';
+import '../../features/templates/domain/usecases/create_product_from_template.dart';
+import '../../features/templates/domain/usecases/delete_template.dart';
+import '../../features/templates/domain/usecases/get_templates.dart';
+import '../../features/templates/domain/usecases/save_as_template.dart';
+import '../../features/templates/presentation/bloc/template_list_cubit.dart';
 import '../database/app_database.dart';
 import '../services/image_service.dart';
 import '../services/notification_service.dart';
@@ -231,6 +239,7 @@ Future<void> init() async {
         markProductAsConsumed: sl(),
         markProductAsDiscarded: sl(),
         reminderService: sl(),
+        saveAsTemplate: sl(),
       ),
     );
   }
@@ -307,6 +316,41 @@ Future<void> init() async {
     sl.registerFactory(
       () => HistoryCubit(
         getHistoryProducts: sl(),
+        getCategories: sl(),
+      ),
+    );
+  }
+
+  // ==========================================
+  // Features - Product Templates (Sprint 10)
+  // ==========================================
+  if (!sl.isRegistered<ProductTemplateLocalDataSource>()) {
+    sl.registerLazySingleton<ProductTemplateLocalDataSource>(
+      () => ProductTemplateLocalDataSourceImpl(sl()),
+    );
+  }
+  if (!sl.isRegistered<ProductTemplateRepository>()) {
+    sl.registerLazySingleton<ProductTemplateRepository>(
+      () => ProductTemplateRepositoryImpl(sl()),
+    );
+  }
+  if (!sl.isRegistered<SaveAsTemplate>()) {
+    sl.registerLazySingleton(() => SaveAsTemplate(sl()));
+  }
+  if (!sl.isRegistered<GetTemplates>()) {
+    sl.registerLazySingleton(() => GetTemplates(sl()));
+  }
+  if (!sl.isRegistered<DeleteTemplate>()) {
+    sl.registerLazySingleton(() => DeleteTemplate(sl()));
+  }
+  if (!sl.isRegistered<CreateProductFromTemplate>()) {
+    sl.registerLazySingleton(() => CreateProductFromTemplate());
+  }
+  if (!sl.isRegistered<TemplateListCubit>()) {
+    sl.registerFactory(
+      () => TemplateListCubit(
+        getTemplates: sl(),
+        deleteTemplate: sl(),
         getCategories: sl(),
       ),
     );

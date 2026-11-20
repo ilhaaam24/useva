@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../../features/history/presentation/screens/history_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
@@ -8,6 +9,7 @@ import '../../features/products/presentation/screens/edit_product_screen.dart';
 import '../../features/products/presentation/screens/product_detail_screen.dart';
 import '../../features/products/presentation/screens/products_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
+import '../../features/templates/domain/entities/product_template.dart';
 import 'main_navigation_shell.dart';
 
 class AppRouter {
@@ -89,7 +91,12 @@ class AppRouter {
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: addProduct,
-          builder: (context, state) => const AddProductScreen(),
+          builder: (context, state) {
+            final template = state.extra is ProductTemplate
+                ? state.extra as ProductTemplate
+                : null;
+            return AddProductScreen(initialTemplate: template);
+          },
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,

@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../categories/domain/usecases/get_categories.dart';
 import '../../../reminders/domain/services/reminder_service.dart';
+import '../../../templates/domain/entities/product_template.dart';
+import '../../../templates/domain/usecases/save_as_template.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/entities/product_event.dart';
 import '../../domain/usecases/delete_product.dart';
@@ -22,6 +24,7 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
   final MarkProductAsConsumed? markProductAsConsumed;
   final MarkProductAsDiscarded? markProductAsDiscarded;
   final ReminderService? reminderService;
+  final SaveAsTemplate? saveAsTemplate;
 
   StreamSubscription<Product?>? _productSubscription;
   StreamSubscription<List<ProductEvent>>? _eventsSubscription;
@@ -40,6 +43,7 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
     this.markProductAsConsumed,
     this.markProductAsDiscarded,
     this.reminderService,
+    this.saveAsTemplate,
   }) : super(const ProductDetailLoading());
 
   Future<void> loadProduct(String productId) async {
@@ -149,6 +153,27 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
     } catch (e) {
       _pendingActionMessage = null;
       emit(ProductDetailError(e.toString()));
+    }
+  }
+
+  Future<ProductTemplate?> saveCurrentProductAsTemplate({
+    bool showFeedback = true,
+  }) async {
+    final current = state;
+    if (current is! ProductDetailLoaded || saveAsTemplate == null) {
+      return null;
+    }
+    try {
+      final template = await saveAsTemplate!(current.product);
+      if (showFeedback) {
+        _pendingActionMessage =
+            'Template "${template.name}" berhasil disimpan.';
+        _emitLoaded(current.product);
+      }
+      return template;
+    } catch (e) {
+      emit(ProductDetailError('Gagal menyimpan template: $e'));
+      return null;
     }
   }
 

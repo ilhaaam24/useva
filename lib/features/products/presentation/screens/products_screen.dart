@@ -10,6 +10,8 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/platform_adaptive.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../categories/domain/usecases/get_categories.dart';
+import '../../../templates/presentation/bloc/template_list_cubit.dart';
+import '../../../templates/presentation/widgets/template_list_sheet.dart';
 import '../../domain/services/date_calculation_service.dart';
 import '../bloc/product_filter_cubit.dart';
 import '../bloc/product_filter_state.dart';
@@ -98,6 +100,22 @@ class _ProductsScreenState extends State<ProductsScreen> {
           centerTitle: isApple,
           title: const Text('My Products'),
           actions: [
+            if (sl.isRegistered<TemplateListCubit>())
+              IconButton(
+                key: const Key('products_templates_button'),
+                tooltip: 'Template Produk',
+                onPressed: () async {
+                  final selected =
+                      await showTemplateListSheet(context: context);
+                  if (selected != null && context.mounted) {
+                    await context.push(AppRouter.addProduct, extra: selected);
+                  }
+                },
+                icon: Icon(
+                  isApple ? CupertinoIcons.bookmark : Icons.bookmarks_outlined,
+                  size: 21,
+                ),
+              ),
             if (isApple)
               CupertinoButton(
                 padding: const EdgeInsets.symmetric(horizontal: 16),

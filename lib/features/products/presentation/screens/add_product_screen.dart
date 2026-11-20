@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,13 +14,18 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/platform_adaptive.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../categories/domain/usecases/get_categories.dart';
+import '../../../templates/domain/entities/product_template.dart';
+import '../../../templates/presentation/bloc/template_list_cubit.dart';
+import '../../../templates/presentation/widgets/template_list_sheet.dart';
 import '../../domain/services/date_calculation_service.dart';
 import '../bloc/add_product_cubit.dart';
 import '../bloc/add_product_state.dart';
 import '../widgets/pao_info_button.dart';
 
 class AddProductScreen extends StatefulWidget {
-  const AddProductScreen({super.key});
+  final ProductTemplate? initialTemplate;
+
+  const AddProductScreen({super.key, this.initialTemplate});
 
   @override
   State<AddProductScreen> createState() => _AddProductScreenState();
@@ -44,6 +50,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
   DateTime? _expiryDate;
   DateTime? _openedDate;
   String? _imagePath;
+  ProductTemplate? _appliedTemplate;
 
   List<Category> _categories = [];
   bool _isLoadingCategories = true;
@@ -53,7 +60,39 @@ class _AddProductScreenState extends State<AddProductScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.initialTemplate != null) {
+      _applyTemplateFields(widget.initialTemplate!);
+    }
     _loadCategories();
+  }
+
+  void _applyTemplateFields(ProductTemplate template) {
+    _appliedTemplate = template;
+    _nameController.text = template.name;
+    _brandController.text = template.brand ?? '';
+    _selectedCategoryId = template.categoryId;
+    _imagePath = template.imagePath;
+    _unitController.text = template.unit ?? '';
+    _locationController.text = template.storageLocation ?? '';
+    _paoValueController.text = template.paoValue?.toString() ?? '';
+    _selectedPaoUnit = template.paoUnit ?? PaoUnit.month;
+    // Dates must be filled or confirmed fresh for the new product instance
+    _purchaseDate = null;
+    _expiryDate = null;
+    _openedDate = null;
+  }
+
+  Future<void> _pickTemplate() async {
+    final selected = await showTemplateListSheet(context: context);
+    if (selected != null && mounted) {
+      setState(() {
+        _applyTemplateFields(selected);
+        if (_categories.isNotEmpty &&
+            !_categories.any((c) => c.id == _selectedCategoryId)) {
+          _selectedCategoryId = _categories.first.id;
+        }
+      });
+    }
   }
 
   Future<void> _loadCategories() async {
@@ -64,8 +103,11 @@ class _AddProductScreenState extends State<AddProductScreen> {
         setState(() {
           _categories = list;
           _isLoadingCategories = false;
-          if (list.isNotEmpty && _selectedCategoryId == null) {
-            _selectedCategoryId = list.first.id;
+          if (list.isNotEmpty) {
+            final hasMatch = list.any((c) => c.id == _selectedCategoryId);
+            if (!hasMatch) {
+              _selectedCategoryId = list.first.id;
+            }
           }
         });
       }
@@ -238,7 +280,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
             Icon(
               icon,
               size: 20,
-              color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
+              color: isDark
+                  ? AppColors.mutedTextDark
+                  : AppColors.mutedTextLight,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -248,7 +292,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   fontSize: 14,
                   color: date != null
                       ? (isDark ? AppColors.offWhite : AppColors.darkCharcoal)
-                      : (isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight),
+                      : (isDark
+                            ? AppColors.mutedTextDark
+                            : AppColors.mutedTextLight),
                 ),
               ),
             ),
@@ -260,7 +306,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   child: Icon(
                     Icons.close,
                     size: 18,
-                    color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
+                    color: isDark
+                        ? AppColors.mutedTextDark
+                        : AppColors.mutedTextLight,
                   ),
                 ),
               )
@@ -268,7 +316,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
               Icon(
                 Icons.chevron_right,
                 size: 20,
-                color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
+                color: isDark
+                    ? AppColors.mutedTextDark
+                    : AppColors.mutedTextLight,
               ),
           ],
         ),
@@ -336,8 +386,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) =>
                             const Center(
-                          child: Icon(Icons.broken_image, size: 36),
-                        ),
+                              child: Icon(Icons.broken_image, size: 36),
+                            ),
                       ),
                     ),
                     Positioned(
@@ -365,7 +415,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
-                      isApple ? CupertinoIcons.camera : Icons.camera_alt_outlined,
+                      isApple
+                          ? CupertinoIcons.camera
+                          : Icons.camera_alt_outlined,
                       size: 28,
                       color: isDark
                           ? AppColors.mutedTextDark
@@ -433,6 +485,26 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 'Tambah Produk',
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
               ),
+              actions: [
+                if (sl.isRegistered<TemplateListCubit>())
+                  TextButton.icon(
+                    key: const Key('add_product_pick_template_button'),
+                    onPressed: isSubmitting ? null : _pickTemplate,
+                    icon: Icon(
+                      isApple
+                          ? CupertinoIcons.bookmark
+                          : Icons.bookmarks_outlined,
+                      size: 16,
+                    ),
+                    label: const Text(
+                      'Template',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+              ],
               elevation: 0,
               backgroundColor: isDark ? const Color(0xFF1F242E) : Colors.white,
               bottom: PreferredSize(
@@ -440,7 +512,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 child: LinearProgressIndicator(
                   value: 0.65,
                   minHeight: 3,
-                  backgroundColor: isDark ? AppColors.subtleDark : AppColors.subtleLight,
+                  backgroundColor: isDark
+                      ? AppColors.subtleDark
+                      : AppColors.subtleLight,
                   valueColor: const AlwaysStoppedAnimation(
                     AppColors.primaryBlue,
                   ),
@@ -458,7 +532,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 color: isDark ? const Color(0xFF1F242E) : Colors.white,
                 border: Border(
                   top: BorderSide(
-                    color: isDark ? AppColors.borderDark : AppColors.borderLight,
+                    color: isDark
+                        ? AppColors.borderDark
+                        : AppColors.borderLight,
                     width: 1,
                   ),
                 ),
@@ -499,6 +575,57 @@ class _AddProductScreenState extends State<AddProductScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
                 children: [
+                  if (_appliedTemplate != null) ...[
+                    Container(
+                      key: const Key('template_prefill_banner'),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xFF172538)
+                            : const Color(0xFFEFF6FF),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: isDark
+                              ? const Color(0xFF1D4ED8)
+                              : const Color(0xFF93C5FD),
+                          width: 1,
+                        ),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            isApple
+                                ? CupertinoIcons.bookmark_fill
+                                : Icons.bookmark_added_outlined,
+                            size: 18,
+                            color: isDark
+                                ? AppColors.lightBlue
+                                : AppColors.primaryBlue,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'Dibuat dari template "${_appliedTemplate!.name}". Silakan isi atau konfirmasi tanggal pembelian, EXP, atau tanggal dibuka.',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w500,
+                                height: 1.4,
+                                color: isDark
+                                    ? AppColors.offWhite
+                                    : AppColors.darkCharcoal,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+
                   // --- Notice Banner (Reference Callout Box) ---
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -506,10 +633,14 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       vertical: 14,
                     ),
                     decoration: BoxDecoration(
-                      color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
+                      color: isDark
+                          ? AppColors.subtleDark
+                          : AppColors.subtleLight,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: isDark ? AppColors.borderDark : AppColors.borderLight,
+                        color: isDark
+                            ? AppColors.borderDark
+                            : AppColors.borderLight,
                         width: 1,
                       ),
                     ),
@@ -827,14 +958,22 @@ class _AddProductScreenState extends State<AddProductScreen> {
                           visualDensity: VisualDensity.compact,
                           label: Text('${months}M'),
                           backgroundColor: isSelected
-                              ? (isDark ? AppColors.primaryBlue : AppColors.darkCharcoal)
-                              : (isDark ? AppColors.subtleDark : AppColors.subtleLight),
+                              ? (isDark
+                                    ? AppColors.primaryBlue
+                                    : AppColors.darkCharcoal)
+                              : (isDark
+                                    ? AppColors.subtleDark
+                                    : AppColors.subtleLight),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(6),
                             side: BorderSide(
                               color: isSelected
-                                  ? (isDark ? AppColors.primaryBlue : AppColors.darkCharcoal)
-                                  : (isDark ? AppColors.borderDark : AppColors.borderLight),
+                                  ? (isDark
+                                        ? AppColors.primaryBlue
+                                        : AppColors.darkCharcoal)
+                                  : (isDark
+                                        ? AppColors.borderDark
+                                        : AppColors.borderLight),
                               width: 1,
                             ),
                           ),
@@ -845,7 +984,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
                                 : FontWeight.w500,
                             color: isSelected
                                 ? Colors.white
-                                : (isDark ? AppColors.offWhite : const Color(0xFF374151)),
+                                : (isDark
+                                      ? AppColors.offWhite
+                                      : const Color(0xFF374151)),
                           ),
                           onPressed: () {
                             setState(() {
@@ -867,10 +1008,14 @@ class _AddProductScreenState extends State<AddProductScreen> {
                         vertical: 10,
                       ),
                       decoration: BoxDecoration(
-                        color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
+                        color: isDark
+                            ? AppColors.subtleDark
+                            : AppColors.subtleLight,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: isDark ? AppColors.borderDark : AppColors.borderLight,
+                          color: isDark
+                              ? AppColors.borderDark
+                              : AppColors.borderLight,
                           width: 1,
                         ),
                       ),
