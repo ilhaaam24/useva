@@ -24,6 +24,12 @@ class AppRouter {
   static String productDetailPath(String id) => '/products/$id';
   static String editProductPath(String id) => '/products/$id/edit';
 
+  /// Opens Product Detail when a user taps a scheduled reminder notification (Task 7.11).
+  static void handleNotificationPayload(String? payload) {
+    if (payload == null || payload.trim().isEmpty) return;
+    router.push(productDetailPath(payload.trim()));
+  }
+
   static final GoRouter router = GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: home,

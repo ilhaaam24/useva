@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../categories/domain/usecases/get_categories.dart';
+import '../../../reminders/domain/services/reminder_service.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/entities/product_event.dart';
 import '../../domain/usecases/delete_product.dart';
@@ -20,6 +21,7 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
   final MarkProductAsOpened? markProductAsOpened;
   final MarkProductAsConsumed? markProductAsConsumed;
   final MarkProductAsDiscarded? markProductAsDiscarded;
+  final ReminderService? reminderService;
 
   StreamSubscription<Product?>? _productSubscription;
   StreamSubscription<List<ProductEvent>>? _eventsSubscription;
@@ -37,6 +39,7 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
     this.markProductAsOpened,
     this.markProductAsConsumed,
     this.markProductAsDiscarded,
+    this.reminderService,
   }) : super(const ProductDetailLoading());
 
   Future<void> loadProduct(String productId) async {
@@ -157,6 +160,11 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
           : 'Produk';
       unawaited(_productSubscription?.cancel());
       unawaited(_eventsSubscription?.cancel());
+      if (reminderService != null) {
+        try {
+          await reminderService!.cancelRemindersForProduct(productId);
+        } catch (_) {}
+      }
       await deleteProduct(productId);
       emit(ProductDetailDeleted(productName));
     } catch (e) {

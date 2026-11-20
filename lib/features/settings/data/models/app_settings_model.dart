@@ -1,0 +1,52 @@
+import 'dart:convert';
+import 'package:drift/drift.dart';
+import '../../../../core/database/app_database.dart';
+import '../../domain/entities/app_settings.dart';
+
+class AppSettingsModel extends AppSettings {
+  const AppSettingsModel({
+    super.id = 'default',
+    super.notificationsEnabled = true,
+    super.reminderOffsets = AppSettings.defaultOffsets,
+    super.preferredTime = AppSettings.defaultPreferredTime,
+  });
+
+  factory AppSettingsModel.fromEntity(AppSettings entity) {
+    return AppSettingsModel(
+      id: entity.id,
+      notificationsEnabled: entity.notificationsEnabled,
+      reminderOffsets: entity.reminderOffsets,
+      preferredTime: entity.preferredTime,
+    );
+  }
+
+  factory AppSettingsModel.fromEntry(AppSettingsEntry entry) {
+    List<int> parsedOffsets = AppSettings.defaultOffsets;
+    try {
+      final decoded = jsonDecode(entry.reminderOffsets);
+      if (decoded is List) {
+        parsedOffsets = decoded.whereType<num>().map((e) => e.toInt()).toList();
+      }
+    } catch (_) {
+      parsedOffsets = AppSettings.defaultOffsets;
+    }
+
+    return AppSettingsModel(
+      id: entry.id,
+      notificationsEnabled: entry.notificationsEnabled,
+      reminderOffsets:
+          parsedOffsets.isEmpty ? AppSettings.defaultOffsets : parsedOffsets,
+      preferredTime: entry.preferredTime,
+    );
+  }
+
+  AppSettingsTableCompanion toCompanion() {
+    return AppSettingsTableCompanion(
+      id: Value(id),
+      notificationsEnabled: Value(notificationsEnabled),
+      reminderOffsets: Value(jsonEncode(reminderOffsets)),
+      preferredTime: Value(preferredTime),
+    );
+  }
+}
+

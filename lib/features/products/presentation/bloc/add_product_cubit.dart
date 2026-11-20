@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/constants/enums.dart';
+import '../../../reminders/domain/services/reminder_service.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/entities/product_event.dart';
 import '../../domain/usecases/add_product.dart';
@@ -10,11 +11,13 @@ import 'add_product_state.dart';
 class AddProductCubit extends Cubit<AddProductState> {
   final AddProduct addProduct;
   final AddProductEvent? addProductEvent;
+  final ReminderService? reminderService;
   final Uuid uuid;
 
   AddProductCubit({
     required this.addProduct,
     this.addProductEvent,
+    this.reminderService,
     Uuid? uuid,
   })  : uuid = uuid ?? const Uuid(),
         super(const AddProductInitial());
@@ -110,6 +113,12 @@ class AddProductCubit extends Cubit<AddProductState> {
               note: 'Produk ditambahkan',
             ),
           );
+        } catch (_) {}
+      }
+
+      if (reminderService != null) {
+        try {
+          await reminderService!.scheduleRemindersForProduct(product);
         } catch (_) {}
       }
 

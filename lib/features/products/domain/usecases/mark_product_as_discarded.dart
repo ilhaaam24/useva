@@ -1,5 +1,6 @@
 import 'package:uuid/uuid.dart';
 import '../../../../core/constants/enums.dart';
+import '../../../reminders/domain/services/reminder_service.dart';
 import '../entities/product.dart';
 import '../entities/product_event.dart';
 import '../repositories/product_event_repository.dart';
@@ -9,11 +10,13 @@ import '../services/lifecycle_transition_validator.dart';
 class MarkProductAsDiscarded {
   final ProductRepository productRepository;
   final ProductEventRepository productEventRepository;
+  final ReminderService? reminderService;
   final Uuid uuid;
 
   MarkProductAsDiscarded({
     required this.productRepository,
     required this.productEventRepository,
+    this.reminderService,
     Uuid? uuid,
   }) : uuid = uuid ?? const Uuid();
 
@@ -46,6 +49,12 @@ class MarkProductAsDiscarded {
         note: note ?? 'Produk dibuang',
       ),
     );
+
+    if (reminderService != null) {
+      try {
+        await reminderService!.cancelRemindersForProduct(updatedProduct.id);
+      } catch (_) {}
+    }
 
     return updatedProduct;
   }

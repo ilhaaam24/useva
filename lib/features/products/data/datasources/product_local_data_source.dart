@@ -124,6 +124,9 @@ class ProductLocalDataSourceImpl implements ProductLocalDataSource {
 
   @override
   Future<void> deleteProduct(String id) async {
+    await (db.delete(db.reminderSettings)
+          ..where((t) => t.productId.equals(id)))
+        .go();
     await (db.delete(db.productEvents)..where((t) => t.productId.equals(id)))
         .go();
     await (db.delete(db.products)..where((t) => t.id.equals(id))).go();

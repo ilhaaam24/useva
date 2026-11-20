@@ -1,0 +1,54 @@
+import 'package:equatable/equatable.dart';
+
+class AppSettings extends Equatable {
+  static const List<int> defaultOffsets = [7, 3, 1, 0];
+  static const String defaultPreferredTime = '09:00';
+
+  final String id;
+  final bool notificationsEnabled;
+  final List<int> reminderOffsets;
+  final String preferredTime;
+
+  const AppSettings({
+    this.id = 'default',
+    this.notificationsEnabled = true,
+    this.reminderOffsets = defaultOffsets,
+    this.preferredTime = defaultPreferredTime,
+  });
+
+  AppSettings copyWith({
+    String? id,
+    bool? notificationsEnabled,
+    List<int>? reminderOffsets,
+    String? preferredTime,
+  }) {
+    return AppSettings(
+      id: id ?? this.id,
+      notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
+      reminderOffsets: reminderOffsets ?? this.reminderOffsets,
+      preferredTime: preferredTime ?? this.preferredTime,
+    );
+  }
+
+  /// Parses [preferredTime] ("HH:mm") into (hour, minute), falling back to (9, 0).
+  (int hour, int minute) get parsedPreferredTime {
+    final parts = preferredTime.split(':');
+    if (parts.length == 2) {
+      final h = int.tryParse(parts[0]);
+      final m = int.tryParse(parts[1]);
+      if (h != null && m != null && h >= 0 && h <= 23 && m >= 0 && m <= 59) {
+        return (h, m);
+      }
+    }
+    return (9, 0);
+  }
+
+  @override
+  List<Object?> get props => [
+        id,
+        notificationsEnabled,
+        reminderOffsets,
+        preferredTime,
+      ];
+}
+

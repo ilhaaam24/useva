@@ -1,5 +1,6 @@
 import 'package:uuid/uuid.dart';
 import '../../../../core/constants/enums.dart';
+import '../../../reminders/domain/services/reminder_service.dart';
 import '../entities/product.dart';
 import '../entities/product_event.dart';
 import '../repositories/product_event_repository.dart';
@@ -11,12 +12,14 @@ class MarkProductAsOpened {
   final ProductRepository productRepository;
   final ProductEventRepository productEventRepository;
   final DateCalculationService dateCalculationService;
+  final ReminderService? reminderService;
   final Uuid uuid;
 
   MarkProductAsOpened({
     required this.productRepository,
     required this.productEventRepository,
     this.dateCalculationService = const DateCalculationService(),
+    this.reminderService,
     Uuid? uuid,
   }) : uuid = uuid ?? const Uuid();
 
@@ -62,6 +65,12 @@ class MarkProductAsOpened {
         note: eventNote,
       ),
     );
+
+    if (reminderService != null) {
+      try {
+        await reminderService!.rescheduleRemindersForProduct(updatedProduct);
+      } catch (_) {}
+    }
 
     return updatedProduct;
   }

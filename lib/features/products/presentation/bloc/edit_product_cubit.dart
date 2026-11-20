@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/constants/enums.dart';
 import '../../../categories/domain/usecases/get_categories.dart';
+import '../../../reminders/domain/services/reminder_service.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/entities/product_event.dart';
 import '../../domain/usecases/add_product_event.dart';
@@ -14,6 +15,7 @@ class EditProductCubit extends Cubit<EditProductState> {
   final GetCategories getCategories;
   final UpdateProduct updateProduct;
   final AddProductEvent? addProductEvent;
+  final ReminderService? reminderService;
   final Uuid uuid;
 
   EditProductCubit({
@@ -21,6 +23,7 @@ class EditProductCubit extends Cubit<EditProductState> {
     required this.getCategories,
     required this.updateProduct,
     this.addProductEvent,
+    this.reminderService,
     Uuid? uuid,
   })  : uuid = uuid ?? const Uuid(),
         super(const EditProductInitial());
@@ -121,6 +124,12 @@ class EditProductCubit extends Cubit<EditProductState> {
               note: 'Informasi produk diperbarui',
             ),
           );
+        } catch (_) {}
+      }
+
+      if (reminderService != null) {
+        try {
+          await reminderService!.rescheduleRemindersForProduct(updatedProduct);
         } catch (_) {}
       }
 

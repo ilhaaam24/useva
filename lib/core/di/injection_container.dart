@@ -33,8 +33,17 @@ import '../../features/products/presentation/bloc/add_product_cubit.dart';
 import '../../features/products/presentation/bloc/edit_product_cubit.dart';
 import '../../features/products/presentation/bloc/product_detail_cubit.dart';
 import '../../features/products/presentation/bloc/product_list_cubit.dart';
+import '../../features/reminders/data/datasources/reminder_local_data_source.dart';
+import '../../features/reminders/data/repositories/reminder_repository_impl.dart';
+import '../../features/reminders/domain/repositories/reminder_repository.dart';
+import '../../features/reminders/domain/services/reminder_service.dart';
+import '../../features/settings/data/datasources/settings_local_data_source.dart';
+import '../../features/settings/data/repositories/settings_repository_impl.dart';
+import '../../features/settings/domain/repositories/settings_repository.dart';
+import '../../features/settings/presentation/bloc/settings_cubit.dart';
 import '../database/app_database.dart';
 import '../services/image_service.dart';
+import '../services/notification_service.dart';
 
 final sl = GetIt.instance;
 
@@ -48,9 +57,28 @@ Future<void> init() async {
   if (!sl.isRegistered<ImageService>()) {
     sl.registerLazySingleton<ImageService>(() => ImageService());
   }
+  if (!sl.isRegistered<NotificationService>()) {
+    sl.registerLazySingleton<NotificationService>(
+      () => FlutterNotificationService(),
+    );
+  }
   if (!sl.isRegistered<DateCalculationService>()) {
     sl.registerLazySingleton<DateCalculationService>(
       () => const DateCalculationService(),
+    );
+  }
+
+  // ==========================================
+  // Features - Settings
+  // ==========================================
+  if (!sl.isRegistered<SettingsLocalDataSource>()) {
+    sl.registerLazySingleton<SettingsLocalDataSource>(
+      () => SettingsLocalDataSourceImpl(sl()),
+    );
+  }
+  if (!sl.isRegistered<SettingsRepository>()) {
+    sl.registerLazySingleton<SettingsRepository>(
+      () => SettingsRepositoryImpl(sl()),
     );
   }
 
@@ -79,7 +107,43 @@ Future<void> init() async {
     );
   }
 
-  // Use cases
+  // ==========================================
+  // Features - Reminders
+  // ==========================================
+  if (!sl.isRegistered<ReminderLocalDataSource>()) {
+    sl.registerLazySingleton<ReminderLocalDataSource>(
+      () => ReminderLocalDataSourceImpl(sl()),
+    );
+  }
+  if (!sl.isRegistered<ReminderRepository>()) {
+    sl.registerLazySingleton<ReminderRepository>(
+      () => ReminderRepositoryImpl(sl()),
+    );
+  }
+  if (!sl.isRegistered<ReminderService>()) {
+    sl.registerLazySingleton<ReminderService>(
+      () => ReminderService(
+        notificationService: sl(),
+        reminderRepository: sl(),
+        settingsRepository: sl(),
+        productRepository: sl(),
+        dateCalculationService: sl(),
+      ),
+    );
+  }
+
+  // Settings Cubit (depends on ReminderService)
+  if (!sl.isRegistered<SettingsCubit>()) {
+    sl.registerFactory(
+      () => SettingsCubit(
+        settingsRepository: sl(),
+        notificationService: sl(),
+        reminderService: sl(),
+      ),
+    );
+  }
+
+  // Product Use cases
   if (!sl.isRegistered<AddProduct>()) {
     sl.registerLazySingleton(() => AddProduct(sl()));
   }
@@ -110,6 +174,7 @@ Future<void> init() async {
         productRepository: sl(),
         productEventRepository: sl(),
         dateCalculationService: sl(),
+        reminderService: sl(),
       ),
     );
   }
@@ -118,6 +183,7 @@ Future<void> init() async {
       () => MarkProductAsConsumed(
         productRepository: sl(),
         productEventRepository: sl(),
+        reminderService: sl(),
       ),
     );
   }
@@ -126,11 +192,12 @@ Future<void> init() async {
       () => MarkProductAsDiscarded(
         productRepository: sl(),
         productEventRepository: sl(),
+        reminderService: sl(),
       ),
     );
   }
 
-  // Blocs / Cubits
+  // Product Blocs / Cubits
   if (!sl.isRegistered<ProductListCubit>()) {
     sl.registerFactory(() => ProductListCubit(getActiveProducts: sl()));
   }
@@ -139,6 +206,7 @@ Future<void> init() async {
       () => AddProductCubit(
         addProduct: sl(),
         addProductEvent: sl(),
+        reminderService: sl(),
       ),
     );
   }
@@ -152,6 +220,7 @@ Future<void> init() async {
         markProductAsOpened: sl(),
         markProductAsConsumed: sl(),
         markProductAsDiscarded: sl(),
+        reminderService: sl(),
       ),
     );
   }
@@ -162,6 +231,7 @@ Future<void> init() async {
         getCategories: sl(),
         updateProduct: sl(),
         addProductEvent: sl(),
+        reminderService: sl(),
       ),
     );
   }
@@ -231,16 +301,4 @@ Future<void> init() async {
       ),
     );
   }
-
-  // ==========================================
-  // Features - Reminders
-  // ==========================================
-
-  // ==========================================
-  // Features - History
-  // ==========================================
-
-  // ==========================================
-  // Features - Settings
-  // ==========================================
 }
