@@ -74,10 +74,10 @@ class _ProductsScreenState extends State<ProductsScreen> {
     );
     if (result != null && context.mounted) {
       context.read<ProductFilterCubit>().applySheetOptions(
-            lifecycleFilter: result.lifecycleFilter,
-            onlyNeedsAttention: result.onlyNeedsAttention,
-            sortOption: result.sortOption,
-          );
+        lifecycleFilter: result.lifecycleFilter,
+        onlyNeedsAttention: result.onlyNeedsAttention,
+        sortOption: result.sortOption,
+      );
     }
   }
 
@@ -121,8 +121,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 key: const Key('products_templates_button'),
                 tooltip: 'Template Produk',
                 onPressed: () async {
-                  final selected =
-                      await showTemplateListSheet(context: context);
+                  final selected = await showTemplateListSheet(
+                    context: context,
+                  );
                   if (selected != null && context.mounted) {
                     await context.push(AppRouter.addProduct, extra: selected);
                   }
@@ -175,9 +176,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       const SizedBox(height: 12),
                       Text(
                         'Gagal memuat produk',
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleMedium
+                        style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 6),
@@ -234,9 +233,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       const SizedBox(height: 20),
                       Text(
                         'Belum Ada Produk',
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleLarge
+                        style: Theme.of(context).textTheme.titleLarge
                             ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 8),
@@ -268,10 +265,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 builder: (context, filterState) {
                   final filterCubit = context.read<ProductFilterCubit>();
                   final filteredProducts = filterCubit
-                      .applyFiltersAndSort(
-                        listState.products,
-                        now: widget.now,
-                      )
+                      .applyFiltersAndSort(listState.products, now: widget.now)
                       .where((p) => !_dismissingIds.contains(p.id))
                       .toList();
 
@@ -301,27 +295,30 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                       controller: _searchController,
                                       decoration: InputDecoration(
                                         hintText: 'Cari nama, brand, lokasi...',
-                                        prefixIcon:
-                                            const Icon(Icons.search, size: 20),
+                                        prefixIcon: const Icon(
+                                          Icons.search,
+                                          size: 20,
+                                        ),
                                         contentPadding:
                                             const EdgeInsets.symmetric(
-                                          horizontal: 14,
-                                          vertical: 10,
-                                        ),
+                                              horizontal: 14,
+                                              vertical: 10,
+                                            ),
                                         suffixIcon:
                                             filterState.searchQuery.isNotEmpty
-                                                ? IconButton(
-                                                    icon: const Icon(
-                                                      Icons.clear,
-                                                      size: 18,
-                                                    ),
-                                                    onPressed: () {
-                                                      _searchController.clear();
-                                                      filterCubit
-                                                          .setSearchQuery('');
-                                                    },
-                                                  )
-                                                : null,
+                                            ? IconButton(
+                                                icon: const Icon(
+                                                  Icons.clear,
+                                                  size: 18,
+                                                ),
+                                                onPressed: () {
+                                                  _searchController.clear();
+                                                  filterCubit.setSearchQuery(
+                                                    '',
+                                                  );
+                                                },
+                                              )
+                                            : null,
                                       ),
                                       onChanged: filterCubit.setSearchQuery,
                                     ),
@@ -334,16 +331,17 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                   _openFilterSheet(context, filterState),
                               child: Container(
                                 height: isApple ? 36 : 46,
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 12),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                ),
                                 decoration: BoxDecoration(
                                   color: filterState.activeSheetFilterCount > 0
                                       ? (isDark
-                                          ? AppColors.primaryBlue
-                                          : AppColors.darkCharcoal)
+                                            ? AppColors.primaryBlue
+                                            : AppColors.darkCharcoal)
                                       : (isDark
-                                          ? AppColors.surfaceDark
-                                          : AppColors.surfaceLight),
+                                            ? AppColors.surfaceDark
+                                            : AppColors.surfaceLight),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Row(
@@ -356,10 +354,10 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                       size: 18,
                                       color:
                                           filterState.activeSheetFilterCount > 0
-                                              ? Colors.white
-                                              : (isDark
-                                                  ? AppColors.offWhite
-                                                  : AppColors.darkCharcoal),
+                                          ? Colors.white
+                                          : (isDark
+                                                ? AppColors.offWhite
+                                                : AppColors.darkCharcoal),
                                     ),
                                     if (filterState.activeSheetFilterCount >
                                         0) ...[
@@ -413,11 +411,11 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                       : FontWeight.w500,
                                   color: filterState.onlyNeedsAttention
                                       ? (isDark
-                                          ? const Color(0xFFFCA5A5)
-                                          : const Color(0xFFB91C1C))
+                                            ? const Color(0xFFFCA5A5)
+                                            : const Color(0xFFB91C1C))
                                       : (isDark
-                                          ? AppColors.offWhite
-                                          : const Color(0xFF4B5563)),
+                                            ? AppColors.offWhite
+                                            : const Color(0xFF4B5563)),
                                 ),
                                 onSelected: (_) =>
                                     filterCubit.toggleNeedsAttention(),
@@ -440,16 +438,17 @@ class _ProductsScreenState extends State<ProductsScreen> {
                               ..._categoriesList.map((category) {
                                 final isSelected =
                                     filterState.selectedCategoryId ==
-                                        category.id;
+                                    category.id;
                                 return Padding(
                                   padding: const EdgeInsets.only(right: 8),
                                   child: _buildCategoryChip(
                                     label: category.name,
                                     isSelected: isSelected,
                                     isDark: isDark,
-                                    onSelected: () => filterCubit
-                                        .selectCategory(
-                                            isSelected ? null : category.id),
+                                    onSelected: () =>
+                                        filterCubit.selectCategory(
+                                          isSelected ? null : category.id,
+                                        ),
                                   ),
                                 );
                               }),
@@ -588,7 +587,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                       },
                                     );
 
-                                    final canSwipeOpen = product.isStored &&
+                                    final canSwipeOpen =
+                                        product.isStored &&
                                         sl.isRegistered<MarkProductAsOpened>();
                                     final canSwipeConsume = sl
                                         .isRegistered<MarkProductAsConsumed>();
@@ -602,8 +602,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                       direction: canSwipeOpen && canSwipeConsume
                                           ? DismissDirection.horizontal
                                           : (canSwipeConsume
-                                              ? DismissDirection.endToStart
-                                              : DismissDirection.startToEnd),
+                                                ? DismissDirection.endToStart
+                                                : DismissDirection.startToEnd),
                                       background: _buildSwipeActionBackground(
                                         alignment: Alignment.centerLeft,
                                         color: AppColors.primaryBlue,
@@ -614,19 +614,20 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                       ),
                                       secondaryBackground:
                                           _buildSwipeActionBackground(
-                                        alignment: Alignment.centerRight,
-                                        color: const Color(0xFF059669),
-                                        icon: isApple
-                                            ? CupertinoIcons.check_mark_circled
-                                            : Icons.check_circle_outline,
-                                        label: 'Tandai Habis',
-                                      ),
+                                            alignment: Alignment.centerRight,
+                                            color: const Color(0xFF059669),
+                                            icon: isApple
+                                                ? CupertinoIcons
+                                                      .check_mark_circled
+                                                : Icons.check_circle_outline,
+                                            label: 'Tandai Habis',
+                                          ),
                                       confirmDismiss: (direction) =>
                                           _confirmSwipeAction(
-                                        context,
-                                        product: product,
-                                        direction: direction,
-                                      ),
+                                            context,
+                                            product: product,
+                                            direction: direction,
+                                          ),
                                       onDismissed: (_) {
                                         setState(() {
                                           _dismissingIds.add(product.id);
@@ -673,8 +674,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('"${product.name}" ditandai Dibuka (In Use).'),
-              backgroundColor:
-                  isDark ? AppColors.surfaceDark : AppColors.darkCharcoal,
+              backgroundColor: isDark
+                  ? AppColors.surfaceDark
+                  : AppColors.darkCharcoal,
             ),
           );
         }
@@ -709,8 +711,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('"${product.name}" dipindahkan ke History.'),
-            backgroundColor:
-                isDark ? AppColors.surfaceDark : AppColors.darkCharcoal,
+            backgroundColor: isDark
+                ? AppColors.surfaceDark
+                : AppColors.darkCharcoal,
           ),
         );
       }
@@ -782,9 +785,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
       backgroundColor: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
       selectedColor: isDark ? AppColors.primaryBlue : AppColors.darkCharcoal,
       side: BorderSide.none,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       labelStyle: TextStyle(
         fontSize: 13,
         fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,

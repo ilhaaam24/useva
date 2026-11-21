@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/constants/enums.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_date_formatter.dart';
@@ -22,7 +23,8 @@ class ProductCountdownBar extends StatelessWidget {
     this.now,
   });
 
-  static DateTime _normalize(DateTime d) => DateTime.utc(d.year, d.month, d.day);
+  static DateTime _normalize(DateTime d) =>
+      DateTime.utc(d.year, d.month, d.day);
 
   double _computeElapsedFraction(DateTime start, DateTime end, DateTime today) {
     final totalDays = end.difference(start).inDays;
@@ -65,14 +67,15 @@ class ProductCountdownBar extends StatelessWidget {
     }
 
     final trackColor = isDark ? AppColors.surfaceDark : Colors.white;
-    final mutedText =
-        isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight;
+    final mutedText = isDark
+        ? AppColors.mutedTextDark
+        : AppColors.mutedTextLight;
 
     final startLabel = relevantInfo.type == ReminderDateType.pao
         ? 'Dibuka ${AppDateFormatter.short(startDate)}'
         : (product.purchaseDate != null
-            ? 'Dibeli ${AppDateFormatter.short(startDate)}'
-            : 'Dicatat ${AppDateFormatter.short(startDate)}');
+              ? 'Dibeli ${AppDateFormatter.short(startDate)}'
+              : 'Dicatat ${AppDateFormatter.short(startDate)}');
     final endLabel =
         '${relevantInfo.type.displayName} ${AppDateFormatter.short(endDate)}';
 
@@ -82,7 +85,8 @@ class ProductCountdownBar extends StatelessWidget {
       children: [
         const SizedBox(height: 10),
         Semantics(
-          label: 'Masa pakai terpakai $percentUsed persen, dari $startLabel hingga $endLabel',
+          label:
+              'Masa pakai terpakai $percentUsed persen, dari $startLabel hingga $endLabel',
           child: Container(
             height: 6,
             decoration: BoxDecoration(
@@ -103,8 +107,10 @@ class ProductCountdownBar extends StatelessWidget {
                       curve: Curves.easeOutCubic,
                       builder: (context, value, _) {
                         return Container(
-                          width: (constraints.maxWidth * value)
-                              .clamp(0.0, constraints.maxWidth),
+                          width: (constraints.maxWidth * value).clamp(
+                            0.0,
+                            constraints.maxWidth,
+                          ),
                           height: 6,
                           color: fillColor,
                         );
