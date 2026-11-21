@@ -55,7 +55,7 @@ class AppTheme {
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: Colors.white,
-        indicatorColor: AppColors.paleSky.withValues(alpha: 0.5),
+        indicatorColor: const Color(0xFFDBEAFE),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return const IconThemeData(color: AppColors.primaryBlue);
@@ -119,7 +119,7 @@ class AppTheme {
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: const Color(0xFF282F3C),
-        indicatorColor: AppColors.primaryBlue.withValues(alpha: 0.3),
+        indicatorColor: const Color(0xFF1E3A5F),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return const IconThemeData(color: AppColors.lightBlue);

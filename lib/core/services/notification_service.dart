@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -35,11 +36,14 @@ class FlutterNotificationService implements NotificationService {
       'Pengingat tanggal kedaluwarsa (EXP) dan Period After Opening (PAO) produk.';
 
   final FlutterLocalNotificationsPlugin _plugin;
+  final Future<String> Function()? timezoneNameProvider;
   bool _isInitialized = false;
   bool _hasPermission = false;
 
-  FlutterNotificationService({FlutterLocalNotificationsPlugin? plugin})
-      : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+  FlutterNotificationService({
+    FlutterLocalNotificationsPlugin? plugin,
+    this.timezoneNameProvider,
+  }) : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
   @override
   bool get isInitialized => _isInitialized;
@@ -47,15 +51,46 @@ class FlutterNotificationService implements NotificationService {
   @override
   bool get hasPermission => _hasPermission;
 
+  /// Initializes timezone database and sets [tz.local] to the device's local IANA
+  /// timezone so scheduled reminders fire at the user's actual local wall-clock time.
+  @visibleForTesting
+  Future<tz.Location> configureLocalTimeZone() async {
+    try {
+      tz_data.initializeTimeZones();
+    } catch (_) {}
+
+    try {
+      final tzName = timezoneNameProvider != null
+          ? await timezoneNameProvider!()
+          : (await FlutterTimezone.getLocalTimezone()).identifier;
+      if (tzName.trim().isNotEmpty) {
+        final location = tz.getLocation(tzName.trim());
+        tz.setLocalLocation(location);
+        return location;
+      }
+    } catch (_) {
+      // Fall back to matching the system's current UTC offset
+    }
+
+    final currentOffset = DateTime.now().timeZoneOffset;
+    for (final location in tz.timeZoneDatabase.locations.values) {
+      if (location.currentTimeZone.offset == currentOffset) {
+        tz.setLocalLocation(location);
+        return location;
+      }
+    }
+
+    tz.setLocalLocation(tz.UTC);
+    return tz.UTC;
+  }
+
   @override
   Future<bool> initialize({
     void Function(String? payload)? onNotificationTap,
   }) async {
     if (_isInitialized) return true;
 
-    try {
-      tz_data.initializeTimeZones();
-    } catch (_) {}
+    await configureLocalTimeZone();
 
     const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
     const darwinSettings = DarwinInitializationSettings(

@@ -26,6 +26,12 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Useva membutuhkan akses kamera untuk memotret kemasan produk dan tanggal EXP/PAO.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Useva membutuhkan akses galeri foto agar Anda dapat memilih gambar produk yang tersimpan.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Useva membutuhkan izin penyimpanan foto untuk menyimpan gambar produk Anda.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

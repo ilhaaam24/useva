@@ -12,11 +12,12 @@ Future<void> main() async {
   await di.init();
 
   // Initialize local notifications & wire tap navigation (Tasks 7.1 & 7.11)
+  // Permissions are requested contextually when scheduling the first reminder
+  // or enabling notifications in Settings (Useva_design.md §9.1).
   final notificationService = di.sl<NotificationService>();
   await notificationService.initialize(
     onNotificationTap: AppRouter.handleNotificationPayload,
   );
-  await notificationService.requestPermissions();
 
   // Check persisted onboarding state (Sprint 9 Tasks 9.1 & 9.2)
   bool showOnboarding = false;
