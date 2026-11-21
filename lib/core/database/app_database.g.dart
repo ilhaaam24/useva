@@ -2460,6 +2460,16 @@ class $AppSettingsTableTable extends AppSettingsTable
     defaultValue: const Constant(true),
   );
   @override
+  late final GeneratedColumnWithTypeConverter<AppThemeMode, String> themeMode =
+      GeneratedColumn<String>(
+        'theme_mode',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(AppThemeMode.system.name),
+      ).withConverter<AppThemeMode>($AppSettingsTableTable.$converterthemeMode);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     notificationsEnabled,
@@ -2468,6 +2478,7 @@ class $AppSettingsTableTable extends AppSettingsTable
     hasSeenOnboarding,
     expRemindersEnabled,
     paoRemindersEnabled,
+    themeMode,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2577,6 +2588,12 @@ class $AppSettingsTableTable extends AppSettingsTable
         DriftSqlType.bool,
         data['${effectivePrefix}pao_reminders_enabled'],
       )!,
+      themeMode: $AppSettingsTableTable.$converterthemeMode.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}theme_mode'],
+        )!,
+      ),
     );
   }
 
@@ -2584,6 +2601,9 @@ class $AppSettingsTableTable extends AppSettingsTable
   $AppSettingsTableTable createAlias(String alias) {
     return $AppSettingsTableTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<AppThemeMode, String, String> $converterthemeMode =
+      const EnumNameConverter<AppThemeMode>(AppThemeMode.values);
 }
 
 class AppSettingsEntry extends DataClass
@@ -2595,6 +2615,7 @@ class AppSettingsEntry extends DataClass
   final bool hasSeenOnboarding;
   final bool expRemindersEnabled;
   final bool paoRemindersEnabled;
+  final AppThemeMode themeMode;
   const AppSettingsEntry({
     required this.id,
     required this.notificationsEnabled,
@@ -2603,6 +2624,7 @@ class AppSettingsEntry extends DataClass
     required this.hasSeenOnboarding,
     required this.expRemindersEnabled,
     required this.paoRemindersEnabled,
+    required this.themeMode,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2614,6 +2636,11 @@ class AppSettingsEntry extends DataClass
     map['has_seen_onboarding'] = Variable<bool>(hasSeenOnboarding);
     map['exp_reminders_enabled'] = Variable<bool>(expRemindersEnabled);
     map['pao_reminders_enabled'] = Variable<bool>(paoRemindersEnabled);
+    {
+      map['theme_mode'] = Variable<String>(
+        $AppSettingsTableTable.$converterthemeMode.toSql(themeMode),
+      );
+    }
     return map;
   }
 
@@ -2626,6 +2653,7 @@ class AppSettingsEntry extends DataClass
       hasSeenOnboarding: Value(hasSeenOnboarding),
       expRemindersEnabled: Value(expRemindersEnabled),
       paoRemindersEnabled: Value(paoRemindersEnabled),
+      themeMode: Value(themeMode),
     );
   }
 
@@ -2648,6 +2676,9 @@ class AppSettingsEntry extends DataClass
       paoRemindersEnabled: serializer.fromJson<bool>(
         json['paoRemindersEnabled'],
       ),
+      themeMode: $AppSettingsTableTable.$converterthemeMode.fromJson(
+        serializer.fromJson<String>(json['themeMode']),
+      ),
     );
   }
   @override
@@ -2661,6 +2692,9 @@ class AppSettingsEntry extends DataClass
       'hasSeenOnboarding': serializer.toJson<bool>(hasSeenOnboarding),
       'expRemindersEnabled': serializer.toJson<bool>(expRemindersEnabled),
       'paoRemindersEnabled': serializer.toJson<bool>(paoRemindersEnabled),
+      'themeMode': serializer.toJson<String>(
+        $AppSettingsTableTable.$converterthemeMode.toJson(themeMode),
+      ),
     };
   }
 
@@ -2672,6 +2706,7 @@ class AppSettingsEntry extends DataClass
     bool? hasSeenOnboarding,
     bool? expRemindersEnabled,
     bool? paoRemindersEnabled,
+    AppThemeMode? themeMode,
   }) => AppSettingsEntry(
     id: id ?? this.id,
     notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
@@ -2680,6 +2715,7 @@ class AppSettingsEntry extends DataClass
     hasSeenOnboarding: hasSeenOnboarding ?? this.hasSeenOnboarding,
     expRemindersEnabled: expRemindersEnabled ?? this.expRemindersEnabled,
     paoRemindersEnabled: paoRemindersEnabled ?? this.paoRemindersEnabled,
+    themeMode: themeMode ?? this.themeMode,
   );
   AppSettingsEntry copyWithCompanion(AppSettingsTableCompanion data) {
     return AppSettingsEntry(
@@ -2702,6 +2738,7 @@ class AppSettingsEntry extends DataClass
       paoRemindersEnabled: data.paoRemindersEnabled.present
           ? data.paoRemindersEnabled.value
           : this.paoRemindersEnabled,
+      themeMode: data.themeMode.present ? data.themeMode.value : this.themeMode,
     );
   }
 
@@ -2714,7 +2751,8 @@ class AppSettingsEntry extends DataClass
           ..write('preferredTime: $preferredTime, ')
           ..write('hasSeenOnboarding: $hasSeenOnboarding, ')
           ..write('expRemindersEnabled: $expRemindersEnabled, ')
-          ..write('paoRemindersEnabled: $paoRemindersEnabled')
+          ..write('paoRemindersEnabled: $paoRemindersEnabled, ')
+          ..write('themeMode: $themeMode')
           ..write(')'))
         .toString();
   }
@@ -2728,6 +2766,7 @@ class AppSettingsEntry extends DataClass
     hasSeenOnboarding,
     expRemindersEnabled,
     paoRemindersEnabled,
+    themeMode,
   );
   @override
   bool operator ==(Object other) =>
@@ -2739,7 +2778,8 @@ class AppSettingsEntry extends DataClass
           other.preferredTime == this.preferredTime &&
           other.hasSeenOnboarding == this.hasSeenOnboarding &&
           other.expRemindersEnabled == this.expRemindersEnabled &&
-          other.paoRemindersEnabled == this.paoRemindersEnabled);
+          other.paoRemindersEnabled == this.paoRemindersEnabled &&
+          other.themeMode == this.themeMode);
 }
 
 class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
@@ -2750,6 +2790,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
   final Value<bool> hasSeenOnboarding;
   final Value<bool> expRemindersEnabled;
   final Value<bool> paoRemindersEnabled;
+  final Value<AppThemeMode> themeMode;
   final Value<int> rowid;
   const AppSettingsTableCompanion({
     this.id = const Value.absent(),
@@ -2759,6 +2800,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
     this.hasSeenOnboarding = const Value.absent(),
     this.expRemindersEnabled = const Value.absent(),
     this.paoRemindersEnabled = const Value.absent(),
+    this.themeMode = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AppSettingsTableCompanion.insert({
@@ -2769,6 +2811,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
     this.hasSeenOnboarding = const Value.absent(),
     this.expRemindersEnabled = const Value.absent(),
     this.paoRemindersEnabled = const Value.absent(),
+    this.themeMode = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id);
   static Insertable<AppSettingsEntry> custom({
@@ -2779,6 +2822,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
     Expression<bool>? hasSeenOnboarding,
     Expression<bool>? expRemindersEnabled,
     Expression<bool>? paoRemindersEnabled,
+    Expression<String>? themeMode,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2792,6 +2836,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
         'exp_reminders_enabled': expRemindersEnabled,
       if (paoRemindersEnabled != null)
         'pao_reminders_enabled': paoRemindersEnabled,
+      if (themeMode != null) 'theme_mode': themeMode,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2804,6 +2849,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
     Value<bool>? hasSeenOnboarding,
     Value<bool>? expRemindersEnabled,
     Value<bool>? paoRemindersEnabled,
+    Value<AppThemeMode>? themeMode,
     Value<int>? rowid,
   }) {
     return AppSettingsTableCompanion(
@@ -2814,6 +2860,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
       hasSeenOnboarding: hasSeenOnboarding ?? this.hasSeenOnboarding,
       expRemindersEnabled: expRemindersEnabled ?? this.expRemindersEnabled,
       paoRemindersEnabled: paoRemindersEnabled ?? this.paoRemindersEnabled,
+      themeMode: themeMode ?? this.themeMode,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2842,6 +2889,11 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
     if (paoRemindersEnabled.present) {
       map['pao_reminders_enabled'] = Variable<bool>(paoRemindersEnabled.value);
     }
+    if (themeMode.present) {
+      map['theme_mode'] = Variable<String>(
+        $AppSettingsTableTable.$converterthemeMode.toSql(themeMode.value),
+      );
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2858,6 +2910,7 @@ class AppSettingsTableCompanion extends UpdateCompanion<AppSettingsEntry> {
           ..write('hasSeenOnboarding: $hasSeenOnboarding, ')
           ..write('expRemindersEnabled: $expRemindersEnabled, ')
           ..write('paoRemindersEnabled: $paoRemindersEnabled, ')
+          ..write('themeMode: $themeMode, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6162,6 +6215,7 @@ typedef $$AppSettingsTableTableCreateCompanionBuilder =
       Value<bool> hasSeenOnboarding,
       Value<bool> expRemindersEnabled,
       Value<bool> paoRemindersEnabled,
+      Value<AppThemeMode> themeMode,
       Value<int> rowid,
     });
 typedef $$AppSettingsTableTableUpdateCompanionBuilder =
@@ -6173,6 +6227,7 @@ typedef $$AppSettingsTableTableUpdateCompanionBuilder =
       Value<bool> hasSeenOnboarding,
       Value<bool> expRemindersEnabled,
       Value<bool> paoRemindersEnabled,
+      Value<AppThemeMode> themeMode,
       Value<int> rowid,
     });
 
@@ -6219,6 +6274,12 @@ class $$AppSettingsTableTableFilterComposer
     column: $table.paoRemindersEnabled,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnWithTypeConverterFilters<AppThemeMode, AppThemeMode, String>
+  get themeMode => $composableBuilder(
+    column: $table.themeMode,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 }
 
 class $$AppSettingsTableTableOrderingComposer
@@ -6264,6 +6325,11 @@ class $$AppSettingsTableTableOrderingComposer
     column: $table.paoRemindersEnabled,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get themeMode => $composableBuilder(
+    column: $table.themeMode,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsTableTableAnnotationComposer
@@ -6307,6 +6373,9 @@ class $$AppSettingsTableTableAnnotationComposer
     column: $table.paoRemindersEnabled,
     builder: (column) => column,
   );
+
+  GeneratedColumnWithTypeConverter<AppThemeMode, String> get themeMode =>
+      $composableBuilder(column: $table.themeMode, builder: (column) => column);
 }
 
 class $$AppSettingsTableTableTableManager
@@ -6353,6 +6422,7 @@ class $$AppSettingsTableTableTableManager
                 Value<bool> hasSeenOnboarding = const Value.absent(),
                 Value<bool> expRemindersEnabled = const Value.absent(),
                 Value<bool> paoRemindersEnabled = const Value.absent(),
+                Value<AppThemeMode> themeMode = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AppSettingsTableCompanion(
                 id: id,
@@ -6362,6 +6432,7 @@ class $$AppSettingsTableTableTableManager
                 hasSeenOnboarding: hasSeenOnboarding,
                 expRemindersEnabled: expRemindersEnabled,
                 paoRemindersEnabled: paoRemindersEnabled,
+                themeMode: themeMode,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -6373,6 +6444,7 @@ class $$AppSettingsTableTableTableManager
                 Value<bool> hasSeenOnboarding = const Value.absent(),
                 Value<bool> expRemindersEnabled = const Value.absent(),
                 Value<bool> paoRemindersEnabled = const Value.absent(),
+                Value<AppThemeMode> themeMode = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AppSettingsTableCompanion.insert(
                 id: id,
@@ -6382,6 +6454,7 @@ class $$AppSettingsTableTableTableManager
                 hasSeenOnboarding: hasSeenOnboarding,
                 expRemindersEnabled: expRemindersEnabled,
                 paoRemindersEnabled: paoRemindersEnabled,
+                themeMode: themeMode,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

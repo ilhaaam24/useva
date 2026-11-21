@@ -2,9 +2,9 @@ import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
 import '../../../../core/constants/enums.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_date_formatter.dart';
 import '../../../../core/utils/platform_adaptive.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../domain/entities/dashboard_product_item.dart';
@@ -77,7 +77,6 @@ class _DashboardProductTileState extends State<DashboardProductTile> {
     final product = item.product;
     final catColor = _getCategoryColor(product.categoryId);
     final hasImage = product.imagePath != null && product.imagePath!.isNotEmpty;
-    final dateFormatter = DateFormat('dd MMM yyyy');
 
     final Color reasonColor;
     final Color dotColor;
@@ -205,7 +204,7 @@ class _DashboardProductTileState extends State<DashboardProductTile> {
                             Expanded(
                               child: Text(
                                 item.relevantDate != null
-                                    ? '${item.statusLabel} · ${dateFormatter.format(item.relevantDate!)}'
+                                    ? '${item.statusLabel} · ${AppDateFormatter.short(item.relevantDate!)}'
                                     : item.statusLabel,
                                 style: TextStyle(
                                   fontSize: 12,

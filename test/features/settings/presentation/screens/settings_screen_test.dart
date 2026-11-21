@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:useva/core/constants/enums.dart';
 import 'package:useva/core/di/injection_container.dart';
 import 'package:useva/core/services/notification_service.dart';
 import 'package:useva/features/reminders/domain/services/reminder_service.dart';
 import 'package:useva/features/settings/domain/entities/app_settings.dart';
 import 'package:useva/features/settings/domain/repositories/settings_repository.dart';
 import 'package:useva/features/settings/presentation/bloc/settings_cubit.dart';
+import 'package:useva/features/settings/presentation/bloc/theme_cubit.dart';
 import 'package:useva/features/settings/presentation/screens/settings_screen.dart';
 
 class MockSettingsRepository extends Mock implements SettingsRepository {}
@@ -17,6 +19,7 @@ void main() {
   late MockSettingsRepository mockSettingsRepository;
   late MockNotificationService mockNotificationService;
   late MockReminderService mockReminderService;
+  late ThemeCubit themeCubit;
 
   setUpAll(() {
     registerFallbackValue(const AppSettings());
@@ -26,6 +29,7 @@ void main() {
     mockSettingsRepository = MockSettingsRepository();
     mockNotificationService = MockNotificationService();
     mockReminderService = MockReminderService();
+    themeCubit = ThemeCubit();
 
     if (sl.isRegistered<SettingsCubit>()) {
       sl.unregister<SettingsCubit>();
@@ -35,11 +39,13 @@ void main() {
         settingsRepository: mockSettingsRepository,
         notificationService: mockNotificationService,
         reminderService: mockReminderService,
+        themeCubit: themeCubit,
       ),
     );
   });
 
-  tearDown(() {
+  tearDown(() async {
+    await themeCubit.close();
     if (sl.isRegistered<SettingsCubit>()) {
       sl.unregister<SettingsCubit>();
     }
@@ -158,6 +164,27 @@ void main() {
     ).called(1);
 
     verify(() => mockReminderService.rescheduleAllActiveProducts()).called(3);
+
+    // Switch theme mode to Dark -> saves setting and updates ThemeCubit
+    await tester.tap(find.byKey(const Key('theme_mode_dark')));
+    await tester.pumpAndSettle();
+    expect(themeCubit.state, equals(ThemeMode.dark));
+    verify(
+      () => mockSettingsRepository.saveSettings(
+        const AppSettings(
+          notificationsEnabled: true,
+          reminderOffsets: [14, 7, 3, 1, 0],
+          expRemindersEnabled: false,
+          paoRemindersEnabled: false,
+          themeMode: AppThemeMode.dark,
+        ),
+      ),
+    ).called(1);
+
+    // Verify Data & Categories entries exist
+    expect(find.byKey(const Key('manage_categories_tile')), findsOneWidget);
+    expect(find.byKey(const Key('export_backup_button')), findsOneWidget);
+    expect(find.byKey(const Key('import_backup_button')), findsOneWidget);
   });
 }
 

@@ -4,16 +4,115 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/constants/enums.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/platform_adaptive.dart';
 import '../../domain/entities/app_settings.dart';
+import '../../domain/services/backup_service.dart';
 import '../bloc/settings_cubit.dart';
 import '../bloc/settings_state.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
+
+  Future<void> _showExportDialog(
+    BuildContext context,
+    BackupExportResult result,
+  ) async {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogCtx) {
+        return AlertDialog(
+          title: const Text('Cadangan Data (JSON)'),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (result.filePath != null) ...[
+                  Text(
+                    'Tersimpan di: ${result.filePath}',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                const Text(
+                  'Salin teks JSON berikut untuk menyimpan cadangan di tempat aman:',
+                  style: TextStyle(fontSize: 12.5),
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  constraints: const BoxConstraints(maxHeight: 200),
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Theme.of(dialogCtx).brightness == Brightness.dark
+                        ? AppColors.subtleDark
+                        : AppColors.subtleLight,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: Theme.of(dialogCtx).brightness == Brightness.dark
+                          ? AppColors.borderDark
+                          : AppColors.borderLight,
+                    ),
+                  ),
+                  child: SingleChildScrollView(
+                    child: SelectableText(
+                      result.jsonContent,
+                      key: const Key('export_json_preview'),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontFamily: 'monospace',
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogCtx).pop(),
+              child: const Text('Tutup'),
+            ),
+            FilledButton.icon(
+              key: const Key('copy_backup_json_button'),
+              onPressed: () async {
+                await Clipboard.setData(
+                  ClipboardData(text: result.jsonContent),
+                );
+                if (dialogCtx.mounted) {
+                  Navigator.of(dialogCtx).pop();
+                }
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('JSON cadangan disalin ke clipboard.'),
+                    ),
+                  );
+                }
+              },
+              icon: const Icon(Icons.copy_outlined, size: 16),
+              label: const Text('Salin JSON'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _showImportDialog(BuildContext context) async {
+    final cubit = context.read<SettingsCubit>();
+    final rawJson = await showDialog<String>(
+      context: context,
+      builder: (_) => const _ImportBackupDialog(),
+    );
+    if (rawJson != null && rawJson.trim().isNotEmpty && context.mounted) {
+      await cubit.importBackup(rawJson);
+    }
+  }
 
   Future<void> _pickPreferredTime(
     BuildContext context,
@@ -503,6 +602,225 @@ class SettingsScreen extends StatelessWidget {
 
                   const SizedBox(height: 24),
 
+                  // Theme Switcher (System / Light / Dark)
+                  Text(
+                    'Tampilan',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: mutedText,
+                      letterSpacing: 0.3,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Material(
+                    color: surfaceColor,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      side: BorderSide(color: borderColor, width: 1),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Mode Tema',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: primaryText,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: AppThemeMode.values.map((mode) {
+                              final isSelected = settings.themeMode == mode;
+                              return Expanded(
+                                child: Padding(
+                                  padding: EdgeInsets.only(
+                                    right: mode == AppThemeMode.dark ? 0 : 8,
+                                  ),
+                                  child: InkWell(
+                                    key: Key('theme_mode_${mode.name}'),
+                                    borderRadius: BorderRadius.circular(8),
+                                    onTap: state.isUpdating
+                                        ? null
+                                        : () {
+                                            HapticFeedback.selectionClick();
+                                            context
+                                                .read<SettingsCubit>()
+                                                .updateThemeMode(mode);
+                                          },
+                                    child: AnimatedContainer(
+                                      duration: const Duration(milliseconds: 180),
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 10,
+                                      ),
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: isSelected
+                                            ? (isDark
+                                                ? AppColors.primaryBlue
+                                                : AppColors.darkCharcoal)
+                                            : subtleColor,
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(
+                                          color: isSelected
+                                              ? (isDark
+                                                  ? AppColors.primaryBlue
+                                                  : AppColors.darkCharcoal)
+                                              : borderColor,
+                                          width: 1,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        mode.displayName,
+                                        style: TextStyle(
+                                          fontSize: 12.5,
+                                          fontWeight: isSelected
+                                              ? FontWeight.w600
+                                              : FontWeight.w500,
+                                          color: isSelected
+                                              ? Colors.white
+                                              : primaryText,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // Data & Custom Categories Management
+                  Text(
+                    'Data & Kategori',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: mutedText,
+                      letterSpacing: 0.3,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Material(
+                    color: surfaceColor,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      side: BorderSide(color: borderColor, width: 1),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      children: [
+                        ListTile(
+                          key: const Key('manage_categories_tile'),
+                          dense: true,
+                          leading: Icon(
+                            isApple
+                                ? CupertinoIcons.tag
+                                : Icons.category_outlined,
+                            size: 20,
+                            color: AppColors.primaryBlue,
+                          ),
+                          title: const Text('Kelola Kategori'),
+                          subtitle: Text(
+                            'Tambah, ubah, atau hapus kategori produk kustom',
+                            style: TextStyle(fontSize: 11.5, color: mutedText),
+                          ),
+                          trailing: Icon(
+                            isApple
+                                ? CupertinoIcons.chevron_right
+                                : Icons.chevron_right,
+                            size: 18,
+                            color: mutedText,
+                          ),
+                          onTap: () => context.push(AppRouter.manageCategories),
+                        ),
+                        Divider(
+                          height: 1,
+                          thickness: 1,
+                          indent: 56,
+                          color: borderColor,
+                        ),
+                        ListTile(
+                          key: const Key('export_backup_button'),
+                          dense: true,
+                          leading: Icon(
+                            isApple
+                                ? CupertinoIcons.arrow_up_doc
+                                : Icons.upload_file_outlined,
+                            size: 20,
+                            color: mutedText,
+                          ),
+                          title: const Text('Export Cadangan (JSON)'),
+                          subtitle: Text(
+                            'Simpan atau salin seluruh data produk secara lokal',
+                            style: TextStyle(fontSize: 11.5, color: mutedText),
+                          ),
+                          trailing: Icon(
+                            isApple
+                                ? CupertinoIcons.chevron_right
+                                : Icons.chevron_right,
+                            size: 18,
+                            color: mutedText,
+                          ),
+                          onTap: state.isUpdating
+                              ? null
+                              : () async {
+                                  final result = await context
+                                      .read<SettingsCubit>()
+                                      .exportBackup();
+                                  if (result != null && context.mounted) {
+                                    await _showExportDialog(context, result);
+                                  }
+                                },
+                        ),
+                        Divider(
+                          height: 1,
+                          thickness: 1,
+                          indent: 56,
+                          color: borderColor,
+                        ),
+                        ListTile(
+                          key: const Key('import_backup_button'),
+                          dense: true,
+                          leading: Icon(
+                            isApple
+                                ? CupertinoIcons.arrow_down_doc
+                                : Icons.download_outlined,
+                            size: 20,
+                            color: mutedText,
+                          ),
+                          title: const Text('Import / Pulihkan Data (JSON)'),
+                          subtitle: Text(
+                            'Pulihkan data dari teks cadangan JSON Useva',
+                            style: TextStyle(fontSize: 11.5, color: mutedText),
+                          ),
+                          trailing: Icon(
+                            isApple
+                                ? CupertinoIcons.chevron_right
+                                : Icons.chevron_right,
+                            size: 18,
+                            color: mutedText,
+                          ),
+                          onTap: state.isUpdating
+                              ? null
+                              : () => _showImportDialog(context),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
                   // Task 14.3: About App & Version Info
                   Text(
                     'Tentang Useva',
@@ -661,6 +979,95 @@ class SettingsScreen extends StatelessWidget {
           },
         ),
       ),
+    );
+  }
+}
+
+class _ImportBackupDialog extends StatefulWidget {
+  const _ImportBackupDialog();
+
+  @override
+  State<_ImportBackupDialog> createState() => _ImportBackupDialogState();
+}
+
+class _ImportBackupDialogState extends State<_ImportBackupDialog> {
+  final _controller = TextEditingController();
+  String? _errorText;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pasteFromClipboard() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    if (data?.text != null && mounted) {
+      _controller.text = data!.text!;
+      setState(() => _errorText = null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Import Cadangan JSON'),
+      content: SizedBox(
+        width: double.maxFinite,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Tempel data JSON cadangan Useva di bawah ini. Data akan digabungkan dengan aman tanpa menghapus kategori bawaan.',
+              style: TextStyle(fontSize: 12.5),
+            ),
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                onPressed: _pasteFromClipboard,
+                icon: const Icon(Icons.paste_outlined, size: 16),
+                label: const Text('Tempel dari Clipboard'),
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              key: const Key('import_backup_input'),
+              controller: _controller,
+              maxLines: 6,
+              decoration: InputDecoration(
+                hintText: '{"app": "Useva", ...}',
+                errorText: _errorText,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              onChanged: (_) {
+                if (_errorText != null) setState(() => _errorText = null);
+              },
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(null),
+          child: const Text('Batal'),
+        ),
+        FilledButton(
+          key: const Key('confirm_import_backup_button'),
+          onPressed: () {
+            final text = _controller.text.trim();
+            if (text.isEmpty) {
+              setState(() => _errorText = 'Tempel teks JSON terlebih dahulu');
+              return;
+            }
+            Navigator.of(context).pop(text);
+          },
+          child: const Text('Pulihkan Data'),
+        ),
+      ],
     );
   }
 }

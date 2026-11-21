@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import '../../constants/enums.dart';
 
 @DataClassName('AppSettingsEntry')
 class AppSettingsTable extends Table {
@@ -15,6 +16,8 @@ class AppSettingsTable extends Table {
       boolean().withDefault(const Constant(true))();
   BoolColumn get paoRemindersEnabled =>
       boolean().withDefault(const Constant(true))();
+  TextColumn get themeMode => textEnum<AppThemeMode>()
+      .withDefault(Constant(AppThemeMode.system.name))();
 
   @override
   Set<Column> get primaryKey => {id};

@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import '../../../../core/constants/enums.dart';
 
 class AppSettings extends Equatable {
   static const List<int> defaultOffsets = [7, 3, 1, 0];
@@ -12,6 +13,7 @@ class AppSettings extends Equatable {
   final bool hasSeenOnboarding;
   final bool expRemindersEnabled;
   final bool paoRemindersEnabled;
+  final AppThemeMode themeMode;
 
   const AppSettings({
     this.id = 'default',
@@ -21,6 +23,7 @@ class AppSettings extends Equatable {
     this.hasSeenOnboarding = false,
     this.expRemindersEnabled = true,
     this.paoRemindersEnabled = true,
+    this.themeMode = AppThemeMode.system,
   });
 
   AppSettings copyWith({
@@ -31,6 +34,7 @@ class AppSettings extends Equatable {
     bool? hasSeenOnboarding,
     bool? expRemindersEnabled,
     bool? paoRemindersEnabled,
+    AppThemeMode? themeMode,
   }) {
     return AppSettings(
       id: id ?? this.id,
@@ -40,6 +44,7 @@ class AppSettings extends Equatable {
       hasSeenOnboarding: hasSeenOnboarding ?? this.hasSeenOnboarding,
       expRemindersEnabled: expRemindersEnabled ?? this.expRemindersEnabled,
       paoRemindersEnabled: paoRemindersEnabled ?? this.paoRemindersEnabled,
+      themeMode: themeMode ?? this.themeMode,
     );
   }
 
@@ -65,5 +70,6 @@ class AppSettings extends Equatable {
         hasSeenOnboarding,
         expRemindersEnabled,
         paoRemindersEnabled,
+        themeMode,
       ];
 }

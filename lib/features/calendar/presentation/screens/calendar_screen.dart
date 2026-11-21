@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_date_formatter.dart';
 import '../../../../core/utils/platform_adaptive.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../domain/entities/calendar_product_event.dart';
@@ -25,7 +25,6 @@ class CalendarScreen extends StatelessWidget {
     final isApple = PlatformAdaptive.isIOS(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final dateFormatter = DateFormat('dd MMMM yyyy');
 
     return BlocProvider(
       create: (_) => sl<CalendarCubit>()..loadCalendar(initialDate: initialDate),
@@ -291,7 +290,7 @@ class CalendarScreen extends StatelessWidget {
                       Row(
                         children: [
                           Text(
-                            dateFormatter.format(state.selectedDay),
+                            AppDateFormatter.long(state.selectedDay),
                             key: const Key('calendar_selected_date_title'),
                             style: TextStyle(
                               fontSize: 15,

@@ -6,6 +6,8 @@ abstract class CategoryLocalDataSource {
   Future<List<CategoryModel>> getAllCategories();
   Stream<List<CategoryModel>> watchAllCategories();
   Future<CategoryModel?> getCategoryById(String id);
+  Future<void> upsertCategory(CategoryModel category);
+  Future<void> deleteCustomCategory(String id);
 }
 
 class CategoryLocalDataSourceImpl implements CategoryLocalDataSource {
@@ -36,5 +38,38 @@ class CategoryLocalDataSourceImpl implements CategoryLocalDataSource {
     final entry = await query.getSingleOrNull();
     return entry != null ? CategoryModel.fromEntry(entry) : null;
   }
-}
 
+  @override
+  Future<void> upsertCategory(CategoryModel category) async {
+    await db
+        .into(db.categories)
+        .insertOnConflictUpdate(category.toCompanion());
+  }
+
+  @override
+  Future<void> deleteCustomCategory(String id) async {
+    await db.transaction(() async {
+      final existing = await getCategoryById(id);
+      if (existing == null) return;
+      if (existing.isDefault) {
+        throw ArgumentError('Kategori bawaan tidak dapat dihapus.');
+      }
+
+      // Safely reassign referencing rows to 'cat_other' so FK constraints remain valid
+      await (db.update(db.products)..where((t) => t.categoryId.equals(id)))
+          .write(const ProductsCompanion(categoryId: Value('cat_other')));
+      await (db.update(db.productTemplates)
+            ..where((t) => t.categoryId.equals(id)))
+          .write(
+        const ProductTemplatesCompanion(categoryId: Value('cat_other')),
+      );
+      await (db.update(db.shoppingListItems)
+            ..where((t) => t.categoryId.equals(id)))
+          .write(
+        const ShoppingListItemsCompanion(categoryId: Value('cat_other')),
+      );
+
+      await (db.delete(db.categories)..where((t) => t.id.equals(id))).go();
+    });
+  }
+}

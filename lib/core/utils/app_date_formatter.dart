@@ -1,15 +1,36 @@
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
-/// Centralized consistent date formatting across Useva (Sprint 14 Task 14.7).
+/// Centralized consistent Indonesian date formatting across Useva.
+/// Automatically falls back safely if `initializeDateFormatting('id_ID')`
+/// has not yet been called in an isolated unit/widget test.
 class AppDateFormatter {
   AppDateFormatter._();
 
-  static final DateFormat _shortDate = DateFormat('dd MMM yyyy');
-  static final DateFormat _longDate = DateFormat('dd MMMM yyyy');
-  static final DateFormat _dateTime = DateFormat('dd MMM yyyy, HH:mm');
+  static const String _locale = 'id_ID';
+  static bool _isInitialized = false;
 
-  static String short(DateTime date) => _shortDate.format(date);
-  static String long(DateTime date) => _longDate.format(date);
-  static String withTime(DateTime date) => _dateTime.format(date);
+  static Future<void> initialize() async {
+    if (_isInitialized) return;
+    try {
+      await initializeDateFormatting(_locale);
+      _isInitialized = true;
+    } catch (_) {
+      _isInitialized = false;
+    }
+  }
+
+  static DateFormat _build(String pattern) {
+    if (_isInitialized) {
+      try {
+        return DateFormat(pattern, _locale);
+      } catch (_) {}
+    }
+    return DateFormat(pattern);
+  }
+
+  static String short(DateTime date) => _build('dd MMM yyyy').format(date);
+  static String long(DateTime date) => _build('dd MMMM yyyy').format(date);
+  static String withTime(DateTime date) =>
+      _build('dd MMM yyyy, HH:mm').format(date);
 }
-

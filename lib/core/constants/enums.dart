@@ -182,3 +182,20 @@ enum DiscardReason {
   }
 }
 
+enum AppThemeMode {
+  system,
+  light,
+  dark;
+
+  String get displayName {
+    switch (this) {
+      case AppThemeMode.system:
+        return 'Sistem';
+      case AppThemeMode.light:
+        return 'Terang';
+      case AppThemeMode.dark:
+        return 'Gelap';
+    }
+  }
+}
+

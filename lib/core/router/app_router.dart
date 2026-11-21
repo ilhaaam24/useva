@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/calendar/presentation/screens/calendar_screen.dart';
+import '../../features/categories/presentation/screens/manage_categories_screen.dart';
 import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../../features/history/presentation/screens/history_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
@@ -22,6 +23,7 @@ class AppRouter {
   static const String calendar = '/calendar';
   static const String history = '/history';
   static const String settings = '/settings';
+  static const String manageCategories = '/settings/categories';
   static const String addProduct = '/products/add';
   static const String productDetail = '/products/:id';
   static const String editProduct = '/products/:id/edit';
@@ -101,6 +103,11 @@ class AppRouter {
           ],
         ),
         // Full-screen / root routes
+        GoRoute(
+          parentNavigatorKey: rootNavigatorKey,
+          path: manageCategories,
+          builder: (context, state) => const ManageCategoriesScreen(),
+        ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: calendar,

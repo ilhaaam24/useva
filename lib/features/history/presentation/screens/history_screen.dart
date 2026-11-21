@@ -4,12 +4,12 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/constants/enums.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_date_formatter.dart';
 import '../../../../core/utils/platform_adaptive.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../products/domain/entities/product.dart';
@@ -59,7 +59,6 @@ class HistoryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final isApple = PlatformAdaptive.isIOS(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final dateFormatter = DateFormat('dd MMM yyyy');
 
     return BlocProvider(
       create: (_) => sl<HistoryCubit>()..loadHistory(),
@@ -228,7 +227,6 @@ class HistoryScreen extends StatelessWidget {
                                   context,
                                   product: product,
                                   category: category,
-                                  dateFormatter: dateFormatter,
                                   isApple: isApple,
                                   isDark: isDark,
                                 );
@@ -293,7 +291,6 @@ class HistoryScreen extends StatelessWidget {
     BuildContext context, {
     required Product product,
     required Category? category,
-    required DateFormat dateFormatter,
     required bool isApple,
     required bool isDark,
   }) {
@@ -443,7 +440,7 @@ class HistoryScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        '${category?.name ?? "Other"} · ${isConsumed ? "Habis" : "Dibuang"} pada ${dateFormatter.format(completedDate)}',
+                        '${category?.name ?? "Other"} · ${isConsumed ? "Habis" : "Dibuang"} pada ${AppDateFormatter.short(completedDate)}',
                         style: TextStyle(
                           fontSize: 12,
                           color: isDark

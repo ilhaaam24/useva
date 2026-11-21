@@ -1,10 +1,10 @@
 import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/constants/enums.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/app_date_formatter.dart';
 import '../../../../core/utils/platform_adaptive.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../domain/entities/product.dart';
@@ -65,7 +65,6 @@ class ProductListCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isApple = PlatformAdaptive.isIOS(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final dateFormatter = DateFormat('dd MMM yyyy');
     final catColor = _getCategoryColor(product.categoryId);
     final hasImage = product.imagePath != null && product.imagePath!.isNotEmpty;
     final dateStatus = dateCalculationService.getDateStatus(product, now: now);
@@ -201,7 +200,7 @@ class ProductListCard extends StatelessWidget {
                                   ? CupertinoIcons.calendar
                                   : Icons.event_busy_outlined,
                               label:
-                                  'EXP: ${dateFormatter.format(product.expiryDate!)}',
+                                  'EXP: ${AppDateFormatter.short(product.expiryDate!)}',
                               color: AppColors.primaryBlue,
                             ),
                           if (product.paoValue != null)
@@ -211,7 +210,7 @@ class ProductListCard extends StatelessWidget {
                                   ? CupertinoIcons.timer
                                   : Icons.timelapse_outlined,
                               label: paoEndDate != null
-                                  ? 'PAO: ${dateFormatter.format(paoEndDate)}'
+                                  ? 'PAO: ${AppDateFormatter.short(paoEndDate)}'
                                   : 'PAO: ${product.paoValue}${product.paoUnit?.shortLabel ?? "M"}',
                               color: AppColors.skincareAndBeauty,
                             ),
@@ -222,7 +221,7 @@ class ProductListCard extends StatelessWidget {
                                   ? CupertinoIcons.lock_open
                                   : Icons.lock_open_outlined,
                               label:
-                                  'Dibuka: ${dateFormatter.format(product.openedDate!)}',
+                                  'Dibuka: ${AppDateFormatter.short(product.openedDate!)}',
                               color: AppColors.info,
                             ),
                           if (product.expiryDate == null &&

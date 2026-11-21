@@ -4,7 +4,10 @@ import '../../features/calendar/presentation/bloc/calendar_cubit.dart';
 import '../../features/categories/data/datasources/category_local_data_source.dart';
 import '../../features/categories/data/repositories/category_repository_impl.dart';
 import '../../features/categories/domain/repositories/category_repository.dart';
+import '../../features/categories/domain/usecases/delete_category.dart';
 import '../../features/categories/domain/usecases/get_categories.dart';
+import '../../features/categories/domain/usecases/save_category.dart';
+import '../../features/categories/presentation/bloc/manage_categories_cubit.dart';
 import '../../features/dashboard/data/repositories/dashboard_repository_impl.dart';
 import '../../features/dashboard/domain/repositories/dashboard_repository.dart';
 import '../../features/dashboard/domain/usecases/get_attention_products.dart';
@@ -46,7 +49,9 @@ import '../../features/reminders/domain/services/reminder_service.dart';
 import '../../features/settings/data/datasources/settings_local_data_source.dart';
 import '../../features/settings/data/repositories/settings_repository_impl.dart';
 import '../../features/settings/domain/repositories/settings_repository.dart';
+import '../../features/settings/domain/services/backup_service.dart';
 import '../../features/settings/presentation/bloc/settings_cubit.dart';
+import '../../features/settings/presentation/bloc/theme_cubit.dart';
 import '../../features/shopping_list/data/datasources/shopping_list_local_data_source.dart';
 import '../../features/shopping_list/data/repositories/shopping_list_repository_impl.dart';
 import '../../features/shopping_list/domain/repositories/shopping_list_repository.dart';
@@ -160,13 +165,21 @@ Future<void> init() async {
     );
   }
 
-  // Settings Cubit (depends on ReminderService)
+  // Settings Cubit & Theme/Backup Services
+  if (!sl.isRegistered<ThemeCubit>()) {
+    sl.registerLazySingleton<ThemeCubit>(() => ThemeCubit());
+  }
+  if (!sl.isRegistered<BackupService>()) {
+    sl.registerLazySingleton<BackupService>(() => BackupService(sl()));
+  }
   if (!sl.isRegistered<SettingsCubit>()) {
     sl.registerFactory(
       () => SettingsCubit(
         settingsRepository: sl(),
         notificationService: sl(),
         reminderService: sl(),
+        themeCubit: sl(),
+        backupService: sl(),
       ),
     );
   }
@@ -300,6 +313,21 @@ Future<void> init() async {
 
   if (!sl.isRegistered<GetCategories>()) {
     sl.registerLazySingleton(() => GetCategories(sl()));
+  }
+  if (!sl.isRegistered<SaveCategory>()) {
+    sl.registerLazySingleton(() => SaveCategory(sl()));
+  }
+  if (!sl.isRegistered<DeleteCategory>()) {
+    sl.registerLazySingleton(() => DeleteCategory(sl()));
+  }
+  if (!sl.isRegistered<ManageCategoriesCubit>()) {
+    sl.registerFactory(
+      () => ManageCategoriesCubit(
+        categoryRepository: sl(),
+        saveCategory: sl(),
+        deleteCategory: sl(),
+      ),
+    );
   }
 
   // ==========================================

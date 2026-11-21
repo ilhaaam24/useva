@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:drift/drift.dart';
+import '../../../../core/constants/enums.dart';
 import '../../../../core/database/app_database.dart';
 import '../../domain/entities/app_settings.dart';
 
@@ -12,6 +13,7 @@ class AppSettingsModel extends AppSettings {
     super.hasSeenOnboarding = false,
     super.expRemindersEnabled = true,
     super.paoRemindersEnabled = true,
+    super.themeMode = AppThemeMode.system,
   });
 
   factory AppSettingsModel.fromEntity(AppSettings entity) {
@@ -23,6 +25,7 @@ class AppSettingsModel extends AppSettings {
       hasSeenOnboarding: entity.hasSeenOnboarding,
       expRemindersEnabled: entity.expRemindersEnabled,
       paoRemindersEnabled: entity.paoRemindersEnabled,
+      themeMode: entity.themeMode,
     );
   }
 
@@ -46,6 +49,7 @@ class AppSettingsModel extends AppSettings {
       hasSeenOnboarding: entry.hasSeenOnboarding,
       expRemindersEnabled: entry.expRemindersEnabled,
       paoRemindersEnabled: entry.paoRemindersEnabled,
+      themeMode: entry.themeMode,
     );
   }
 
@@ -58,6 +62,7 @@ class AppSettingsModel extends AppSettings {
       hasSeenOnboarding: Value(hasSeenOnboarding),
       expRemindersEnabled: Value(expRemindersEnabled),
       paoRemindersEnabled: Value(paoRemindersEnabled),
+      themeMode: Value(themeMode),
     );
   }
 }
