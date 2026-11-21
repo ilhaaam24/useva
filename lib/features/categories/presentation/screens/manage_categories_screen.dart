@@ -103,7 +103,6 @@ class ManageCategoriesScreen extends StatelessWidget {
     final surfaceColor =
         isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
     final subtleColor = isDark ? AppColors.subtleDark : AppColors.subtleLight;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
     final primaryText = isDark ? AppColors.offWhite : AppColors.darkCharcoal;
     final mutedText =
         isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight;
@@ -193,19 +192,17 @@ class ManageCategoriesScreen extends StatelessWidget {
                       return Material(
                         color: surfaceColor,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          side: BorderSide(color: borderColor, width: 1),
+                          borderRadius: BorderRadius.circular(16),
                         ),
                         clipBehavior: Clip.antiAlias,
                         child: ListTile(
                           key: Key('category_item_${category.id}'),
                           leading: Container(
-                            width: 38,
-                            height: 38,
+                            width: 40,
+                            height: 40,
                             decoration: BoxDecoration(
                               color: subtleColor,
-                              borderRadius: BorderRadius.circular(9),
-                              border: Border.all(color: borderColor, width: 1),
+                              borderRadius: BorderRadius.circular(12),
                             ),
                             child: Icon(
                               resolveIcon(context, category.icon),
@@ -231,15 +228,11 @@ class ManageCategoriesScreen extends StatelessWidget {
                               ? Container(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 8,
-                                    vertical: 3,
+                                    vertical: 4,
                                   ),
                                   decoration: BoxDecoration(
                                     color: subtleColor,
-                                    borderRadius: BorderRadius.circular(6),
-                                    border: Border.all(
-                                      color: borderColor,
-                                      width: 1,
-                                    ),
+                                    borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Text(
                                     'Bawaan',
@@ -331,7 +324,6 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
   Widget build(BuildContext context) {
     final isApple = PlatformAdaptive.isIOS(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
     final subtleColor = isDark ? AppColors.subtleDark : AppColors.subtleLight;
 
     return AlertDialog(
@@ -391,12 +383,9 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
                   showCheckmark: false,
                   backgroundColor: subtleColor,
                   selectedColor: AppColors.primaryBlue,
+                  side: BorderSide.none,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    side: BorderSide(
-                      color: isSelected ? AppColors.primaryBlue : borderColor,
-                      width: 1,
-                    ),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   labelStyle: TextStyle(
                     fontSize: 12,

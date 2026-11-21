@@ -64,18 +64,12 @@ class _DashboardAttentionSectionState extends State<DashboardAttentionSection> {
                 const SizedBox(width: 8),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
                     color: isDark
                         ? const Color(0xFF2D1A1E)
                         : const Color(0xFFFEF2F2),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color: isDark
-                          ? const Color(0xFF991B1B)
-                          : const Color(0xFFFCA5A5),
-                      width: 1,
-                    ),
+                    borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
                     '${widget.items.length}',

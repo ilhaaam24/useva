@@ -181,8 +181,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           height: 112,
                           decoration: BoxDecoration(
                             color: subtleColor,
-                            borderRadius: BorderRadius.circular(24),
-                            border: Border.all(color: borderColor, width: 1),
+                            borderRadius: BorderRadius.circular(28),
                           ),
                           child: Icon(
                             isApple ? slide.cupertinoIcon : slide.materialIcon,
@@ -198,8 +197,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ),
                           decoration: BoxDecoration(
                             color: subtleColor,
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: borderColor, width: 1),
+                            borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
                             slide.badge,
@@ -242,12 +240,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             // Bottom Indicator & CTA
             Container(
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-              decoration: BoxDecoration(
-                color: surfaceColor,
-                border: Border(
-                  top: BorderSide(color: borderColor, width: 1),
-                ),
-              ),
+              color: surfaceColor,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [

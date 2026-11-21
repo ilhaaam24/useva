@@ -214,18 +214,12 @@ class _ProductsScreenState extends State<ProductsScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(20),
+                        padding: const EdgeInsets.all(22),
                         decoration: BoxDecoration(
                           color: isDark
-                              ? AppColors.subtleDark
-                              : AppColors.subtleLight,
+                              ? AppColors.surfaceDark
+                              : AppColors.surfaceLight,
                           shape: BoxShape.circle,
-                          border: Border.all(
-                            color: isDark
-                                ? AppColors.borderDark
-                                : AppColors.borderLight,
-                            width: 1,
-                          ),
                         ),
                         child: Icon(
                           isApple
@@ -350,18 +344,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                       : (isDark
                                           ? AppColors.surfaceDark
                                           : AppColors.surfaceLight),
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                    color:
-                                        filterState.activeSheetFilterCount > 0
-                                            ? (isDark
-                                                ? AppColors.primaryBlue
-                                                : AppColors.darkCharcoal)
-                                            : (isDark
-                                                ? AppColors.borderDark
-                                                : AppColors.borderLight),
-                                    width: 1,
-                                  ),
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
@@ -419,18 +402,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                 selectedColor: isDark
                                     ? const Color(0xFF2D1A1E)
                                     : const Color(0xFFFEF2F2),
+                                side: BorderSide.none,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  side: BorderSide(
-                                    color: filterState.onlyNeedsAttention
-                                        ? (isDark
-                                            ? const Color(0xFF991B1B)
-                                            : const Color(0xFFFCA5A5))
-                                        : (isDark
-                                            ? AppColors.borderDark
-                                            : AppColors.borderLight),
-                                    width: 1,
-                                  ),
+                                  borderRadius: BorderRadius.circular(10),
                                 ),
                                 labelStyle: TextStyle(
                                   fontSize: 13,
@@ -757,12 +731,12 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }) {
     final isLeft = alignment == Alignment.centerLeft;
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
       padding: const EdgeInsets.symmetric(horizontal: 18),
       alignment: alignment,
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -807,14 +781,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
       showCheckmark: false,
       backgroundColor: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
       selectedColor: isDark ? AppColors.primaryBlue : AppColors.darkCharcoal,
+      side: BorderSide.none,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-        side: BorderSide(
-          color: isSelected
-              ? (isDark ? AppColors.primaryBlue : AppColors.darkCharcoal)
-              : (isDark ? AppColors.borderDark : AppColors.borderLight),
-          width: 1,
-        ),
+        borderRadius: BorderRadius.circular(10),
       ),
       labelStyle: TextStyle(
         fontSize: 13,

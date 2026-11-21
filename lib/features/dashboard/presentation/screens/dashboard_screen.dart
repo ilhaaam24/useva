@@ -286,14 +286,10 @@ class DashboardScreen extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
-                color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
+                color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: isDark ? AppColors.borderDark : AppColors.borderLight,
-                  width: 1,
-                ),
               ),
               child: Icon(
                 isApple
@@ -374,14 +370,9 @@ class DashboardScreen extends StatelessWidget {
                 isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
             selectedColor:
                 isDark ? AppColors.primaryBlue : AppColors.darkCharcoal,
+            side: BorderSide.none,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-              side: BorderSide(
-                color: isSelected
-                    ? (isDark ? AppColors.primaryBlue : AppColors.darkCharcoal)
-                    : (isDark ? AppColors.borderDark : AppColors.borderLight),
-                width: 1,
-              ),
+              borderRadius: BorderRadius.circular(10),
             ),
             labelStyle: TextStyle(
               fontSize: 13,
@@ -408,26 +399,20 @@ class DashboardScreen extends StatelessWidget {
   }) {
     return Container(
       key: const Key('dashboard_all_clear_banner'),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark ? AppColors.borderDark : AppColors.borderLight,
-          width: 1,
-        ),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: isDark ? AppColors.borderDark : AppColors.borderLight,
-                width: 1,
-              ),
+              color: isDark
+                  ? const Color(0xFF142921)
+                  : const Color(0xFFECFDF5),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
               isApple
@@ -478,12 +463,8 @@ class DashboardScreen extends StatelessWidget {
       key: const Key('dashboard_safety_disclaimer'),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: isDark ? AppColors.borderDark : AppColors.borderLight,
-          width: 1,
-        ),
+        color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -524,14 +505,10 @@ class DashboardScreen extends StatelessWidget {
   }) {
     return Container(
       key: const Key('dashboard_active_metric_filter_strip'),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF172538) : const Color(0xFFEFF6FF),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: isDark ? const Color(0xFF1D4ED8) : const Color(0xFF93C5FD),
-          width: 1,
-        ),
+        color: isDark ? const Color(0xFF1D304D) : const Color(0xFFEFF6FF),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
@@ -588,11 +565,7 @@ class DashboardScreen extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark ? AppColors.borderDark : AppColors.borderLight,
-          width: 1,
-        ),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         children: [

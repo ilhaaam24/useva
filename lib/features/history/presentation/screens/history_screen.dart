@@ -107,18 +107,12 @@ class HistoryScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(20),
+                        padding: const EdgeInsets.all(22),
                         decoration: BoxDecoration(
                           color: isDark
-                              ? AppColors.subtleDark
-                              : AppColors.subtleLight,
+                              ? AppColors.surfaceDark
+                              : AppColors.surfaceLight,
                           shape: BoxShape.circle,
-                          border: Border.all(
-                            color: isDark
-                                ? AppColors.borderDark
-                                : AppColors.borderLight,
-                            width: 1,
-                          ),
                         ),
                         child: Icon(
                           isApple
@@ -262,13 +256,7 @@ class HistoryScreen extends StatelessWidget {
             color: isSelected
                 ? (isDark ? AppColors.primaryBlue : AppColors.darkCharcoal)
                 : (isDark ? AppColors.surfaceDark : AppColors.surfaceLight),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: isSelected
-                  ? (isDark ? AppColors.primaryBlue : AppColors.darkCharcoal)
-                  : (isDark ? AppColors.borderDark : AppColors.borderLight),
-              width: 1,
-            ),
+            borderRadius: BorderRadius.circular(10),
           ),
           child: Text(
             label,
@@ -313,55 +301,41 @@ class HistoryScreen extends StatelessWidget {
     final badgeBg = isConsumed
         ? (isDark ? const Color(0xFF142921) : const Color(0xFFECFDF5))
         : (isDark ? const Color(0xFF2D1A1E) : const Color(0xFFFEF2F2));
-    final badgeBorder = isConsumed
-        ? (isDark ? const Color(0xFF065F46) : const Color(0xFFA7F3D0))
-        : (isDark ? const Color(0xFF991B1B) : const Color(0xFFFCA5A5));
     final badgeDot = isConsumed ? AppColors.safe : AppColors.expired;
     final badgeText = isConsumed
         ? (isDark ? const Color(0xFF6EE7B7) : const Color(0xFF065F46))
         : (isDark ? const Color(0xFFFCA5A5) : const Color(0xFFB91C1C));
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark ? AppColors.borderDark : AppColors.borderLight,
-          width: 1,
-        ),
-      ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: Colors.transparent,
+        color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
           onTap: () => context.push(AppRouter.productDetailPath(product.id)),
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(14),
             child: Row(
               children: [
                 Container(
-                  width: 42,
-                  height: 42,
+                  width: 44,
+                  height: 44,
                   decoration: BoxDecoration(
                     color: isDark
                         ? AppColors.subtleDark
                         : AppColors.subtleLight,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: isDark
-                          ? AppColors.borderDark
-                          : AppColors.borderLight,
-                      width: 1,
-                    ),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(9),
+                    borderRadius: BorderRadius.circular(12),
                     child: hasImage
                         ? Image.file(
                             File(product.imagePath!),
-                            width: 42,
-                            height: 42,
+                            width: 44,
+                            height: 44,
                             fit: BoxFit.cover,
                             errorBuilder: (context, error, stackTrace) =>
                                 Center(
@@ -381,7 +355,7 @@ class HistoryScreen extends StatelessWidget {
                           ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -405,13 +379,12 @@ class HistoryScreen extends StatelessWidget {
                           const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 7,
-                              vertical: 2.5,
+                              horizontal: 8,
+                              vertical: 3,
                             ),
                             decoration: BoxDecoration(
                               color: badgeBg,
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: badgeBorder, width: 1),
+                              borderRadius: BorderRadius.circular(8),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,

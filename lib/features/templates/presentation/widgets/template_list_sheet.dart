@@ -50,13 +50,8 @@ class TemplateListSheet extends StatelessWidget {
         maxHeight: MediaQuery.of(context).size.height * 0.78,
       ),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkCharcoal : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
-        border: Border(
-          top: BorderSide(color: borderColor, width: 1),
-          left: BorderSide(color: borderColor, width: 1),
-          right: BorderSide(color: borderColor, width: 1),
-        ),
+        color: isDark ? AppColors.darkCharcoal : AppColors.offWhite,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -146,9 +141,8 @@ class TemplateListSheet extends StatelessWidget {
                             width: 56,
                             height: 56,
                             decoration: BoxDecoration(
-                              color: subtleColor,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: borderColor, width: 1),
+                              color: surfaceColor,
+                              borderRadius: BorderRadius.circular(16),
                             ),
                             child: Icon(
                               isApple
@@ -233,27 +227,25 @@ class TemplateListSheet extends StatelessWidget {
     return Material(
       color: surfaceColor,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: borderColor, width: 1),
+        borderRadius: BorderRadius.circular(16),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: Key('template_item_${template.id}'),
         onTap: () => Navigator.of(context).pop(template),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(14),
           child: Row(
             children: [
               Container(
-                width: 42,
-                height: 42,
+                width: 44,
+                height: 44,
                 decoration: BoxDecoration(
                   color: subtleColor,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: borderColor, width: 1),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(9),
+                  borderRadius: BorderRadius.circular(12),
                   child: hasImage
                       ? Image.file(
                           File(template.imagePath!),
@@ -361,11 +353,10 @@ class TemplateListSheet extends StatelessWidget {
     required Color textColor,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
         color: subtleColor,
-        borderRadius: BorderRadius.circular(5),
-        border: Border.all(color: borderColor, width: 1),
+        borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
         label,

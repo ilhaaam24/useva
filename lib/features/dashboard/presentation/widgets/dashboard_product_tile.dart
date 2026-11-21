@@ -94,23 +94,21 @@ class _DashboardProductTileState extends State<DashboardProductTile> {
       dotColor = AppColors.primaryBlue;
     }
 
+    final surfaceColor = _isPressed
+        ? (isDark ? AppColors.subtleDark : AppColors.subtleLight)
+        : (isDark ? AppColors.surfaceDark : AppColors.surfaceLight);
+
     return AnimatedScale(
       scale: (_isPressed && !disableAnimations) ? 0.985 : 1.0,
       duration:
           disableAnimations ? Duration.zero : const Duration(milliseconds: 110),
       curve: Curves.easeOutCubic,
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.only(bottom: 10),
         child: Material(
-          color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+          color: surfaceColor,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: BorderSide(
-              color: _isPressed
-                  ? (isDark ? AppColors.lightBlue : AppColors.primaryBlue)
-                  : (isDark ? AppColors.borderDark : AppColors.borderLight),
-              width: 1,
-            ),
+            borderRadius: BorderRadius.circular(16),
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -120,31 +118,25 @@ class _DashboardProductTileState extends State<DashboardProductTile> {
               widget.onTap();
             },
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
               child: Row(
                 children: [
-                  // Leading Thumbnail or Category Icon
+                  // Leading Thumbnail or Category Icon (borderless tonal tile)
                   Container(
-                    width: 42,
-                    height: 42,
+                    width: 44,
+                    height: 44,
                     decoration: BoxDecoration(
                       color:
                           isDark ? AppColors.subtleDark : AppColors.subtleLight,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: isDark
-                            ? AppColors.borderDark
-                            : AppColors.borderLight,
-                        width: 1,
-                      ),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(9),
+                      borderRadius: BorderRadius.circular(12),
                       child: hasImage
                           ? Image.file(
                               File(product.imagePath!),
-                              width: 42,
-                              height: 42,
+                              width: 44,
+                              height: 44,
                               fit: BoxFit.cover,
                               errorBuilder: (context, error, stackTrace) =>
                                   Center(
@@ -170,7 +162,7 @@ class _DashboardProductTileState extends State<DashboardProductTile> {
                             ),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 14),
 
                   // Product Name + Reason Label
                   Expanded(
@@ -257,19 +249,15 @@ class _DashboardProductTileState extends State<DashboardProductTile> {
     final bgColor = isUrgent
         ? (isDark ? const Color(0xFF2D1A1E) : const Color(0xFFFEF2F2))
         : (isDark ? const Color(0xFF2D2417) : const Color(0xFFFFFBEB));
-    final borderColor = isUrgent
-        ? (isDark ? const Color(0xFF991B1B) : const Color(0xFFFCA5A5))
-        : (isDark ? const Color(0xFF92400E) : const Color(0xFFFCD34D));
     final textColor = isUrgent
         ? (isDark ? const Color(0xFFFCA5A5) : const Color(0xFFB91C1C))
         : (isDark ? const Color(0xFFFDE68A) : const Color(0xFF92400E));
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: borderColor, width: 1),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
         status.badgeLabel,

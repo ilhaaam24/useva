@@ -99,11 +99,10 @@ class LifecycleTimelineWidget extends StatelessWidget {
 
     return Container(
       key: const Key('lifecycle_timeline_widget'),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: surfaceColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: borderColor, width: 1),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         children: List.generate(timelineEvents.length, (index) {

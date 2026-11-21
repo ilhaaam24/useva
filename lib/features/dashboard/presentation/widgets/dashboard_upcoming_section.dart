@@ -65,20 +65,14 @@ class _DashboardUpcomingSectionState extends State<DashboardUpcomingSection> {
                 const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
+                    horizontal: 8,
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
                     color: isDark
                         ? const Color(0xFF2D2417)
                         : const Color(0xFFFFFBEB),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color: isDark
-                          ? const Color(0xFF92400E)
-                          : const Color(0xFFFCD34D),
-                      width: 1,
-                    ),
+                    borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
                     '${widget.items.length}',

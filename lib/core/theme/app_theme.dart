@@ -10,57 +10,78 @@ class AppTheme {
       primary: AppColors.primaryBlue,
       secondary: AppColors.lightBlue,
       tertiary: AppColors.paleSky,
-      surface: Colors.white,
+      surface: AppColors.surfaceLight,
       onSurface: AppColors.darkCharcoal,
-      surfaceContainerHighest: AppColors.offWhite,
+      surfaceContainerHighest: AppColors.subtleLight,
     );
 
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.offWhite,
-      appBarTheme: AppBarTheme(
+      appBarTheme: const AppBarTheme(
         centerTitle: false,
         elevation: 0,
-        backgroundColor: Colors.white,
+        scrolledUnderElevation: 0,
+        backgroundColor: AppColors.offWhite,
+        surfaceTintColor: Colors.transparent,
         foregroundColor: AppColors.darkCharcoal,
       ),
       cardTheme: CardThemeData(
-        color: Colors.white,
+        color: AppColors.surfaceLight,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(
-            color: AppColors.borderLight,
-          ),
+          borderRadius: BorderRadius.circular(16),
         ),
+      ),
+      dividerTheme: const DividerThemeData(
+        color: AppColors.borderLight,
+        thickness: 0.5,
+        space: 1,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
+        fillColor: AppColors.surfaceLight,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.borderLight),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(
-            color: AppColors.borderLight,
-          ),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.primaryBlue, width: 1.5),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(
+            color: AppColors.primaryBlue,
+            width: 1.5,
+          ),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(
+            color: AppColors.expired,
+            width: 1.2,
+          ),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(
+            color: AppColors.expired,
+            width: 1.5,
+          ),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surfaceLight,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
         indicatorColor: const Color(0xFFDBEAFE),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return const IconThemeData(color: AppColors.primaryBlue);
           }
-          return const IconThemeData(color: AppColors.darkCharcoal);
+          return const IconThemeData(color: AppColors.mutedTextLight);
         }),
       ),
     );
@@ -74,9 +95,9 @@ class AppTheme {
       primary: AppColors.lightBlue,
       secondary: AppColors.paleSky,
       tertiary: AppColors.primaryBlue,
-      surface: const Color(0xFF282F3C),
+      surface: AppColors.surfaceDark,
       onSurface: AppColors.offWhite,
-      surfaceContainerHighest: const Color(0xFF232935),
+      surfaceContainerHighest: AppColors.subtleDark,
     );
 
     return ThemeData(
@@ -86,45 +107,66 @@ class AppTheme {
       appBarTheme: const AppBarTheme(
         centerTitle: false,
         elevation: 0,
-        backgroundColor: Color(0xFF282F3C),
+        scrolledUnderElevation: 0,
+        backgroundColor: AppColors.darkCharcoal,
+        surfaceTintColor: Colors.transparent,
         foregroundColor: AppColors.offWhite,
       ),
       cardTheme: CardThemeData(
-        color: const Color(0xFF282F3C),
+        color: AppColors.surfaceDark,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(
-            color: AppColors.borderDark,
-          ),
+          borderRadius: BorderRadius.circular(16),
         ),
+      ),
+      dividerTheme: const DividerThemeData(
+        color: AppColors.borderDark,
+        thickness: 0.5,
+        space: 1,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFF282F3C),
+        fillColor: AppColors.surfaceDark,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.borderDark),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(
-            color: AppColors.borderDark,
-          ),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.lightBlue, width: 1.5),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(
+            color: AppColors.lightBlue,
+            width: 1.5,
+          ),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(
+            color: AppColors.expired,
+            width: 1.2,
+          ),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(
+            color: AppColors.expired,
+            width: 1.5,
+          ),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: const Color(0xFF282F3C),
+        backgroundColor: AppColors.surfaceDark,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
         indicatorColor: const Color(0xFF1E3A5F),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return const IconThemeData(color: AppColors.lightBlue);
           }
-          return const IconThemeData(color: AppColors.offWhite);
+          return const IconThemeData(color: AppColors.mutedTextDark);
         }),
       ),
     );

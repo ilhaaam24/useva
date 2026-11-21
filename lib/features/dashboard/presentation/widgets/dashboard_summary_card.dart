@@ -23,7 +23,6 @@ class DashboardSummaryCard extends StatelessWidget {
     final animDuration =
         disableAnimations ? Duration.zero : const Duration(milliseconds: 280);
 
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
     final surfaceColor =
         isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
     final subtleColor = isDark ? AppColors.subtleDark : AppColors.subtleLight;
@@ -39,218 +38,188 @@ class DashboardSummaryCard extends StatelessWidget {
 
     return Container(
       key: const Key('dashboard_summary_card'),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: surfaceColor,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: borderColor, width: 1),
+        borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Freshness Overview Strip (real ratio of Safe / Upcoming / Attention)
-          if (total > 0)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Kondisi Stok Aktif',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: mutedText,
-                        ),
-                      ),
-                      Text(
-                        attention == 0 && upcoming == 0
-                            ? 'Semua Aman'
-                            : '$safePercent% Aman',
-                        key: const Key('dashboard_freshness_label'),
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: attention > 0
-                              ? (isDark
-                                  ? const Color(0xFFFCA5A5)
-                                  : const Color(0xFFB91C1C))
-                              : (upcoming > 0
-                                  ? (isDark
-                                      ? const Color(0xFFFDE68A)
-                                      : const Color(0xFF92400E))
-                                  : (isDark
-                                      ? const Color(0xFF6EE7B7)
-                                      : const Color(0xFF065F46))),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  _FreshnessProgressBar(
-                    key: const Key('dashboard_freshness_bar'),
-                    safeCount: safe,
-                    upcomingCount: upcoming,
-                    attentionCount: attention,
-                    trackColor: subtleColor,
-                    borderColor: borderColor,
-                    duration: animDuration,
-                  ),
-                ],
-              ),
-            ),
-
-          if (total > 0)
-            Divider(height: 1, thickness: 1, color: borderColor),
-
-          // Tappable Interactive Metric Row with Animated Counters
-          Padding(
-            padding: const EdgeInsets.all(10),
-            child: Row(
+          if (total > 0) ...[
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Expanded(
-                  child: _InteractiveMetricTile(
-                    key: const Key('summary_metric_all'),
-                    countKey: const Key('summary_active_count'),
-                    label: 'Produk Aktif',
-                    count: summary.totalActive,
-                    valueColor: primaryText,
-                    labelColor: mutedText,
-                    isSelected: selectedFilter == DashboardMetricFilter.all &&
-                        onFilterSelected != null,
-                    isDark: isDark,
-                    duration: animDuration,
-                    onTap: onFilterSelected != null
-                        ? () {
-                            HapticFeedback.selectionClick();
-                            onFilterSelected!(DashboardMetricFilter.all);
-                          }
-                        : null,
+                Text(
+                  'Kondisi Stok Aktif',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                    color: mutedText,
                   ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _InteractiveMetricTile(
-                    key: const Key('summary_metric_stored'),
-                    countKey: const Key('summary_stored_count'),
-                    label: 'Stored',
-                    count: summary.storedCount,
-                    valueColor: primaryText,
-                    labelColor: mutedText,
-                    isSelected:
-                        selectedFilter == DashboardMetricFilter.stored,
-                    isDark: isDark,
-                    duration: animDuration,
-                    onTap: onFilterSelected != null
-                        ? () {
-                            HapticFeedback.selectionClick();
-                            onFilterSelected!(DashboardMetricFilter.stored);
-                          }
-                        : null,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _InteractiveMetricTile(
-                    key: const Key('summary_metric_in_use'),
-                    countKey: const Key('summary_in_use_count'),
-                    label: 'In Use',
-                    count: summary.inUseCount,
-                    valueColor: isDark
-                        ? const Color(0xFF6EE7B7)
-                        : const Color(0xFF059669),
-                    labelColor: mutedText,
-                    isSelected: selectedFilter == DashboardMetricFilter.inUse,
-                    isDark: isDark,
-                    duration: animDuration,
-                    onTap: onFilterSelected != null
-                        ? () {
-                            HapticFeedback.selectionClick();
-                            onFilterSelected!(DashboardMetricFilter.inUse);
-                          }
-                        : null,
+                Text(
+                  attention == 0 && upcoming == 0
+                      ? 'Semua Aman'
+                      : '$safePercent% Aman',
+                  key: const Key('dashboard_freshness_label'),
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: attention > 0
+                        ? (isDark
+                            ? const Color(0xFFFCA5A5)
+                            : const Color(0xFFB91C1C))
+                        : (upcoming > 0
+                            ? (isDark
+                                ? const Color(0xFFFDE68A)
+                                : const Color(0xFF92400E))
+                            : (isDark
+                                ? const Color(0xFF6EE7B7)
+                                : const Color(0xFF065F46))),
                   ),
                 ),
               ],
             ),
+            const SizedBox(height: 10),
+            _FreshnessProgressBar(
+              key: const Key('dashboard_freshness_bar'),
+              safeCount: safe,
+              upcomingCount: upcoming,
+              attentionCount: attention,
+              trackColor: subtleColor,
+              duration: animDuration,
+            ),
+            const SizedBox(height: 14),
+          ],
+
+          // Tappable Interactive Metric Row with Animated Counters
+          Row(
+            children: [
+              Expanded(
+                child: _InteractiveMetricTile(
+                  key: const Key('summary_metric_all'),
+                  countKey: const Key('summary_active_count'),
+                  label: 'Produk Aktif',
+                  count: summary.totalActive,
+                  valueColor: primaryText,
+                  labelColor: mutedText,
+                  isSelected: selectedFilter == DashboardMetricFilter.all &&
+                      onFilterSelected != null,
+                  isDark: isDark,
+                  duration: animDuration,
+                  onTap: onFilterSelected != null
+                      ? () {
+                          HapticFeedback.selectionClick();
+                          onFilterSelected!(DashboardMetricFilter.all);
+                        }
+                      : null,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _InteractiveMetricTile(
+                  key: const Key('summary_metric_stored'),
+                  countKey: const Key('summary_stored_count'),
+                  label: 'Stored',
+                  count: summary.storedCount,
+                  valueColor: primaryText,
+                  labelColor: mutedText,
+                  isSelected: selectedFilter == DashboardMetricFilter.stored,
+                  isDark: isDark,
+                  duration: animDuration,
+                  onTap: onFilterSelected != null
+                      ? () {
+                          HapticFeedback.selectionClick();
+                          onFilterSelected!(DashboardMetricFilter.stored);
+                        }
+                      : null,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _InteractiveMetricTile(
+                  key: const Key('summary_metric_in_use'),
+                  countKey: const Key('summary_in_use_count'),
+                  label: 'In Use',
+                  count: summary.inUseCount,
+                  valueColor: isDark
+                      ? const Color(0xFF6EE7B7)
+                      : const Color(0xFF059669),
+                  labelColor: mutedText,
+                  isSelected: selectedFilter == DashboardMetricFilter.inUse,
+                  isDark: isDark,
+                  duration: animDuration,
+                  onTap: onFilterSelected != null
+                      ? () {
+                          HapticFeedback.selectionClick();
+                          onFilterSelected!(DashboardMetricFilter.inUse);
+                        }
+                      : null,
+                ),
+              ),
+            ],
           ),
 
           // Interactive Urgency Quick-Filter Strip
-          if (summary.attentionCount > 0 || summary.upcomingCount > 0)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: subtleColor,
-                borderRadius: const BorderRadius.vertical(
-                  bottom: Radius.circular(13),
-                ),
-                border: Border(
-                  top: BorderSide(color: borderColor, width: 1),
-                ),
-              ),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  if (summary.attentionCount > 0)
-                    _InteractiveStatusPill(
-                      key: const Key('summary_pill_attention'),
-                      dotColor: AppColors.expired,
-                      text: '${summary.attentionCount} Perlu Perhatian',
-                      textColor: isDark
-                          ? const Color(0xFFFCA5A5)
-                          : const Color(0xFFB91C1C),
-                      activeBgColor: isDark
-                          ? const Color(0xFF2D1A1E)
-                          : const Color(0xFFFEF2F2),
-                      activeBorderColor: isDark
-                          ? const Color(0xFF991B1B)
-                          : const Color(0xFFFCA5A5),
-                      defaultBorderColor: borderColor,
-                      surfaceColor: surfaceColor,
-                      isSelected:
-                          selectedFilter == DashboardMetricFilter.attention,
-                      duration: animDuration,
-                      onTap: onFilterSelected != null
-                          ? () {
-                              HapticFeedback.selectionClick();
-                              onFilterSelected!(
-                                DashboardMetricFilter.attention,
-                              );
-                            }
-                          : null,
-                    ),
-                  if (summary.upcomingCount > 0)
-                    _InteractiveStatusPill(
-                      key: const Key('summary_pill_upcoming'),
-                      dotColor: AppColors.expiringSoon,
-                      text: '${summary.upcomingCount} Dalam 7 Hari',
-                      textColor: isDark
-                          ? const Color(0xFFFDE68A)
-                          : const Color(0xFF92400E),
-                      activeBgColor: isDark
-                          ? const Color(0xFF2D2417)
-                          : const Color(0xFFFFFBEB),
-                      activeBorderColor: isDark
-                          ? const Color(0xFF92400E)
-                          : const Color(0xFFFCD34D),
-                      defaultBorderColor: borderColor,
-                      surfaceColor: surfaceColor,
-                      isSelected:
-                          selectedFilter == DashboardMetricFilter.upcoming,
-                      duration: animDuration,
-                      onTap: onFilterSelected != null
-                          ? () {
-                              HapticFeedback.selectionClick();
-                              onFilterSelected!(DashboardMetricFilter.upcoming);
-                            }
-                          : null,
-                    ),
-                ],
-              ),
+          if (summary.attentionCount > 0 || summary.upcomingCount > 0) ...[
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (summary.attentionCount > 0)
+                  _InteractiveStatusPill(
+                    key: const Key('summary_pill_attention'),
+                    dotColor: AppColors.expired,
+                    text: '${summary.attentionCount} Perlu Perhatian',
+                    textColor: isDark
+                        ? const Color(0xFFFCA5A5)
+                        : const Color(0xFFB91C1C),
+                    activeBgColor: isDark
+                        ? const Color(0xFF3A1D22)
+                        : const Color(0xFFFEE2E2),
+                    idleBgColor: isDark
+                        ? const Color(0xFF2B1A1E)
+                        : const Color(0xFFFEF2F2),
+                    isSelected:
+                        selectedFilter == DashboardMetricFilter.attention,
+                    duration: animDuration,
+                    onTap: onFilterSelected != null
+                        ? () {
+                            HapticFeedback.selectionClick();
+                            onFilterSelected!(DashboardMetricFilter.attention);
+                          }
+                        : null,
+                  ),
+                if (summary.upcomingCount > 0)
+                  _InteractiveStatusPill(
+                    key: const Key('summary_pill_upcoming'),
+                    dotColor: AppColors.expiringSoon,
+                    text: '${summary.upcomingCount} Dalam 7 Hari',
+                    textColor: isDark
+                        ? const Color(0xFFFDE68A)
+                        : const Color(0xFF92400E),
+                    activeBgColor: isDark
+                        ? const Color(0xFF3A2D18)
+                        : const Color(0xFFFEF3C7),
+                    idleBgColor: isDark
+                        ? const Color(0xFF2B2216)
+                        : const Color(0xFFFFFBEB),
+                    isSelected:
+                        selectedFilter == DashboardMetricFilter.upcoming,
+                    duration: animDuration,
+                    onTap: onFilterSelected != null
+                        ? () {
+                            HapticFeedback.selectionClick();
+                            onFilterSelected!(DashboardMetricFilter.upcoming);
+                          }
+                        : null,
+                  ),
+              ],
             ),
+          ],
         ],
       ),
     );
@@ -262,7 +231,6 @@ class _FreshnessProgressBar extends StatelessWidget {
   final int upcomingCount;
   final int attentionCount;
   final Color trackColor;
-  final Color borderColor;
   final Duration duration;
 
   const _FreshnessProgressBar({
@@ -271,7 +239,6 @@ class _FreshnessProgressBar extends StatelessWidget {
     required this.upcomingCount,
     required this.attentionCount,
     required this.trackColor,
-    required this.borderColor,
     required this.duration,
   });
 
@@ -288,14 +255,13 @@ class _FreshnessProgressBar extends StatelessWidget {
       label:
           'Proporsi stok aktif: $safeCount aman, $upcomingCount dalam 7 hari, $attentionCount perlu perhatian',
       child: Container(
-        height: 8,
+        height: 6,
         decoration: BoxDecoration(
           color: trackColor,
-          borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: borderColor, width: 0.5),
+          borderRadius: BorderRadius.circular(3),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(3.5),
+          borderRadius: BorderRadius.circular(3),
           child: LayoutBuilder(
             builder: (context, constraints) {
               final maxWidth = constraints.maxWidth;
@@ -361,7 +327,7 @@ class _AnimatedBarSegment extends StatelessWidget {
       duration: duration,
       curve: Curves.easeOutCubic,
       width: width.clamp(0.0, double.infinity),
-      height: 8,
+      height: 6,
       color: color,
     );
   }
@@ -394,11 +360,8 @@ class _InteractiveMetricTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bgColor = isSelected
-        ? (isDark ? const Color(0xFF172538) : const Color(0xFFEFF6FF))
+        ? (isDark ? const Color(0xFF1D304D) : const Color(0xFFEFF6FF))
         : (isDark ? AppColors.subtleDark : AppColors.subtleLight);
-    final borderColor = isSelected
-        ? (isDark ? AppColors.lightBlue : AppColors.primaryBlue)
-        : (isDark ? AppColors.borderDark : AppColors.borderLight);
 
     return Semantics(
       button: onTap != null,
@@ -407,20 +370,16 @@ class _InteractiveMetricTile extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           onTap: onTap,
           child: AnimatedContainer(
             duration: duration,
             curve: Curves.easeOutCubic,
-            constraints: const BoxConstraints(minHeight: 56),
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+            constraints: const BoxConstraints(minHeight: 60),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
             decoration: BoxDecoration(
               color: bgColor,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color: borderColor,
-                width: isSelected ? 1.5 : 1,
-              ),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -435,8 +394,9 @@ class _InteractiveMetricTile extends StatelessWidget {
                       '$value',
                       key: countKey,
                       style: TextStyle(
-                        fontSize: 21,
-                        fontWeight: FontWeight.bold,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.4,
                         color: isSelected
                             ? (isDark
                                 ? AppColors.lightBlue
@@ -453,11 +413,11 @@ class _InteractiveMetricTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 11.5,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                     color: isSelected
                         ? (isDark
-                            ? AppColors.offWhite
-                            : AppColors.darkCharcoal)
+                            ? AppColors.lightBlue
+                            : AppColors.primaryBlue)
                         : labelColor,
                   ),
                 ),
@@ -475,9 +435,7 @@ class _InteractiveStatusPill extends StatelessWidget {
   final String text;
   final Color textColor;
   final Color activeBgColor;
-  final Color activeBorderColor;
-  final Color defaultBorderColor;
-  final Color surfaceColor;
+  final Color idleBgColor;
   final bool isSelected;
   final Duration duration;
   final VoidCallback? onTap;
@@ -488,9 +446,7 @@ class _InteractiveStatusPill extends StatelessWidget {
     required this.text,
     required this.textColor,
     required this.activeBgColor,
-    required this.activeBorderColor,
-    required this.defaultBorderColor,
-    required this.surfaceColor,
+    required this.idleBgColor,
     required this.isSelected,
     required this.duration,
     this.onTap,
@@ -505,37 +461,33 @@ class _InteractiveStatusPill extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(10),
           onTap: onTap,
           child: AnimatedContainer(
             duration: duration,
             curve: Curves.easeOutCubic,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
             decoration: BoxDecoration(
-              color: isSelected ? activeBgColor : surfaceColor,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: isSelected ? activeBorderColor : defaultBorderColor,
-                width: isSelected ? 1.5 : 1,
-              ),
+              color: isSelected ? activeBgColor : idleBgColor,
+              borderRadius: BorderRadius.circular(10),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: 7,
-                  height: 7,
+                  width: 6,
+                  height: 6,
                   decoration: BoxDecoration(
                     color: dotColor,
                     shape: BoxShape.circle,
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 7),
                 Text(
                   text,
                   style: TextStyle(
                     fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                     color: textColor,
                   ),
                 ),

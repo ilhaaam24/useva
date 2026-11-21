@@ -65,7 +65,6 @@ class ProductCountdownBar extends StatelessWidget {
     }
 
     final trackColor = isDark ? AppColors.surfaceDark : Colors.white;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
     final mutedText =
         isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight;
 
@@ -85,14 +84,13 @@ class ProductCountdownBar extends StatelessWidget {
         Semantics(
           label: 'Masa pakai terpakai $percentUsed persen, dari $startLabel hingga $endLabel',
           child: Container(
-            height: 8,
+            height: 6,
             decoration: BoxDecoration(
               color: trackColor,
-              borderRadius: BorderRadius.circular(4),
-              border: Border.all(color: borderColor, width: 0.5),
+              borderRadius: BorderRadius.circular(3),
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(3.5),
+              borderRadius: BorderRadius.circular(3),
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   return Align(
@@ -107,7 +105,7 @@ class ProductCountdownBar extends StatelessWidget {
                         return Container(
                           width: (constraints.maxWidth * value)
                               .clamp(0.0, constraints.maxWidth),
-                          height: 8,
+                          height: 6,
                           color: fillColor,
                         );
                       },

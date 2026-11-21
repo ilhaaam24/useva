@@ -66,10 +66,7 @@ class _ProductFilterSheetContentState
       key: const Key('product_filter_bottom_sheet'),
       decoration: BoxDecoration(
         color: surfaceColor,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
-        border: Border(
-          top: BorderSide(color: borderColor, width: 1),
-        ),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
       ),
       padding: EdgeInsets.fromLTRB(
         20,
@@ -148,16 +145,12 @@ class _ProductFilterSheetContentState
                         vertical: 11,
                       ),
                       decoration: BoxDecoration(
-                        color: isSelected ? subtleColor : surfaceColor,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: isSelected
-                              ? (isDark
-                                  ? AppColors.primaryBlue
-                                  : AppColors.darkCharcoal)
-                              : borderColor,
-                          width: isSelected ? 1.5 : 1,
-                        ),
+                        color: isSelected
+                            ? (isDark
+                                ? const Color(0xFF1D304D)
+                                : const Color(0xFFEFF6FF))
+                            : subtleColor,
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
                         children: [
@@ -226,16 +219,8 @@ class _ProductFilterSheetContentState
                               ? (isDark
                                   ? AppColors.primaryBlue
                                   : AppColors.darkCharcoal)
-                              : surfaceColor,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: isSelected
-                                ? (isDark
-                                    ? AppColors.primaryBlue
-                                    : AppColors.darkCharcoal)
-                                : borderColor,
-                            width: 1,
-                          ),
+                              : subtleColor,
+                          borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
                           filter.displayName,
@@ -259,8 +244,7 @@ class _ProductFilterSheetContentState
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
                 color: subtleColor,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: borderColor, width: 1),
+                borderRadius: BorderRadius.circular(14),
               ),
               child: Row(
                 children: [

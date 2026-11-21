@@ -584,18 +584,12 @@ class ProductDetailScreen extends StatelessWidget {
                         width: double.infinity,
                         decoration: BoxDecoration(
                           color: isDark
-                              ? AppColors.subtleDark
-                              : AppColors.subtleLight,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: isDark
-                                ? AppColors.borderDark
-                                : AppColors.borderLight,
-                            width: 1,
-                          ),
+                              ? AppColors.surfaceDark
+                              : AppColors.surfaceLight,
+                          borderRadius: BorderRadius.circular(18),
                         ),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(13),
+                          borderRadius: BorderRadius.circular(18),
                           child: Hero(
                             tag: 'product_photo_${product.id}',
                             child: Image.file(
@@ -643,13 +637,7 @@ class ProductDetailScreen extends StatelessWidget {
                       color: isDark
                           ? AppColors.surfaceDark
                           : AppColors.surfaceLight,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: isDark
-                            ? AppColors.borderDark
-                            : AppColors.borderLight,
-                        width: 1,
-                      ),
+                      borderRadius: BorderRadius.circular(18),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -664,13 +652,7 @@ class ProductDetailScreen extends StatelessWidget {
                                 color: isDark
                                     ? AppColors.subtleDark
                                     : AppColors.subtleLight,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: isDark
-                                      ? AppColors.borderDark
-                                      : AppColors.borderLight,
-                                  width: 1,
-                                ),
+                                borderRadius: BorderRadius.circular(14),
                               ),
                               child: Icon(
                                 _getCategoryIcon(context, category?.icon),
@@ -822,13 +804,7 @@ class ProductDetailScreen extends StatelessWidget {
                               color: isDark
                                   ? AppColors.subtleDark
                                   : AppColors.subtleLight,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: isDark
-                                    ? AppColors.borderDark
-                                    : AppColors.borderLight,
-                                width: 1,
-                              ),
+                              borderRadius: BorderRadius.circular(10),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -911,13 +887,7 @@ class ProductDetailScreen extends StatelessWidget {
                       color: isDark
                           ? AppColors.surfaceDark
                           : AppColors.surfaceLight,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: isDark
-                            ? AppColors.borderDark
-                            : AppColors.borderLight,
-                        width: 1,
-                      ),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                     child: Column(
                       children: [
@@ -990,13 +960,7 @@ class ProductDetailScreen extends StatelessWidget {
                       color: isDark
                           ? AppColors.surfaceDark
                           : AppColors.surfaceLight,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: isDark
-                            ? AppColors.borderDark
-                            : AppColors.borderLight,
-                        width: 1,
-                      ),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                     child: Column(
                       children: [
@@ -1202,9 +1166,6 @@ class ProductDetailScreen extends StatelessWidget {
       final bgColor = isConsumed
           ? (isDark ? const Color(0xFF142921) : const Color(0xFFECFDF5))
           : (isDark ? const Color(0xFF2D1A1E) : const Color(0xFFFEF2F2));
-      final borderColor = isConsumed
-          ? (isDark ? const Color(0xFF065F46) : const Color(0xFFA7F3D0))
-          : (isDark ? const Color(0xFF991B1B) : const Color(0xFFFCA5A5));
       final textColor = isConsumed
           ? (isDark ? const Color(0xFF6EE7B7) : const Color(0xFF065F46))
           : (isDark ? const Color(0xFFFCA5A5) : const Color(0xFFB91C1C));
@@ -1224,11 +1185,10 @@ class ProductDetailScreen extends StatelessWidget {
         children: [
           Container(
             key: const Key('lifecycle_completed_banner'),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
               color: bgColor,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: borderColor, width: 1),
+              borderRadius: BorderRadius.circular(16),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1509,10 +1469,6 @@ class ProductDetailScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: isDark ? AppColors.borderDark : AppColors.borderLight,
-          width: 1,
-        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1543,34 +1499,29 @@ class ProductDetailScreen extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final Color bgColor;
-    final Color borderColor;
     final Color dotColor;
     final Color textColor;
 
     if (status.isUrgent) {
       bgColor = isDark ? const Color(0xFF2D1A1E) : const Color(0xFFFEF2F2);
-      borderColor = isDark ? const Color(0xFF991B1B) : const Color(0xFFFCA5A5);
       dotColor = AppColors.expired;
       textColor = isDark ? const Color(0xFFFCA5A5) : const Color(0xFFB91C1C);
     } else if (status.isSoon) {
       bgColor = isDark ? const Color(0xFF2D2417) : const Color(0xFFFFFBEB);
-      borderColor = isDark ? const Color(0xFF92400E) : const Color(0xFFFCD34D);
       dotColor = AppColors.expiringSoon;
       textColor = isDark ? const Color(0xFFFDE68A) : const Color(0xFF92400E);
     } else {
-      bgColor = isDark ? AppColors.subtleDark : AppColors.subtleLight;
-      borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
+      bgColor = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
       dotColor = AppColors.primaryBlue;
       textColor = isDark ? AppColors.offWhite : AppColors.darkCharcoal;
     }
 
     return Container(
       key: const Key('product_detail_status_banner'),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: borderColor, width: 1),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1593,7 +1544,7 @@ class ProductDetailScreen extends StatelessWidget {
                     Text(
                       label,
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 13.5,
                         fontWeight: FontWeight.w700,
                         color: textColor,
                       ),
@@ -1602,7 +1553,7 @@ class ProductDetailScreen extends StatelessWidget {
                     Text(
                       'Tanggal relevan terdekat: $dateText',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 11.5,
                         color: isDark
                             ? AppColors.mutedTextDark
                             : AppColors.mutedTextLight,
@@ -1615,14 +1566,13 @@ class ProductDetailScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
-                    vertical: 3,
+                    vertical: 4,
                   ),
                   decoration: BoxDecoration(
                     color: isDark
                         ? AppColors.surfaceDark
                         : AppColors.surfaceLight,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: borderColor, width: 1),
+                    borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
                     status.badgeLabel,
@@ -1659,27 +1609,19 @@ class ProductDetailScreen extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark ? AppColors.borderDark : AppColors.borderLight,
-          width: 1,
-        ),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(9),
             decoration: BoxDecoration(
               color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: isDark ? AppColors.borderDark : AppColors.borderLight,
-                width: 1,
-              ),
+              borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(icon, color: iconColor, size: 20),
           ),

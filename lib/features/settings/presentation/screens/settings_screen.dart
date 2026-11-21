@@ -239,13 +239,7 @@ class SettingsScreen extends StatelessWidget {
                         color: isDark
                             ? const Color(0xFF2D1A1E)
                             : const Color(0xFFFEF2F2),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: isDark
-                              ? const Color(0xFF991B1B)
-                              : const Color(0xFFFCA5A5),
-                          width: 1,
-                        ),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -315,8 +309,7 @@ class SettingsScreen extends StatelessWidget {
                   Material(
                     color: surfaceColor,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      side: BorderSide(color: borderColor, width: 1),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: Column(
@@ -330,14 +323,10 @@ class SettingsScreen extends StatelessWidget {
                           child: Row(
                             children: [
                               Container(
-                                padding: const EdgeInsets.all(8),
+                                padding: const EdgeInsets.all(9),
                                 decoration: BoxDecoration(
                                   color: subtleColor,
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(
-                                    color: borderColor,
-                                    width: 1,
-                                  ),
+                                  borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Icon(
                                   isApple
@@ -511,16 +500,9 @@ class SettingsScreen extends StatelessWidget {
                                       selectedColor: isDark
                                           ? AppColors.primaryBlue
                                           : AppColors.darkCharcoal,
+                                      side: BorderSide.none,
                                       shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(8),
-                                        side: BorderSide(
-                                          color: isSelected
-                                              ? (isDark
-                                                  ? AppColors.primaryBlue
-                                                  : AppColors.darkCharcoal)
-                                              : borderColor,
-                                          width: 1,
-                                        ),
+                                        borderRadius: BorderRadius.circular(10),
                                       ),
                                       labelStyle: TextStyle(
                                         fontSize: 12,
@@ -616,12 +598,11 @@ class SettingsScreen extends StatelessWidget {
                   Material(
                     color: surfaceColor,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      side: BorderSide(color: borderColor, width: 1),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: Padding(
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.all(16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -633,7 +614,7 @@ class SettingsScreen extends StatelessWidget {
                               color: primaryText,
                             ),
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 12),
                           Row(
                             children: AppThemeMode.values.map((mode) {
                               final isSelected = settings.themeMode == mode;
@@ -644,7 +625,7 @@ class SettingsScreen extends StatelessWidget {
                                   ),
                                   child: InkWell(
                                     key: Key('theme_mode_${mode.name}'),
-                                    borderRadius: BorderRadius.circular(8),
+                                    borderRadius: BorderRadius.circular(10),
                                     onTap: state.isUpdating
                                         ? null
                                         : () {
@@ -665,15 +646,7 @@ class SettingsScreen extends StatelessWidget {
                                                 ? AppColors.primaryBlue
                                                 : AppColors.darkCharcoal)
                                             : subtleColor,
-                                        borderRadius: BorderRadius.circular(8),
-                                        border: Border.all(
-                                          color: isSelected
-                                              ? (isDark
-                                                  ? AppColors.primaryBlue
-                                                  : AppColors.darkCharcoal)
-                                              : borderColor,
-                                          width: 1,
-                                        ),
+                                        borderRadius: BorderRadius.circular(10),
                                       ),
                                       child: Text(
                                         mode.displayName,
@@ -714,8 +687,7 @@ class SettingsScreen extends StatelessWidget {
                   Material(
                     color: surfaceColor,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      side: BorderSide(color: borderColor, width: 1),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: Column(
@@ -835,8 +807,7 @@ class SettingsScreen extends StatelessWidget {
                   Material(
                     color: surfaceColor,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      side: BorderSide(color: borderColor, width: 1),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: Column(

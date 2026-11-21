@@ -137,13 +137,8 @@ class ShoppingListScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
+                  color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color:
-                        isDark ? AppColors.borderDark : AppColors.borderLight,
-                    width: 1,
-                  ),
                 ),
                 child: Icon(
                   isApple
@@ -268,14 +263,10 @@ class ShoppingListScreen extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
           decoration: BoxDecoration(
-            color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
-            borderRadius: BorderRadius.circular(6),
-            border: Border.all(
-              color: isDark ? AppColors.borderDark : AppColors.borderLight,
-              width: 1,
-            ),
+            color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+            borderRadius: BorderRadius.circular(8),
           ),
           child: Text(
             '$count',
@@ -330,8 +321,7 @@ class ShoppingListScreen extends StatelessWidget {
         child: Material(
           color: item.isChecked ? subtleColor : surfaceColor,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: BorderSide(color: borderColor, width: 1),
+            borderRadius: BorderRadius.circular(16),
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(

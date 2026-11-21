@@ -93,8 +93,6 @@ class CalendarScreen extends StatelessWidget {
                       isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
                   final subtleColor =
                       isDark ? AppColors.subtleDark : AppColors.subtleLight;
-                  final borderColor =
-                      isDark ? AppColors.borderDark : AppColors.borderLight;
                   final primaryText =
                       isDark ? AppColors.offWhite : AppColors.darkCharcoal;
                   final mutedText = isDark
@@ -110,13 +108,12 @@ class CalendarScreen extends StatelessWidget {
                       Container(
                         key: const Key('calendar_legend'),
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 10,
+                          horizontal: 16,
+                          vertical: 12,
                         ),
                         decoration: BoxDecoration(
                           color: surfaceColor,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: borderColor, width: 1),
+                          borderRadius: BorderRadius.circular(16),
                         ),
                         child: Row(
                           children: [
@@ -147,11 +144,10 @@ class CalendarScreen extends StatelessWidget {
 
                       // Monthly TableCalendar Card
                       Container(
-                        padding: const EdgeInsets.fromLTRB(8, 6, 8, 12),
+                        padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
                         decoration: BoxDecoration(
                           color: surfaceColor,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: borderColor, width: 1),
+                          borderRadius: BorderRadius.circular(18),
                         ),
                         child: TableCalendar<CalendarProductEvent>(
                           key: const Key('table_calendar_widget'),
@@ -301,13 +297,12 @@ class CalendarScreen extends StatelessWidget {
                           const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 7,
-                              vertical: 2,
+                              horizontal: 8,
+                              vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: subtleColor,
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: borderColor, width: 1),
+                              color: surfaceColor,
+                              borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
                               '${selectedEvents.length} jadwal',
@@ -338,11 +333,7 @@ class CalendarScreen extends StatelessWidget {
                                 ),
                                 decoration: BoxDecoration(
                                   color: surfaceColor,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: borderColor,
-                                    width: 1,
-                                  ),
+                                  borderRadius: BorderRadius.circular(16),
                                 ),
                                 child: Text(
                                   'Tidak ada tanggal EXP atau PAO pada tanggal ini.',
@@ -424,7 +415,6 @@ class CalendarScreen extends StatelessWidget {
     final surfaceColor =
         isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
     final subtleColor = isDark ? AppColors.subtleDark : AppColors.subtleLight;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
     final primaryText = isDark ? AppColors.offWhite : AppColors.darkCharcoal;
     final mutedText =
         isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight;
@@ -432,22 +422,18 @@ class CalendarScreen extends StatelessWidget {
     final typeColor =
         event.isExpiry ? AppColors.primaryBlue : AppColors.skincareAndBeauty;
     final typeBg = event.isExpiry
-        ? (isDark ? const Color(0xFF172538) : const Color(0xFFEFF6FF))
+        ? (isDark ? const Color(0xFF1D304D) : const Color(0xFFEFF6FF))
         : (isDark ? const Color(0xFF2F1827) : const Color(0xFFFDF2F8));
-    final typeBorder = event.isExpiry
-        ? (isDark ? const Color(0xFF1D4ED8) : const Color(0xFF93C5FD))
-        : (isDark ? const Color(0xFF9D174D) : const Color(0xFFF9A8D4));
     final typeTextColor = event.isExpiry
         ? (isDark ? AppColors.lightBlue : const Color(0xFF1D4ED8))
         : (isDark ? const Color(0xFFF472B6) : const Color(0xFFBE185D));
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: 10),
       child: Material(
         color: surfaceColor,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: borderColor, width: 1),
+          borderRadius: BorderRadius.circular(16),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -459,16 +445,15 @@ class CalendarScreen extends StatelessWidget {
             context.push(AppRouter.productDetailPath(event.product.id));
           },
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(14),
             child: Row(
               children: [
                 Container(
-                  width: 38,
-                  height: 38,
+                  width: 40,
+                  height: 40,
                   decoration: BoxDecoration(
                     color: subtleColor,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: borderColor, width: 1),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
                     event.isExpiry
@@ -511,12 +496,11 @@ class CalendarScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
-                    vertical: 3,
+                    vertical: 4,
                   ),
                   decoration: BoxDecoration(
                     color: typeBg,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: typeBorder, width: 1),
+                    borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
                     event.dateType.displayName,

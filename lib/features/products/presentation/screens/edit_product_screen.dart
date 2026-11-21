@@ -203,7 +203,6 @@ class _EditProductViewState extends State<_EditProductView> {
     Widget? suffixIcon,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
 
     return InputDecoration(
       hintText: hintText,
@@ -217,23 +216,23 @@ class _EditProductViewState extends State<_EditProductView> {
       fillColor: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(color: borderColor),
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide.none,
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(color: borderColor),
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide.none,
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         borderSide: const BorderSide(color: AppColors.primaryBlue, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: Theme.of(context).colorScheme.error),
       ),
       focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(
           color: Theme.of(context).colorScheme.error,
           width: 1.5,
@@ -251,18 +250,16 @@ class _EditProductViewState extends State<_EditProductView> {
     required VoidCallback onClear,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(12),
       child: Container(
         height: 50,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
           color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: borderColor),
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           children: [
@@ -339,7 +336,6 @@ class _EditProductViewState extends State<_EditProductView> {
   Widget _buildImagePickerTile(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isApple = PlatformAdaptive.isIOS(context);
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
 
     return _buildLabeledField(
       context,
@@ -347,14 +343,13 @@ class _EditProductViewState extends State<_EditProductView> {
       child: InkWell(
         key: const Key('edit_pick_image_button'),
         onTap: _pickImage,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(14),
         child: Container(
           height: 120,
           width: double.infinity,
           decoration: BoxDecoration(
-            color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: borderColor),
+            color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+            borderRadius: BorderRadius.circular(14),
           ),
           child: _imagePath != null && _imagePath!.isNotEmpty
               ? Stack(
@@ -597,12 +592,8 @@ class _EditProductViewState extends State<_EditProductView> {
                     vertical: 14,
                   ),
                   decoration: BoxDecoration(
-                    color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: isDark ? AppColors.borderDark : AppColors.borderLight,
-                      width: 1,
-                    ),
+                    color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   child: Row(
                     children: [
@@ -912,15 +903,10 @@ class _EditProductViewState extends State<_EditProductView> {
                         label: Text('${months}M'),
                         backgroundColor: isSelected
                             ? (isDark ? AppColors.primaryBlue : AppColors.darkCharcoal)
-                            : (isDark ? AppColors.subtleDark : AppColors.subtleLight),
+                            : (isDark ? AppColors.surfaceDark : AppColors.surfaceLight),
+                        side: BorderSide.none,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6),
-                          side: BorderSide(
-                            color: isSelected
-                                ? (isDark ? AppColors.primaryBlue : AppColors.darkCharcoal)
-                                : (isDark ? AppColors.borderDark : AppColors.borderLight),
-                            width: 1,
-                          ),
+                          borderRadius: BorderRadius.circular(8),
                         ),
                         labelStyle: TextStyle(
                           fontSize: 12,
@@ -951,12 +937,8 @@ class _EditProductViewState extends State<_EditProductView> {
                       vertical: 10,
                     ),
                     decoration: BoxDecoration(
-                      color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: isDark ? AppColors.borderDark : AppColors.borderLight,
-                        width: 1,
-                      ),
+                      color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
                       children: [
