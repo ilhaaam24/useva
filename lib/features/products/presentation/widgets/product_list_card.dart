@@ -16,6 +16,7 @@ class ProductListCard extends StatelessWidget {
   final VoidCallback onTap;
   final DateCalculationService dateCalculationService;
   final DateTime? now;
+  final bool enableHero;
 
   const ProductListCard({
     super.key,
@@ -24,6 +25,7 @@ class ProductListCard extends StatelessWidget {
     required this.onTap,
     this.dateCalculationService = const DateCalculationService(),
     this.now,
+    this.enableHero = false,
   });
 
   IconData _getCategoryIcon(BuildContext context, String? iconName) {
@@ -108,22 +110,42 @@ class ProductListCard extends StatelessWidget {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(9),
                     child: hasImage
-                        ? Image.file(
-                            File(product.imagePath!),
-                            width: 44,
-                            height: 44,
-                            fit: BoxFit.cover,
-                            key: const Key('product_thumbnail_image'),
-                            errorBuilder: (context, error, stackTrace) =>
-                                Center(
-                              child: Icon(
-                                _getCategoryIcon(context, category?.icon),
-                                color: catColor,
-                                size: 22,
-                                key: const Key('product_thumbnail_icon'),
-                              ),
-                            ),
-                          )
+                        ? (enableHero
+                            ? Hero(
+                                tag: 'product_photo_${product.id}',
+                                child: Image.file(
+                                  File(product.imagePath!),
+                                  width: 44,
+                                  height: 44,
+                                  fit: BoxFit.cover,
+                                  key: const Key('product_thumbnail_image'),
+                                  errorBuilder: (context, error, stackTrace) =>
+                                      Center(
+                                    child: Icon(
+                                      _getCategoryIcon(context, category?.icon),
+                                      color: catColor,
+                                      size: 22,
+                                      key: const Key('product_thumbnail_icon'),
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : Image.file(
+                                File(product.imagePath!),
+                                width: 44,
+                                height: 44,
+                                fit: BoxFit.cover,
+                                key: const Key('product_thumbnail_image'),
+                                errorBuilder: (context, error, stackTrace) =>
+                                    Center(
+                                  child: Icon(
+                                    _getCategoryIcon(context, category?.icon),
+                                    color: catColor,
+                                    size: 22,
+                                    key: const Key('product_thumbnail_icon'),
+                                  ),
+                                ),
+                              ))
                         : Center(
                             child: Icon(
                               _getCategoryIcon(context, category?.icon),

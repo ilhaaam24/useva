@@ -20,6 +20,7 @@ import '../bloc/product_detail_cubit.dart';
 import '../bloc/product_detail_state.dart';
 import '../widgets/lifecycle_timeline_widget.dart';
 import '../widgets/pao_info_button.dart';
+import '../widgets/product_countdown_bar.dart';
 
 class ProductDetailScreen extends StatelessWidget {
   final String productId;
@@ -595,35 +596,39 @@ class ProductDetailScreen extends StatelessWidget {
                         ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(13),
-                          child: Image.file(
-                            File(product.imagePath!),
-                            fit: BoxFit.cover,
-                            key: const Key('product_detail_image'),
-                            errorBuilder: (context, error, stackTrace) =>
-                                Center(
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.broken_image_outlined,
-                                        size: 36,
-                                        color: isDark
-                                            ? AppColors.mutedTextDark
-                                            : AppColors.mutedTextLight,
-                                      ),
-                                      const SizedBox(height: 6),
-                                      Text(
-                                        'Gambar tidak dapat dimuat',
-                                        style: TextStyle(
-                                          fontSize: 12,
+                          child: Hero(
+                            tag: 'product_photo_${product.id}',
+                            child: Image.file(
+                              File(product.imagePath!),
+                              fit: BoxFit.cover,
+                              key: const Key('product_detail_image'),
+                              errorBuilder: (context, error, stackTrace) =>
+                                  Center(
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.broken_image_outlined,
+                                          size: 36,
                                           color: isDark
                                               ? AppColors.mutedTextDark
                                               : AppColors.mutedTextLight,
                                         ),
-                                      ),
-                                    ],
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          'Gambar tidak dapat dimuat',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: isDark
+                                                ? AppColors.mutedTextDark
+                                                : AppColors.mutedTextLight,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
+                            ),
                           ),
                         ),
                       ),
@@ -767,6 +772,8 @@ class ProductDetailScreen extends StatelessWidget {
                   if (relevantInfo != null) ...[
                     _buildDateStatusBanner(
                       context: context,
+                      product: product,
+                      relevantInfo: relevantInfo,
                       status: dateStatus,
                       label: dateStatusLabel,
                       dateText: dateFormatter.format(relevantInfo.date),
@@ -1527,6 +1534,8 @@ class ProductDetailScreen extends StatelessWidget {
 
   Widget _buildDateStatusBanner({
     required BuildContext context,
+    required Product product,
+    required RelevantDateInfo relevantInfo,
     required ProductDateStatus status,
     required String label,
     required String dateText,
@@ -1563,56 +1572,75 @@ class ProductDetailScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: borderColor, width: 1),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: textColor,
-                  ),
+          Row(
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: dotColor,
+                  shape: BoxShape.circle,
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  'Tanggal relevan terdekat: $dateText',
-                  style: TextStyle(
-                    fontSize: 11,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: textColor,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Tanggal relevan terdekat: $dateText',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: isDark
+                            ? AppColors.mutedTextDark
+                            : AppColors.mutedTextLight,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (status.needsAttention)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
                     color: isDark
-                        ? AppColors.mutedTextDark
-                        : AppColors.mutedTextLight,
+                        ? AppColors.surfaceDark
+                        : AppColors.surfaceLight,
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: borderColor, width: 1),
+                  ),
+                  child: Text(
+                    status.badgeLabel,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: textColor,
+                    ),
                   ),
                 ),
-              ],
-            ),
+            ],
           ),
-          if (status.needsAttention)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: borderColor, width: 1),
-              ),
-              child: Text(
-                status.badgeLabel,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: textColor,
-                ),
-              ),
-            ),
+          ProductCountdownBar(
+            product: product,
+            relevantInfo: relevantInfo,
+            status: status,
+            now: now,
+          ),
         ],
       ),
     );

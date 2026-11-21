@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -12,7 +13,10 @@ import '../../../categories/domain/entities/category.dart';
 import '../../../categories/domain/usecases/get_categories.dart';
 import '../../../templates/presentation/bloc/template_list_cubit.dart';
 import '../../../templates/presentation/widgets/template_list_sheet.dart';
+import '../../domain/entities/product.dart';
 import '../../domain/services/date_calculation_service.dart';
+import '../../domain/usecases/mark_product_as_consumed.dart';
+import '../../domain/usecases/mark_product_as_opened.dart';
 import '../bloc/product_filter_cubit.dart';
 import '../bloc/product_filter_state.dart';
 import '../bloc/product_list_cubit.dart';
@@ -32,6 +36,7 @@ class ProductsScreen extends StatefulWidget {
 class _ProductsScreenState extends State<ProductsScreen> {
   Map<String, Category> _categoriesMap = {};
   List<Category> _categoriesList = [];
+  final Set<String> _dismissingIds = {};
   final TextEditingController _searchController = TextEditingController();
 
   @override
@@ -268,10 +273,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
               return BlocBuilder<ProductFilterCubit, ProductFilterState>(
                 builder: (context, filterState) {
                   final filterCubit = context.read<ProductFilterCubit>();
-                  final filteredProducts = filterCubit.applyFiltersAndSort(
-                    listState.products,
-                    now: widget.now,
-                  );
+                  final filteredProducts = filterCubit
+                      .applyFiltersAndSort(
+                        listState.products,
+                        now: widget.now,
+                      )
+                      .where((p) => !_dismissingIds.contains(p.id))
+                      .toList();
 
                   return Column(
                     children: [
@@ -591,17 +599,70 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                     final category =
                                         _categoriesMap[product.categoryId];
 
-                                    return ProductListCard(
+                                    final card = ProductListCard(
                                       product: product,
                                       category: category,
                                       dateCalculationService: dateService,
                                       now: widget.now,
+                                      enableHero: true,
                                       onTap: () async {
                                         await context.push(
                                           AppRouter.productDetailPath(
-                                              product.id),
+                                            product.id,
+                                          ),
                                         );
                                       },
+                                    );
+
+                                    final canSwipeOpen = product.isStored &&
+                                        sl.isRegistered<MarkProductAsOpened>();
+                                    final canSwipeConsume = sl
+                                        .isRegistered<MarkProductAsConsumed>();
+
+                                    if (!canSwipeOpen && !canSwipeConsume) {
+                                      return card;
+                                    }
+
+                                    return Dismissible(
+                                      key: Key('product_swipe_${product.id}'),
+                                      direction: canSwipeOpen && canSwipeConsume
+                                          ? DismissDirection.horizontal
+                                          : (canSwipeConsume
+                                              ? DismissDirection.endToStart
+                                              : DismissDirection.startToEnd),
+                                      background: _buildSwipeActionBackground(
+                                        alignment: Alignment.centerLeft,
+                                        color: AppColors.primaryBlue,
+                                        icon: isApple
+                                            ? CupertinoIcons.lock_open
+                                            : Icons.lock_open_outlined,
+                                        label: 'Tandai Dibuka',
+                                      ),
+                                      secondaryBackground:
+                                          _buildSwipeActionBackground(
+                                        alignment: Alignment.centerRight,
+                                        color: const Color(0xFF059669),
+                                        icon: isApple
+                                            ? CupertinoIcons.check_mark_circled
+                                            : Icons.check_circle_outline,
+                                        label: 'Tandai Habis',
+                                      ),
+                                      confirmDismiss: (direction) =>
+                                          _confirmSwipeAction(
+                                        context,
+                                        product: product,
+                                        direction: direction,
+                                      ),
+                                      onDismissed: (_) {
+                                        setState(() {
+                                          _dismissingIds.add(product.id);
+                                        });
+                                        _completeSwipeConsume(
+                                          context,
+                                          product: product,
+                                        );
+                                      },
+                                      child: card,
                                     );
                                   },
                                 ),
@@ -616,6 +677,120 @@ class _ProductsScreenState extends State<ProductsScreen> {
             return const SizedBox.shrink();
           },
         ),
+      ),
+    );
+  }
+
+  Future<bool> _confirmSwipeAction(
+    BuildContext context, {
+    required Product product,
+    required DismissDirection direction,
+  }) async {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    HapticFeedback.mediumImpact();
+
+    if (direction == DismissDirection.startToEnd) {
+      if (!product.isStored || !sl.isRegistered<MarkProductAsOpened>()) {
+        return false;
+      }
+      try {
+        await sl<MarkProductAsOpened>()(product);
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('"${product.name}" ditandai Dibuka (In Use).'),
+              backgroundColor:
+                  isDark ? AppColors.surfaceDark : AppColors.darkCharcoal,
+            ),
+          );
+        }
+      } catch (_) {}
+      // Keep item in list; Drift stream refreshes status badge to In Use
+      return false;
+    }
+
+    if (direction == DismissDirection.endToStart &&
+        sl.isRegistered<MarkProductAsConsumed>()) {
+      return PlatformAdaptive.showConfirmationDialog(
+        context: context,
+        title: 'Tandai Produk Habis',
+        content:
+            'Tandai "${product.name}" sebagai sudah habis digunakan (Consumed)? Produk akan dipindahkan ke History.',
+        confirmLabel: 'Tandai Habis',
+        cancelLabel: 'Batal',
+      );
+    }
+
+    return false;
+  }
+
+  Future<void> _completeSwipeConsume(
+    BuildContext context, {
+    required Product product,
+  }) async {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    try {
+      await sl<MarkProductAsConsumed>()(product);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('"${product.name}" dipindahkan ke History.'),
+            backgroundColor:
+                isDark ? AppColors.surfaceDark : AppColors.darkCharcoal,
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _dismissingIds.remove(product.id);
+        });
+      }
+    }
+  }
+
+  Widget _buildSwipeActionBackground({
+    required Alignment alignment,
+    required Color color,
+    required IconData icon,
+    required String label,
+  }) {
+    final isLeft = alignment == Alignment.centerLeft;
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      alignment: alignment,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (isLeft) ...[
+            Icon(icon, color: Colors.white, size: 20),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+              ),
+            ),
+          ] else ...[
+            Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(icon, color: Colors.white, size: 20),
+          ],
+        ],
       ),
     );
   }
