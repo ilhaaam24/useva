@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/enums.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/ios_surface.dart';
 import '../bloc/product_filter_state.dart';
 
 class ProductFilterResult {
@@ -54,23 +55,22 @@ class _ProductFilterSheetContentState
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surfaceColor =
-        isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final subtleColor = isDark ? AppColors.subtleDark : AppColors.subtleLight;
+    final sheetBg = isDark ? AppColors.surfaceDark : AppColors.offWhite;
+    final cardColor = isDark ? AppColors.subtleDark : AppColors.surfaceLight;
     final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final primaryText = isDark ? AppColors.offWhite : AppColors.darkCharcoal;
+    final primaryText = isDark ? AppColors.offWhite : AppColors.inkLight;
     final mutedText =
         isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight;
 
     return Container(
       key: const Key('product_filter_bottom_sheet'),
       decoration: BoxDecoration(
-        color: surfaceColor,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+        color: sheetBg,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
       ),
       padding: EdgeInsets.fromLTRB(
         20,
-        14,
+        12,
         20,
         MediaQuery.of(context).padding.bottom + 20,
       ),
@@ -86,7 +86,7 @@ class _ProductFilterSheetContentState
                 height: 4,
                 decoration: BoxDecoration(
                   color: borderColor,
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: BorderRadius.circular(999),
                 ),
               ),
             ),
@@ -97,10 +97,11 @@ class _ProductFilterSheetContentState
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Filter & Urutkan',
+                  'Filter & Sort',
                   style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
                     color: primaryText,
                   ),
                 ),
@@ -118,154 +119,156 @@ class _ProductFilterSheetContentState
               ],
             ),
 
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
 
             // Section 1: Sort Options (Task 8.6)
-            Text(
-              'Urutkan Berdasarkan',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: mutedText,
+            IosSurface.sectionLabel(context, 'Sort By'),
+            Container(
+              decoration: BoxDecoration(
+                color: cardColor,
+                borderRadius: BorderRadius.circular(20),
               ),
-            ),
-            const SizedBox(height: 8),
-            Column(
-              children: ProductSortOption.values.map((option) {
-                final isSelected = _sortOption == option;
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: InkWell(
-                    key: Key('sort_option_${option.name}'),
-                    borderRadius: BorderRadius.circular(10),
-                    onTap: () => setState(() => _sortOption = option),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 11,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? (isDark
-                                ? const Color(0xFF1D304D)
-                                : const Color(0xFFEFF6FF))
-                            : subtleColor,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            isSelected
-                                ? Icons.radio_button_checked
-                                : Icons.radio_button_off,
-                            size: 18,
-                            color: isSelected
-                                ? (isDark
-                                    ? AppColors.lightBlue
-                                    : AppColors.darkCharcoal)
-                                : mutedText,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              option.displayName,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: isSelected
-                                    ? FontWeight.w600
-                                    : FontWeight.w500,
-                                color: primaryText,
+              clipBehavior: Clip.antiAlias,
+              child: Material(
+                color: Colors.transparent,
+                child: Column(
+                  children: [
+                    for (var i = 0; i < ProductSortOption.values.length; i++) ...[
+                      if (i > 0)
+                        Divider(
+                          height: 0.5,
+                          thickness: 0.5,
+                          indent: 44,
+                          color: borderColor,
+                        ),
+                      Builder(
+                        builder: (_) {
+                          final option = ProductSortOption.values[i];
+                          final isSelected = _sortOption == option;
+                          return InkWell(
+                            key: Key('sort_option_${option.name}'),
+                            onTap: () => setState(() => _sortOption = option),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 13,
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    isSelected
+                                        ? Icons.check_circle_rounded
+                                        : Icons.radio_button_unchecked_rounded,
+                                    size: 20,
+                                    color: isSelected
+                                        ? (isDark
+                                            ? AppColors.lightBlue
+                                            : AppColors.primaryBlue)
+                                        : mutedText,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      option.displayName,
+                                      style: TextStyle(
+                                        fontSize: 14.5,
+                                        fontWeight: isSelected
+                                            ? FontWeight.w600
+                                            : FontWeight.w500,
+                                        color: primaryText,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ),
-                        ],
+                          );
+                        },
                       ),
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-
-            const SizedBox(height: 14),
-
-            // Section 2: Lifecycle Status Filter (Task 8.4)
-            Text(
-              'Status Siklus Hidup',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: mutedText,
+                    ],
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: 8),
-            Row(
-              children: ProductLifecycleFilter.values.map((filter) {
-                final isSelected = _lifecycleFilter == filter;
-                return Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                      right: filter == ProductLifecycleFilter.values.last
-                          ? 0
-                          : 8,
-                    ),
+
+            const SizedBox(height: 18),
+
+            // Section 2: Lifecycle Status Filter (Task 8.4) — iOS Pill Segmented Control
+            IosSurface.sectionLabel(context, 'Lifecycle Status'),
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: isDark
+                    ? const Color(0xFF2C2C2E)
+                    : const Color(0xFFE5E5EA),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Row(
+                children: ProductLifecycleFilter.values.map((filter) {
+                  final isSelected = _lifecycleFilter == filter;
+                  return Expanded(
                     child: GestureDetector(
                       key: Key('lifecycle_filter_${filter.name}'),
+                      behavior: HitTestBehavior.opaque,
                       onTap: () => setState(() => _lifecycleFilter = filter),
-                      child: Container(
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeOutCubic,
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: isSelected
                               ? (isDark
-                                  ? AppColors.primaryBlue
-                                  : AppColors.darkCharcoal)
-                              : subtleColor,
-                          borderRadius: BorderRadius.circular(10),
+                                  ? const Color(0xFF3A3A3C)
+                                  : AppColors.surfaceLight)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(999),
+                          boxShadow: isSelected && !isDark
+                              ? [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.08),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ]
+                              : const [],
                         ),
                         child: Text(
                           filter.displayName,
                           style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: isSelected ? Colors.white : primaryText,
+                            fontSize: 12.5,
+                            fontWeight: isSelected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: isSelected ? primaryText : mutedText,
                           ),
                         ),
                       ),
                     ),
-                  ),
-                );
-              }).toList(),
+                  );
+                }).toList(),
+              ),
             ),
 
             const SizedBox(height: 16),
 
             // Section 3: Attention Filter Toggle (Task 8.5)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               decoration: BoxDecoration(
-                color: subtleColor,
-                borderRadius: BorderRadius.circular(14),
+                color: cardColor,
+                borderRadius: BorderRadius.circular(20),
               ),
               child: Row(
                 children: [
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Hanya Perlu Perhatian',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: primaryText,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Tampilkan produk expired, segera habis masa EXP, atau PAO berakhir.',
-                          style: TextStyle(fontSize: 11, color: mutedText),
-                        ),
-                      ],
+                    child: Text(
+                      'Needs Attention Only',
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w600,
+                        color: primaryText,
+                      ),
                     ),
                   ),
                   Switch.adaptive(
@@ -283,15 +286,13 @@ class _ProductFilterSheetContentState
             // Apply CTA
             SizedBox(
               width: double.infinity,
-              height: 48,
+              height: 50,
               child: FilledButton(
                 key: const Key('filter_sheet_apply_button'),
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.primaryBlue,
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+                  shape: const StadiumBorder(),
                 ),
                 onPressed: () {
                   Navigator.of(context).pop(
@@ -303,7 +304,7 @@ class _ProductFilterSheetContentState
                   );
                 },
                 child: const Text(
-                  'Terapkan',
+                  'Apply',
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                 ),
               ),

@@ -14,8 +14,10 @@ import '../../../../core/utils/platform_adaptive.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../products/domain/entities/product.dart';
 import '../../../products/domain/services/consumption_duration_service.dart';
+import '../../domain/services/history_analytics_service.dart';
 import '../bloc/history_cubit.dart';
 import '../bloc/history_state.dart';
+import '../widgets/history_insights_card.dart';
 
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({super.key});
@@ -40,21 +42,6 @@ class HistoryScreen extends StatelessWidget {
     }
   }
 
-  Color _getCategoryColor(String? categoryId) {
-    switch (categoryId) {
-      case 'cat_food_beverage':
-        return AppColors.foodAndBeverage;
-      case 'cat_skincare_beauty':
-        return AppColors.skincareAndBeauty;
-      case 'cat_household':
-        return AppColors.household;
-      case 'cat_personal_care':
-        return AppColors.personalCare;
-      default:
-        return AppColors.other;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final isApple = PlatformAdaptive.isIOS(context);
@@ -63,7 +50,17 @@ class HistoryScreen extends StatelessWidget {
     return BlocProvider(
       create: (_) => sl<HistoryCubit>()..loadHistory(),
       child: Scaffold(
-        appBar: AppBar(centerTitle: isApple, title: const Text('History')),
+        appBar: AppBar(
+          centerTitle: false,
+          title: const Text(
+            'History',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.5,
+            ),
+          ),
+        ),
         body: BlocBuilder<HistoryCubit, HistoryState>(
           builder: (context, state) {
             if (state is HistoryLoading) {
@@ -90,7 +87,7 @@ class HistoryScreen extends StatelessWidget {
                       FilledButton(
                         onPressed: () =>
                             context.read<HistoryCubit>().loadHistory(),
-                        child: const Text('Muat Ulang'),
+                        child: const Text('Reload'),
                       ),
                     ],
                   ),
@@ -102,40 +99,55 @@ class HistoryScreen extends StatelessWidget {
               return Center(
                 key: const Key('history_empty_state'),
                 child: Padding(
-                  padding: const EdgeInsets.all(32),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 32,
+                    vertical: 24,
+                  ),
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(22),
+                        width: 56,
+                        height: 56,
                         decoration: BoxDecoration(
                           color: isDark
                               ? AppColors.surfaceDark
                               : AppColors.surfaceLight,
                           shape: BoxShape.circle,
+                          border: Border.all(
+                            color: isDark
+                                ? AppColors.borderDark
+                                : AppColors.borderLight,
+                            width: 0.5,
+                          ),
                         ),
+                        alignment: Alignment.center,
                         child: Icon(
                           isApple
                               ? CupertinoIcons.clock
                               : Icons.history_outlined,
-                          size: 48,
+                          size: 26,
                           color: isDark
                               ? AppColors.mutedTextDark
                               : AppColors.mutedTextLight,
                         ),
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 16),
                       Text(
-                        'Belum Ada Riwayat Produk',
-                        style: Theme.of(context).textTheme.titleLarge
-                            ?.copyWith(fontWeight: FontWeight.bold),
+                        'No Product History Yet',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: -0.2,
+                            ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 6),
                       Text(
-                        'Produk yang Anda tandai sebagai habis (Consumed) atau dibuang (Discarded) akan tercatat di sini.',
+                        'Consumed or discarded items appear here.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: 13.5,
                           color: isDark
                               ? AppColors.mutedTextDark
                               : AppColors.mutedTextLight,
@@ -148,44 +160,64 @@ class HistoryScreen extends StatelessWidget {
             }
 
             if (state is HistoryLoaded) {
+              final insights = const HistoryAnalyticsService().compute(
+                state.allHistoryProducts,
+              );
+              final topWastedCatName = insights.topWastedCategoryId != null
+                  ? state.categoriesMap[insights.topWastedCategoryId]?.name
+                  : null;
+
               return Column(
                 children: [
-                  // Segment Filter Bar: Semua / Consumed / Discarded
+                  // Waste & spending summary card
+                  HistoryInsightsCard(
+                    insights: insights,
+                    topWastedCategoryName: topWastedCatName,
+                  ),
+
+                  // iOS 27 Pill-Track Segmented Control: Semua / Consumed / Discarded
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-                    child: Row(
-                      children: [
-                        _buildSegmentChip(
-                          context,
-                          label: 'Semua (${state.allHistoryProducts.length})',
-                          isSelected: state.filterStatus == null,
-                          isDark: isDark,
-                          onTap: () =>
-                              context.read<HistoryCubit>().setFilter(null),
-                        ),
-                        const SizedBox(width: 8),
-                        _buildSegmentChip(
-                          context,
-                          label: 'Consumed (${state.consumedCount})',
-                          isSelected:
-                              state.filterStatus == LifecycleStatus.consumed,
-                          isDark: isDark,
-                          onTap: () => context.read<HistoryCubit>().setFilter(
-                            LifecycleStatus.consumed,
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+                    child: Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? AppColors.surfaceDark
+                            : const Color(0xFFE5E5EA),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Row(
+                        children: [
+                          _buildSegmentChip(
+                            context,
+                            label: 'All (${state.allHistoryProducts.length})',
+                            isSelected: state.filterStatus == null,
+                            isDark: isDark,
+                            onTap: () =>
+                                context.read<HistoryCubit>().setFilter(null),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        _buildSegmentChip(
-                          context,
-                          label: 'Discarded (${state.discardedCount})',
-                          isSelected:
-                              state.filterStatus == LifecycleStatus.discarded,
-                          isDark: isDark,
-                          onTap: () => context.read<HistoryCubit>().setFilter(
-                            LifecycleStatus.discarded,
+                          _buildSegmentChip(
+                            context,
+                            label: 'Consumed (${state.consumedCount})',
+                            isSelected:
+                                state.filterStatus == LifecycleStatus.consumed,
+                            isDark: isDark,
+                            onTap: () => context.read<HistoryCubit>().setFilter(
+                              LifecycleStatus.consumed,
+                            ),
                           ),
-                        ),
-                      ],
+                          _buildSegmentChip(
+                            context,
+                            label: 'Discarded (${state.discardedCount})',
+                            isSelected:
+                                state.filterStatus == LifecycleStatus.discarded,
+                            isDark: isDark,
+                            onTap: () => context.read<HistoryCubit>().setFilter(
+                              LifecycleStatus.discarded,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
 
@@ -193,7 +225,7 @@ class HistoryScreen extends StatelessWidget {
                     child: state.filteredProducts.isEmpty
                         ? Center(
                             child: Text(
-                              'Tidak ada produk pada filter ini.',
+                              'No products match this filter.',
                               style: TextStyle(
                                 fontSize: 14,
                                 color: isDark
@@ -249,23 +281,36 @@ class HistoryScreen extends StatelessWidget {
     return Expanded(
       child: GestureDetector(
         onTap: onTap,
-        child: Container(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
           padding: const EdgeInsets.symmetric(vertical: 8),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: isSelected
-                ? (isDark ? AppColors.primaryBlue : AppColors.darkCharcoal)
-                : (isDark ? AppColors.surfaceDark : AppColors.surfaceLight),
-            borderRadius: BorderRadius.circular(10),
+                ? (isDark ? AppColors.subtleDark : Colors.white)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(999),
+            boxShadow: isSelected && !isDark
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.06),
+                      blurRadius: 6,
+                      offset: const Offset(0, 1),
+                    ),
+                  ]
+                : const [],
           ),
           child: Text(
             label,
             style: TextStyle(
               fontSize: 12,
-              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
               color: isSelected
-                  ? Colors.white
-                  : (isDark ? AppColors.offWhite : const Color(0xFF4B5563)),
+                  ? (isDark ? AppColors.offWhite : AppColors.inkLight)
+                  : (isDark
+                      ? AppColors.mutedTextDark
+                      : AppColors.mutedTextLight),
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -293,9 +338,8 @@ class HistoryScreen extends StatelessWidget {
         ? durationService.formatUsageLabel(product)
         : null;
     final discardReasonLabel = !isConsumed && product.discardReason != null
-        ? 'Alasan: ${product.discardReason!.displayName}'
+        ? 'Reason: ${product.discardReason!.displayName}'
         : null;
-    final catColor = _getCategoryColor(product.categoryId);
     final hasImage = product.imagePath != null && product.imagePath!.isNotEmpty;
 
     final badgeBg = isConsumed
@@ -311,26 +355,23 @@ class HistoryScreen extends StatelessWidget {
       child: Material(
         color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(22),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => context.push(AppRouter.productDetailPath(product.id)),
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Row(
               children: [
                 Container(
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: isDark
-                        ? AppColors.subtleDark
-                        : AppColors.subtleLight,
-                    borderRadius: BorderRadius.circular(12),
+                    color: badgeBg,
+                    shape: BoxShape.circle,
                   ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
+                  child: ClipOval(
                     child: hasImage
                         ? Image.file(
                             File(product.imagePath!),
@@ -341,7 +382,7 @@ class HistoryScreen extends StatelessWidget {
                                 Center(
                                   child: Icon(
                                     _getCategoryIcon(context, category?.icon),
-                                    color: catColor,
+                                    color: badgeDot,
                                     size: 20,
                                   ),
                                 ),
@@ -349,7 +390,7 @@ class HistoryScreen extends StatelessWidget {
                         : Center(
                             child: Icon(
                               _getCategoryIcon(context, category?.icon),
-                              color: catColor,
+                              color: badgeDot,
                               size: 20,
                             ),
                           ),
@@ -413,7 +454,7 @@ class HistoryScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        '${category?.name ?? "Other"} · ${isConsumed ? "Habis" : "Dibuang"} pada ${AppDateFormatter.short(completedDate)}',
+                        '${category?.name ?? "Other"} · ${AppDateFormatter.short(completedDate)}',
                         style: TextStyle(
                           fontSize: 12,
                           color: isDark

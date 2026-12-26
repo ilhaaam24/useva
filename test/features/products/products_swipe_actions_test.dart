@@ -75,8 +75,8 @@ void main() {
       await tester.drag(dismissibleFinder, const Offset(-500, 0));
       await tester.pumpAndSettle();
 
-      expect(find.text('Tandai Produk Habis'), findsOneWidget);
-      await tester.tap(find.text('Batal'));
+      expect(find.text('Mark Product as Consumed'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
 
       expect(find.text('Toner Mawar'), findsOneWidget);
@@ -87,7 +87,7 @@ void main() {
       await tester.drag(dismissibleFinder, const Offset(-500, 0));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Tandai Habis').last);
+      await tester.tap(find.text('Mark as Consumed').last);
       await tester.pumpAndSettle();
 
       expect(find.text('Toner Mawar'), findsNothing);

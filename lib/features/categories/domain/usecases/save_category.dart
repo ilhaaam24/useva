@@ -17,7 +17,7 @@ class SaveCategory {
   }) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) {
-      throw ArgumentError('Nama kategori tidak boleh kosong.');
+      throw ArgumentError('Category name cannot be empty.');
     }
 
     final category = Category(

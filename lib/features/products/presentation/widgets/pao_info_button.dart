@@ -8,14 +8,14 @@ class PaoInfoButton extends StatelessWidget {
 
   const PaoInfoButton({
     super.key,
-    this.label = 'Apa itu PAO?',
+    this.label = 'What is PAO?',
   });
 
   static Future<void> showPaoInfoDialog(BuildContext context) async {
     final isApple = PlatformAdaptive.isIOS(context);
-    const title = 'Apa itu PAO?';
+    const title = 'What is PAO?';
     const content =
-        'PAO (Period After Opening) adalah masa ketahanan produk setelah kemasan pertama kali dibuka, biasanya ditandai simbol jar terbuka seperti 6M (6 bulan) atau 12M (12 bulan) pada skincare dan kosmetik.\n\nBerbeda dari tanggal EXP yang berlaku sebelum produk dibuka, batas akhir PAO dihitung dari tanggal produk mulai dibuka ditambah durasi PAO.';
+        'PAO (Period After Opening) is how long a product stays usable after first opening, usually shown as an open-jar symbol like 6M (6 months) or 12M (12 months) on skincare and cosmetics.\n\nUnlike the EXP date, which applies before opening, the PAO deadline is calculated from the opened date plus the PAO duration.';
 
     await showAdaptiveDialog<void>(
       context: context,
@@ -30,7 +30,7 @@ class PaoInfoButton extends StatelessWidget {
             actions: [
               CupertinoDialogAction(
                 onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('Mengerti'),
+                child: const Text('Got it'),
               ),
             ],
           );
@@ -41,7 +41,7 @@ class PaoInfoButton extends StatelessWidget {
           actions: [
             FilledButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Mengerti'),
+              child: const Text('Got it'),
             ),
           ],
         );

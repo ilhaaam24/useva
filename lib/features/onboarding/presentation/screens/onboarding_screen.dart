@@ -46,27 +46,27 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       cupertinoIcon: CupertinoIcons.archivebox,
       accentColor: AppColors.primaryBlue,
       badge: '01 · USEVA',
-      title: 'Ketahui Apa yang Anda Miliki',
+      title: 'Know What You Have',
       description:
-          'Catat produk makanan, skincare, personal care, dan kebutuhan rumah tangga dalam hitungan detik. Seluruh data tersimpan privat secara lokal di perangkat Anda.',
+          'Log daily products in seconds. Stored privately on your device.',
     ),
     _OnboardingSlideData(
       materialIcon: Icons.timelapse_outlined,
       cupertinoIcon: CupertinoIcons.timer,
       accentColor: AppColors.skincareAndBeauty,
       badge: '02 · EXP & PAO',
-      title: 'Pantau EXP dan PAO Tanpa Tertukar',
+      title: 'Track EXP & PAO Separately',
       description:
-          'Tanggal kedaluwarsa kemasan (EXP) dan masa pakai setelah dibuka (PAO seperti 6M atau 12M) dipantau terpisah dengan perhitungan kalender yang akurat.',
+          'Expiration dates (EXP) and period after opening (PAO) calculated accurately.',
     ),
     _OnboardingSlideData(
       materialIcon: Icons.notifications_active_outlined,
       cupertinoIcon: CupertinoIcons.bell,
       accentColor: AppColors.safe,
       badge: '03 · USE FIRST',
-      title: 'Dashboard Prioritas & Pengingat Tepat Waktu',
+      title: 'Priorities & Timely Reminders',
       description:
-          'Lihat produk yang perlu diperhatikan lebih dahulu di dashboard pintar dan dapatkan pengingat lokal sebelum batas EXP atau PAO berakhir.',
+          'See what to use first and receive automatic local reminders.',
     ),
   ];
 
@@ -111,11 +111,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget build(BuildContext context) {
     final isApple = PlatformAdaptive.isIOS(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surfaceColor =
-        isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final subtleColor = isDark ? AppColors.subtleDark : AppColors.subtleLight;
+    final canvasColor = isDark ? AppColors.darkCharcoal : AppColors.offWhite;
     final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final primaryText = isDark ? AppColors.offWhite : AppColors.darkCharcoal;
+    final primaryText = isDark ? AppColors.offWhite : AppColors.inkLight;
     final mutedText =
         isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight;
 
@@ -123,7 +121,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
     return Scaffold(
       key: const Key('onboarding_screen'),
-      backgroundColor: isDark ? AppColors.darkCharcoal : Colors.white,
+      backgroundColor: canvasColor,
       body: SafeArea(
         child: Column(
           children: [
@@ -133,20 +131,36 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Useva',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: primaryText,
-                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(7),
+                        child: Image.asset(
+                          'assets/icons/useva_app_icon.png',
+                          width: 26,
+                          height: 26,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Useva',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: primaryText,
+                        ),
+                      ),
+                    ],
                   ),
                   if (!isLastPage)
                     TextButton(
                       key: const Key('onboarding_skip_button'),
                       onPressed: _isSaving ? null : _completeOnboarding,
                       child: Text(
-                        'Lewati',
+                        'Skip',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
@@ -172,60 +186,54 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 itemBuilder: (context, index) {
                   final slide = _slides[index];
                   return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 28),
+                    padding: const EdgeInsets.symmetric(horizontal: 32),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Container(
-                          width: 112,
-                          height: 112,
+                          width: 68,
+                          height: 68,
                           decoration: BoxDecoration(
-                            color: subtleColor,
-                            borderRadius: BorderRadius.circular(28),
+                            color: slide.accentColor.withValues(
+                              alpha: isDark ? 0.14 : 0.09,
+                            ),
+                            borderRadius: BorderRadius.circular(20),
                           ),
+                          alignment: Alignment.center,
                           child: Icon(
                             isApple ? slide.cupertinoIcon : slide.materialIcon,
-                            size: 52,
+                            size: 30,
                             color: slide.accentColor,
                           ),
                         ),
-                        const SizedBox(height: 28),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: subtleColor,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            slide.badge,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.6,
-                              color: slide.accentColor,
-                            ),
+                        const SizedBox(height: 24),
+                        Text(
+                          slide.badge,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 1.0,
+                            color: slide.accentColor,
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 10),
                         Text(
                           slide.title,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 23,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.3,
                             height: 1.25,
                             color: primaryText,
                           ),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 10),
                         Text(
                           slide.description,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 15,
+                            fontSize: 14.5,
                             height: 1.5,
                             color: mutedText,
                           ),
@@ -240,7 +248,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             // Bottom Indicator & CTA
             Container(
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-              color: surfaceColor,
+              color: canvasColor,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -271,13 +279,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.primaryBlue,
                         foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
+                        shape: const StadiumBorder(),
                       ),
                       onPressed: _isSaving ? null : _nextPage,
                       child: Text(
-                        isLastPage ? 'Mulai Gunakan Useva' : 'Lanjut',
+                        isLastPage ? 'Get Started with Useva' : 'Next',
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,

@@ -98,7 +98,7 @@ void main() {
       cubit.stream,
       emitsInOrder([
         const EditProductLoading(),
-        const EditProductFailure('Produk tidak ditemukan atau telah dihapus.'),
+        const EditProductFailure('Product not found or has been deleted.'),
       ]),
     );
 

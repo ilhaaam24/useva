@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/enums.dart';
+import '../../../../core/services/home_widget_sync_service.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../categories/domain/usecases/get_categories.dart';
 import '../../domain/entities/dashboard_product_item.dart';
@@ -16,6 +17,7 @@ class DashboardCubit extends Cubit<DashboardState> {
   final GetAttentionProducts getAttentionProducts;
   final GetUpcomingProducts getUpcomingProducts;
   final GetCategories getCategories;
+  final HomeWidgetSyncService? homeWidgetSyncService;
 
   StreamSubscription<List<DashboardProductItem>>? _subscription;
   List<DashboardProductItem> _allActiveItems = const [];
@@ -29,6 +31,7 @@ class DashboardCubit extends Cubit<DashboardState> {
     required this.getAttentionProducts,
     required this.getUpcomingProducts,
     required this.getCategories,
+    this.homeWidgetSyncService,
   }) : super(const DashboardLoading());
 
   Future<void> loadDashboard({DateTime? now}) async {
@@ -46,10 +49,13 @@ class DashboardCubit extends Cubit<DashboardState> {
         .listen(
       (items) {
         _allActiveItems = items;
+        if (homeWidgetSyncService != null) {
+          unawaited(homeWidgetSyncService!.syncPriorityProducts(items));
+        }
         _emitComputedState();
       },
       onError: (error) {
-        emit(DashboardError('Gagal memuat dashboard: $error'));
+        emit(DashboardError('Failed to load dashboard: $error'));
       },
     );
   }

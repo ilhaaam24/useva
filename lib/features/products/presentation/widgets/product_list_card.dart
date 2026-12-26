@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -48,285 +49,224 @@ class ProductListCard extends StatelessWidget {
     }
   }
 
-  Color _getCategoryColor(String? categoryId) {
-    switch (categoryId) {
-      case 'cat_food_beverage':
-        return AppColors.foodAndBeverage;
-      case 'cat_skincare_beauty':
-        return AppColors.skincareAndBeauty;
-      case 'cat_household':
-        return AppColors.household;
-      case 'cat_personal_care':
-        return AppColors.personalCare;
-      default:
-        return AppColors.other;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final isApple = PlatformAdaptive.isIOS(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final catColor = _getCategoryColor(product.categoryId);
     final hasImage = product.imagePath != null && product.imagePath!.isNotEmpty;
     final dateStatus = dateCalculationService.getDateStatus(product, now: now);
-    final dateStatusLabel =
-        dateCalculationService.getDateStatusLabel(product, now: now);
-    final paoEndDate =
-        dateCalculationService.calculatePaoEndDateForProduct(product);
+    final dateStatusLabel = dateCalculationService.getDateStatusLabel(
+      product,
+      now: now,
+    );
+    final relevantInfo = dateCalculationService.getRelevantDateInfo(product);
+    final mutedText = isDark
+        ? AppColors.mutedTextDark
+        : AppColors.mutedTextLight;
+
+    final Color avatarBg;
+    final Color avatarIconColor;
+    final Color rightStatusColor;
+    if (dateStatus.isUrgent) {
+      avatarBg = isDark ? const Color(0xFF3A1D22) : const Color(0xFFFFECEB);
+      avatarIconColor = AppColors.expired;
+      rightStatusColor = isDark
+          ? const Color(0xFFFF6961)
+          : const Color(0xFFD70015);
+    } else if (dateStatus.isSoon) {
+      avatarBg = isDark ? const Color(0xFF3A2D18) : const Color(0xFFFFF4E5);
+      avatarIconColor = AppColors.expiringSoon;
+      rightStatusColor = isDark
+          ? const Color(0xFFFFB340)
+          : const Color(0xFFB25000);
+    } else if (product.lifecycleStatus == LifecycleStatus.inUse) {
+      avatarBg = isDark ? const Color(0xFF143222) : const Color(0xFFEAF9EE);
+      avatarIconColor = AppColors.safe;
+      rightStatusColor = isDark
+          ? const Color(0xFF30D158)
+          : const Color(0xFF1E7E34);
+    } else {
+      avatarBg = isDark ? AppColors.subtleDark : AppColors.subtleLight;
+      avatarIconColor = mutedText;
+      rightStatusColor = isDark ? AppColors.offWhite : AppColors.inkLight;
+    }
+
+    final subtitleParts = <String>[
+      if (product.brand != null && product.brand!.isNotEmpty) product.brand!,
+      if (product.storageLocation != null &&
+          product.storageLocation!.isNotEmpty)
+        product.storageLocation!,
+      if (product.quantity != null)
+        '${product.quantity! % 1 == 0 ? product.quantity!.toInt() : product.quantity} ${product.unit ?? "item"}',
+    ];
+    if (subtitleParts.isEmpty && category != null) {
+      subtitleParts.add(category!.name);
+    }
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: Material(
         color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Borderless tonal thumbnail or category icon
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    color:
-                        isDark ? AppColors.subtleDark : AppColors.subtleLight,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: hasImage
-                        ? (enableHero
-                            ? Hero(
-                                tag: 'product_photo_${product.id}',
-                                child: Image.file(
-                                  File(product.imagePath!),
-                                  width: 46,
-                                  height: 46,
-                                  fit: BoxFit.cover,
-                                  key: const Key('product_thumbnail_image'),
-                                  errorBuilder: (context, error, stackTrace) =>
-                                      Center(
-                                    child: Icon(
-                                      _getCategoryIcon(context, category?.icon),
-                                      color: catColor,
-                                      size: 22,
-                                      key: const Key('product_thumbnail_icon'),
-                                    ),
-                                  ),
+                Row(
+                  children: [
+                    // Circular soft-tinted thumbnail / category icon
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: avatarBg,
+                        shape: BoxShape.circle,
+                      ),
+                      child: ClipOval(
+                        child: hasImage
+                            ? (enableHero
+                                  ? Hero(
+                                      tag: 'product_photo_${product.id}',
+                                      child: Image.file(
+                                        File(product.imagePath!),
+                                        width: 40,
+                                        height: 40,
+                                        fit: BoxFit.cover,
+                                        key: const Key(
+                                          'product_thumbnail_image',
+                                        ),
+                                        errorBuilder:
+                                            (context, error, stackTrace) =>
+                                                Center(
+                                                  child: Icon(
+                                                    _getCategoryIcon(
+                                                      context,
+                                                      category?.icon,
+                                                    ),
+                                                    color: avatarIconColor,
+                                                    size: 19,
+                                                    key: const Key(
+                                                      'product_thumbnail_icon',
+                                                    ),
+                                                  ),
+                                                ),
+                                      ),
+                                    )
+                                  : Image.file(
+                                      File(product.imagePath!),
+                                      width: 40,
+                                      height: 40,
+                                      fit: BoxFit.cover,
+                                      key: const Key('product_thumbnail_image'),
+                                      errorBuilder:
+                                          (context, error, stackTrace) =>
+                                              Center(
+                                                child: Icon(
+                                                  _getCategoryIcon(
+                                                    context,
+                                                    category?.icon,
+                                                  ),
+                                                  color: avatarIconColor,
+                                                  size: 19,
+                                                  key: const Key(
+                                                    'product_thumbnail_icon',
+                                                  ),
+                                                ),
+                                              ),
+                                    ))
+                            : Center(
+                                child: Icon(
+                                  _getCategoryIcon(context, category?.icon),
+                                  color: avatarIconColor,
+                                  size: 19,
+                                  key: const Key('product_thumbnail_icon'),
                                 ),
-                              )
-                            : Image.file(
-                                File(product.imagePath!),
-                                width: 46,
-                                height: 46,
-                                fit: BoxFit.cover,
-                                key: const Key('product_thumbnail_image'),
-                                errorBuilder: (context, error, stackTrace) =>
-                                    Center(
-                                  child: Icon(
-                                    _getCategoryIcon(context, category?.icon),
-                                    color: catColor,
-                                    size: 22,
-                                    key: const Key('product_thumbnail_icon'),
-                                  ),
-                                ),
-                              ))
-                        : Center(
-                            child: Icon(
-                              _getCategoryIcon(context, category?.icon),
-                              color: catColor,
-                              size: 22,
-                              key: const Key('product_thumbnail_icon'),
-                            ),
-                          ),
-                  ),
-                ),
-                const SizedBox(width: 14),
+                              ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
 
-                // Product Info & Minimalist Inline Metadata
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
+                    // Left column: Product Name + 1-line metadata
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: Text(
-                              product.name,
+                          Text(
+                            product.name,
+                            style: TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: -0.1,
+                              color: isDark
+                                  ? AppColors.offWhite
+                                  : AppColors.darkCharcoal,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          if (subtitleParts.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              subtitleParts.join(' · '),
                               style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                                color: isDark
-                                    ? AppColors.offWhite
-                                    : AppColors.darkCharcoal,
+                                fontSize: 12,
+                                color: mutedText,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
-                          ),
-                          const SizedBox(width: 8),
-                          _buildStatusBadge(context, product.lifecycleStatus),
-                        ],
-                      ),
-
-                      if (product.brand != null &&
-                          product.brand!.isNotEmpty) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          product.brand!,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: isDark
-                                ? AppColors.mutedTextDark
-                                : AppColors.mutedTextLight,
-                          ),
-                        ),
-                      ],
-
-                      // Urgency Status Pill (only shown when attention is needed)
-                      if (dateStatus.needsAttention) ...[
-                        const SizedBox(height: 8),
-                        _buildDateStatusChip(
-                          context: context,
-                          status: dateStatus,
-                          detailLabel: dateStatusLabel,
-                        ),
-                      ],
-
-                      const SizedBox(height: 8),
-
-                      // Clean Inline Date Metadata (EXP & PAO without box clutter)
-                      Wrap(
-                        spacing: 12,
-                        runSpacing: 4,
-                        children: [
-                          if (product.expiryDate != null)
-                            _buildDateMeta(
-                              context: context,
-                              icon: isApple
-                                  ? CupertinoIcons.calendar
-                                  : Icons.event_busy_outlined,
-                              label:
-                                  'EXP: ${AppDateFormatter.short(product.expiryDate!)}',
-                              color: isDark
-                                  ? AppColors.lightBlue
-                                  : AppColors.primaryBlue,
-                            ),
-                          if (product.paoValue != null)
-                            _buildDateMeta(
-                              context: context,
-                              icon: isApple
-                                  ? CupertinoIcons.timer
-                                  : Icons.timelapse_outlined,
-                              label: paoEndDate != null
-                                  ? 'PAO: ${AppDateFormatter.short(paoEndDate)}'
-                                  : 'PAO: ${product.paoValue}${product.paoUnit?.shortLabel ?? "M"}',
-                              color: AppColors.skincareAndBeauty,
-                            ),
-                          if (product.openedDate != null)
-                            _buildDateMeta(
-                              context: context,
-                              icon: isApple
-                                  ? CupertinoIcons.lock_open
-                                  : Icons.lock_open_outlined,
-                              label:
-                                  'Dibuka: ${AppDateFormatter.short(product.openedDate!)}',
-                              color: isDark
-                                  ? AppColors.mutedTextDark
-                                  : AppColors.mutedTextLight,
-                            ),
-                          if (product.expiryDate == null &&
-                              product.paoValue == null &&
-                              product.openedDate == null)
-                            _buildDateMeta(
-                              context: context,
-                              icon: isApple
-                                  ? CupertinoIcons.calendar
-                                  : Icons.event_note_outlined,
-                              label: 'Tanpa tanggal EXP/PAO',
-                              color: isDark
-                                  ? AppColors.mutedTextDark
-                                  : AppColors.mutedTextLight,
-                            ),
-                        ],
-                      ),
-
-                      // Location & Quantity inline snippet
-                      if ((product.storageLocation != null &&
-                              product.storageLocation!.isNotEmpty) ||
-                          (product.quantity != null)) ...[
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            if (product.storageLocation != null &&
-                                product.storageLocation!.isNotEmpty) ...[
-                              Icon(
-                                isApple
-                                    ? CupertinoIcons.location
-                                    : Icons.location_on_outlined,
-                                size: 12,
-                                color: isDark
-                                    ? AppColors.mutedTextDark
-                                    : AppColors.mutedTextLight,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                product.storageLocation!,
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  color: isDark
-                                      ? AppColors.mutedTextDark
-                                      : AppColors.mutedTextLight,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                            ],
-                            if (product.quantity != null) ...[
-                              Icon(
-                                isApple
-                                    ? CupertinoIcons.cube_box
-                                    : Icons.inventory_outlined,
-                                size: 12,
-                                color: isDark
-                                    ? AppColors.mutedTextDark
-                                    : AppColors.mutedTextLight,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                '${product.quantity! % 1 == 0 ? product.quantity!.toInt() : product.quantity} ${product.unit ?? "item"}',
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  color: isDark
-                                      ? AppColors.mutedTextDark
-                                      : AppColors.mutedTextLight,
-                                ),
-                              ),
-                            ],
                           ],
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(width: 10),
+
+                    // Right column: Concise status + nearest relevant date
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          product.lifecycleStatus.displayName,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: rightStatusColor,
+                          ),
                         ),
+                        if (relevantInfo != null) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            '${relevantInfo.type.displayName}: ${AppDateFormatter.short(relevantInfo.date)}',
+                            style: TextStyle(fontSize: 11.5, color: mutedText),
+                          ),
+                        ] else if (product.paoValue != null) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            'PAO: ${product.paoValue}${product.paoUnit?.shortLabel ?? "M"}',
+                            style: TextStyle(fontSize: 11.5, color: mutedText),
+                          ),
+                        ],
                       ],
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
 
-                if (isApple)
+                // Compact urgency strip only when attention is needed
+                if (dateStatus.needsAttention) ...[
+                  const SizedBox(height: 8),
                   Padding(
-                    padding: const EdgeInsets.only(top: 14, left: 4),
-                    child: Icon(
-                      CupertinoIcons.chevron_right,
-                      size: 14,
-                      color: isDark
-                          ? AppColors.mutedTextDark
-                          : AppColors.mutedTextLight,
+                    padding: const EdgeInsets.only(left: 52),
+                    child: _buildDateStatusChip(
+                      context: context,
+                      status: dateStatus,
+                      detailLabel: dateStatusLabel,
                     ),
                   ),
+                ],
               ],
             ),
           ),
@@ -344,19 +284,19 @@ class ProductListCard extends StatelessWidget {
     final isUrgent = status.isUrgent;
 
     final bgColor = isUrgent
-        ? (isDark ? const Color(0xFF2D1A1E) : const Color(0xFFFEF2F2))
-        : (isDark ? const Color(0xFF2D2417) : const Color(0xFFFFFBEB));
+        ? (isDark ? const Color(0xFF3A1D22) : const Color(0xFFFFECEB))
+        : (isDark ? const Color(0xFF3A2D18) : const Color(0xFFFFF4E5));
     final dotColor = isUrgent ? AppColors.expired : AppColors.expiringSoon;
     final textColor = isUrgent
-        ? (isDark ? const Color(0xFFFCA5A5) : const Color(0xFFB91C1C))
-        : (isDark ? const Color(0xFFFDE68A) : const Color(0xFF92400E));
+        ? (isDark ? const Color(0xFFFF6961) : const Color(0xFFD70015))
+        : (isDark ? const Color(0xFFFFB340) : const Color(0xFFB25000));
 
     return Container(
       key: const Key('product_date_status_badge'),
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -364,10 +304,7 @@ class ProductListCard extends StatelessWidget {
           Container(
             width: 6,
             height: 6,
-            decoration: BoxDecoration(
-              color: dotColor,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
           ),
           const SizedBox(width: 6),
           Flexible(
@@ -384,73 +321,6 @@ class ProductListCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildStatusBadge(BuildContext context, LifecycleStatus status) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isStored = status == LifecycleStatus.stored;
-    final dotColor = isStored ? const Color(0xFF9CA3AF) : AppColors.safe;
-    final bgColor = isStored
-        ? (isDark ? AppColors.subtleDark : AppColors.subtleLight)
-        : (isDark ? const Color(0xFF142921) : const Color(0xFFECFDF5));
-    final textColor = isDark
-        ? (isStored ? const Color(0xFFD1D5DB) : const Color(0xFF6EE7B7))
-        : (isStored ? const Color(0xFF374151) : const Color(0xFF065F46));
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 5.5,
-            height: 5.5,
-            decoration: BoxDecoration(
-              color: dotColor,
-              shape: BoxShape.circle,
-            ),
-          ),
-          const SizedBox(width: 5),
-          Text(
-            status.displayName,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: textColor,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDateMeta({
-    required BuildContext context,
-    required IconData icon,
-    required String label,
-    required Color color,
-  }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 12.5, color: color),
-        const SizedBox(width: 4),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 11.5,
-            fontWeight: FontWeight.w500,
-            color: isDark ? AppColors.offWhite : const Color(0xFF374151),
-          ),
-        ),
-      ],
     );
   }
 }

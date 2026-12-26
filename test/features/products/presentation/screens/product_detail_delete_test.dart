@@ -74,29 +74,29 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify detail screen content
-    expect(find.text('Detail Produk'), findsOneWidget);
+    expect(find.text('Product Details'), findsOneWidget);
     expect(find.text('Susu UHT'), findsOneWidget);
 
-    // Tap Hapus Produk button
-    final deleteButton = find.widgetWithText(OutlinedButton, 'Hapus Produk');
+    // Tap Delete Product button
+    final deleteButton = find.widgetWithText(OutlinedButton, 'Delete Product');
     expect(deleteButton, findsOneWidget);
     await tester.tap(deleteButton);
     await tester.pumpAndSettle();
 
     // Verify confirmation dialog
-    expect(find.text('Apakah Anda yakin ingin menghapus produk "Susu UHT"? Data yang dihapus tidak dapat dikembalikan.'), findsOneWidget);
-    expect(find.text('Batal'), findsOneWidget);
-    expect(find.text('Hapus'), findsOneWidget);
+    expect(find.text('Are you sure you want to delete "Susu UHT"? This action cannot be undone.'), findsOneWidget);
+    expect(find.text('Cancel'), findsOneWidget);
+    expect(find.text('Delete'), findsOneWidget);
 
-    // Tap Batal first
-    await tester.tap(find.text('Batal'));
+    // Tap Cancel first
+    await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     verifyNever(() => mockDeleteProduct('prod_del_1'));
 
-    // Tap Hapus Produk button again and confirm
+    // Tap Delete Product button again and confirm
     await tester.tap(deleteButton);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Hapus'));
+    await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
 
     verify(() => mockDeleteProduct('prod_del_1')).called(1);

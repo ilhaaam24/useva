@@ -1,7 +1,10 @@
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:useva/core/constants/enums.dart';
+import 'package:useva/core/database/app_database.dart';
+import 'package:useva/core/di/injection_container.dart' as di;
 import 'package:useva/core/di/injection_container.dart';
 import 'package:useva/core/services/notification_service.dart';
 import 'package:useva/features/reminders/domain/services/reminder_service.dart';
@@ -10,6 +13,7 @@ import 'package:useva/features/settings/domain/repositories/settings_repository.
 import 'package:useva/features/settings/presentation/bloc/settings_cubit.dart';
 import 'package:useva/features/settings/presentation/bloc/theme_cubit.dart';
 import 'package:useva/features/settings/presentation/screens/settings_screen.dart';
+import 'package:useva/main.dart';
 
 class MockSettingsRepository extends Mock implements SettingsRepository {}
 class MockNotificationService extends Mock implements NotificationService {}
@@ -63,8 +67,8 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Aktifkan Pengingat Lokal'), findsOneWidget);
-    expect(find.text('H-7, H-3, H-1, H-0'), findsOneWidget);
+    expect(find.text('Enable Local Reminders'), findsOneWidget);
+    expect(find.text('D-7, D-3, D-1, D-0'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('notifications_toggle_switch')));
     await tester.pumpAndSettle();
@@ -94,7 +98,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('permission_denied_banner')), findsOneWidget);
-    expect(find.text('Izin Notifikasi Tidak Aktif'), findsOneWidget);
+    expect(find.text('Notification Permission Disabled'), findsOneWidget);
     verifyNever(() => mockReminderService.rescheduleAllActiveProducts());
   });
 
@@ -126,7 +130,7 @@ void main() {
     // Toggle H-14 custom offset ON (Task 14.1)
     await tester.tap(find.byKey(const Key('offset_chip_14')));
     await tester.pumpAndSettle();
-    expect(find.text('H-14, H-7, H-3, H-1, H-0'), findsOneWidget);
+    expect(find.text('D-14, D-7, D-3, D-1, D-0'), findsOneWidget);
     verify(
       () => mockSettingsRepository.saveSettings(
         const AppSettings(
@@ -185,6 +189,94 @@ void main() {
     expect(find.byKey(const Key('manage_categories_tile')), findsOneWidget);
     expect(find.byKey(const Key('export_backup_button')), findsOneWidget);
     expect(find.byKey(const Key('import_backup_button')), findsOneWidget);
+  });
+
+  testWidgets('tapping Kirim Notifikasi Tes fires instant notification',
+      (tester) async {
+    when(() => mockSettingsRepository.getSettings())
+        .thenAnswer((_) async => const AppSettings(notificationsEnabled: true));
+    when(() => mockNotificationService.requestPermissions())
+        .thenAnswer((_) async => true);
+    when(
+      () => mockNotificationService.showInstantNotification(
+        id: any(named: 'id'),
+        title: any(named: 'title'),
+        body: any(named: 'body'),
+        payload: any(named: 'payload'),
+      ),
+    ).thenAnswer((_) async {});
+
+    await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('test_notification_tile')));
+    await tester.pumpAndSettle();
+
+    verify(
+      () => mockNotificationService.showInstantNotification(
+        id: 999999,
+        title: 'Useva Reminders Active',
+        body: 'Notifications are working properly on your device.',
+      ),
+    ).called(1);
+    expect(find.text('Test notification sent.'), findsOneWidget);
+  });
+
+  testWidgets(
+      'End-to-end theme switching updates UsevaApp MaterialApp themeMode and brightness',
+      (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await di.sl.reset();
+    final testDb = AppDatabase(NativeDatabase.memory());
+    di.sl.registerLazySingleton<AppDatabase>(() => testDb);
+    await di.init();
+    addTearDown(() async {
+      await testDb.close();
+      await di.sl.reset();
+    });
+
+    await tester.pumpWidget(const UsevaApp());
+    await tester.pumpAndSettle();
+
+    // Navigate to Settings tab
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+
+    // Switch to Dark mode
+    await tester.tap(find.byKey(const Key('theme_mode_dark')));
+    await tester.pumpAndSettle();
+
+    final darkApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(darkApp.themeMode, equals(ThemeMode.dark));
+    final settingsCtxDark = tester.element(find.byType(SettingsScreen));
+    expect(Theme.of(settingsCtxDark).brightness, equals(Brightness.dark));
+
+    // Switch to Light mode
+    await tester.tap(find.byKey(const Key('theme_mode_light')));
+    await tester.pumpAndSettle();
+
+    final lightApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(lightApp.themeMode, equals(ThemeMode.light));
+    final settingsCtxLight = tester.element(find.byType(SettingsScreen));
+    expect(Theme.of(settingsCtxLight).brightness, equals(Brightness.light));
+
+    // Switch back to System mode
+    await tester.tap(find.byKey(const Key('theme_mode_system')));
+    await tester.pumpAndSettle();
+
+    final systemApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(systemApp.themeMode, equals(ThemeMode.system));
+
+    // Cleanly unmount Drift streams
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump();
   });
 }
 

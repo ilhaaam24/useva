@@ -53,7 +53,7 @@ void main() {
 
     expect(cubit.state, isA<AddProductFailure>());
     expect((cubit.state as AddProductFailure).message,
-        contains('Nama produk tidak boleh kosong'));
+        contains('Product name cannot be empty.'));
   });
 
   test('emits AddProductFailure when category is empty', () async {
@@ -64,7 +64,7 @@ void main() {
 
     expect(cubit.state, isA<AddProductFailure>());
     expect((cubit.state as AddProductFailure).message,
-        contains('Kategori produk harus dipilih'));
+        contains('Please select a product category.'));
   });
 
   test('emits AddProductFailure when expiryDate is before purchaseDate',
@@ -81,7 +81,7 @@ void main() {
 
     expect(cubit.state, isA<AddProductFailure>());
     expect((cubit.state as AddProductFailure).message,
-        contains('Tanggal EXP tidak boleh sebelum tanggal pembelian'));
+        contains('Expiry date cannot be before purchase date.'));
   });
 
   test('emits AddProductFailure when openedDate is before purchaseDate',
@@ -98,7 +98,7 @@ void main() {
 
     expect(cubit.state, isA<AddProductFailure>());
     expect((cubit.state as AddProductFailure).message,
-        contains('Tanggal dibuka tidak boleh sebelum tanggal pembelian'));
+        contains('Opened date cannot be before purchase date.'));
   });
 
   test('emits AddProductFailure when paoValue <= 0', () async {
@@ -110,7 +110,7 @@ void main() {
 
     expect(cubit.state, isA<AddProductFailure>());
     expect((cubit.state as AddProductFailure).message,
-        contains('Durasi PAO harus lebih dari 0'));
+        contains('PAO duration must be greater than 0.'));
   });
 
   test('emits [AddProductLoading, AddProductSuccess] on valid submission',

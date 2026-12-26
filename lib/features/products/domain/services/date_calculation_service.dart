@@ -121,24 +121,24 @@ class DateCalculationService {
     }
   }
 
-  /// Returns a clear Indonesian explanation label for the product's date status.
-  /// Examples: "EXP dalam 3 hari", "PAO berakhir hari ini", "Tanggal EXP telah terlewati".
+  /// Returns a clear English explanation label for the product's date status.
+  /// Examples: "EXP in 3 days", "PAO ends today", "EXP date has passed".
   String getDateStatusLabel(Product product, {DateTime? now}) {
     final relevant = getRelevantDateInfo(product);
     if (relevant == null) {
-      return 'Tanggal belum dicatat';
+      return 'No date recorded';
     }
 
     final diff = daysUntil(relevant.date, now: now);
 
     if (relevant.type == ReminderDateType.expiry) {
-      if (diff < 0) return 'Tanggal EXP telah terlewati';
-      if (diff == 0) return 'EXP berakhir hari ini';
-      return 'EXP dalam $diff hari';
+      if (diff < 0) return 'EXP date has passed';
+      if (diff == 0) return 'EXP ends today';
+      return 'EXP in $diff ${diff == 1 ? 'day' : 'days'}';
     } else {
-      if (diff < 0) return 'Masa PAO telah berakhir';
-      if (diff == 0) return 'PAO berakhir hari ini';
-      return 'PAO berakhir dalam $diff hari';
+      if (diff < 0) return 'PAO period has ended';
+      if (diff == 0) return 'PAO ends today';
+      return 'PAO ends in $diff ${diff == 1 ? 'day' : 'days'}';
     }
   }
 

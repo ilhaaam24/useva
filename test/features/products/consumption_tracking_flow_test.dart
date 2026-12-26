@@ -90,7 +90,7 @@ void main() {
         find.byKey(const Key('lifecycle_timeline_widget')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Jumlah berkurang 2 pcs (sisa 3 pcs)'), findsOneWidget);
+      expect(find.text('Quantity decreased by 2 pcs (3 pcs remaining)'), findsOneWidget);
 
       // 3. Mark Masker Sheet Aloe as Consumed -> verify usage duration shown
       await tester.ensureVisible(
@@ -99,12 +99,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('mark_as_consumed_button')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Tandai Habis').last);
+      await tester.tap(find.text('Mark as Consumed').last);
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('detail_usage_duration')), findsOneWidget);
       expect(
-        find.text('Durasi pakai: 1 bulan 15 hari (sejak dibuka)'),
+        find.text('Usage duration: 1 month 15 days (since opened)'),
         findsOneWidget,
       );
 
@@ -118,11 +118,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('discard_reason_expired')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Buang Produk').last);
+      await tester.tap(find.text('Discard Product').last);
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('detail_discard_reason')), findsOneWidget);
-      expect(find.text('Alasan dibuang: Kedaluwarsa'), findsOneWidget);
+      expect(find.text('Discard reason: Expired'), findsOneWidget);
 
       // 5. Go back & open History tab -> verify both duration and discard reason displayed
       await tester.pageBack();
@@ -135,14 +135,14 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.text('Durasi pakai: 1 bulan 15 hari (sejak dibuka)'),
+        find.text('Usage duration: 1 month 15 days (since opened)'),
         findsOneWidget,
       );
       expect(
         find.byKey(Key('history_discard_reason_${p2.id}')),
         findsOneWidget,
       );
-      expect(find.text('Alasan: Kedaluwarsa'), findsOneWidget);
+      expect(find.text('Reason: Expired'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 4));

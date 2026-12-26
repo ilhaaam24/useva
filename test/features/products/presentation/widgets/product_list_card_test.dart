@@ -16,8 +16,9 @@ void main() {
 
   final referenceNow = DateTime(2026, 11, 20);
 
-  testWidgets('displays category icon when imagePath is null or empty',
-      (tester) async {
+  testWidgets('displays category icon when imagePath is null or empty', (
+    tester,
+  ) async {
     final productWithoutImage = Product(
       id: 'p1',
       name: 'Moisturizer',
@@ -46,8 +47,9 @@ void main() {
     expect(find.text('Moisturizer'), findsOneWidget);
   });
 
-  testWidgets('attempts to display Image.file when imagePath is present',
-      (tester) async {
+  testWidgets('attempts to display Image.file when imagePath is present', (
+    tester,
+  ) async {
     final productWithImage = Product(
       id: 'p2',
       name: 'Sunscreen',
@@ -75,8 +77,9 @@ void main() {
     expect(find.text('Sunscreen'), findsOneWidget);
   });
 
-  testWidgets('displays Expired status badge when expiryDate has passed',
-      (tester) async {
+  testWidgets('displays Expired status badge when expiryDate has passed', (
+    tester,
+  ) async {
     final expiredProduct = Product(
       id: 'p3',
       name: 'Expired Milk',
@@ -111,8 +114,9 @@ void main() {
     );
   });
 
-  testWidgets('displays Expiring Soon badge when expiryDate is within 7 days',
-      (tester) async {
+  testWidgets('displays Expiring Soon badge when expiryDate is within 7 days', (
+    tester,
+  ) async {
     final soonProduct = Product(
       id: 'p4',
       name: 'Yogurt',
@@ -138,11 +142,12 @@ void main() {
 
     expect(find.byKey(const Key('product_date_status_badge')), findsOneWidget);
     expect(find.textContaining('Expiring Soon'), findsOneWidget);
-    expect(find.textContaining('EXP dalam 3 hari'), findsOneWidget);
+    expect(find.textContaining('EXP in 3 days'), findsOneWidget);
   });
 
-  testWidgets('displays PAO Ending badge when PAO end date is within 7 days',
-      (tester) async {
+  testWidgets('displays PAO Ending badge when PAO end date is within 7 days', (
+    tester,
+  ) async {
     final paoSoonProduct = Product(
       id: 'p5',
       name: 'Retinol Serum',
@@ -170,6 +175,6 @@ void main() {
 
     expect(find.byKey(const Key('product_date_status_badge')), findsOneWidget);
     expect(find.textContaining('PAO Ending'), findsOneWidget);
-    expect(find.textContaining('PAO berakhir dalam 4 hari'), findsOneWidget);
+    expect(find.textContaining('PAO ends in 4 days'), findsOneWidget);
   });
 }

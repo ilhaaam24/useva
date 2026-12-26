@@ -65,7 +65,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('history_empty_state')), findsOneWidget);
-    expect(find.text('Belum Ada Riwayat Produk'), findsOneWidget);
+    expect(find.text('No Product History Yet'), findsOneWidget);
   });
 
   testWidgets('renders consumed and discarded products and filters by segment',

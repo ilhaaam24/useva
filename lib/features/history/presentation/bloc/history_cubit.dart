@@ -38,7 +38,7 @@ class HistoryCubit extends Cubit<HistoryState> {
         _emitComputedState();
       },
       onError: (error) {
-        emit(HistoryError('Gagal memuat riwayat produk: $error'));
+        emit(HistoryError('Failed to load product history: $error'));
       },
     );
   }

@@ -40,19 +40,19 @@ class AddProductCubit extends Cubit<AddProductState> {
   }) async {
     final trimmedName = name.trim();
     if (trimmedName.isEmpty) {
-      emit(const AddProductFailure('Nama produk tidak boleh kosong.'));
+      emit(const AddProductFailure('Product name cannot be empty.'));
       return;
     }
 
     if (categoryId.trim().isEmpty) {
-      emit(const AddProductFailure('Kategori produk harus dipilih.'));
+      emit(const AddProductFailure('Please select a product category.'));
       return;
     }
 
     if (purchaseDate != null && expiryDate != null) {
       if (expiryDate.isBefore(purchaseDate)) {
         emit(const AddProductFailure(
-            'Tanggal EXP tidak boleh sebelum tanggal pembelian.'));
+            'Expiry date cannot be before purchase date.'));
         return;
       }
     }
@@ -60,13 +60,13 @@ class AddProductCubit extends Cubit<AddProductState> {
     if (purchaseDate != null && openedDate != null) {
       if (openedDate.isBefore(purchaseDate)) {
         emit(const AddProductFailure(
-            'Tanggal dibuka tidak boleh sebelum tanggal pembelian.'));
+            'Opened date cannot be before purchase date.'));
         return;
       }
     }
 
     if (paoValue != null && paoValue <= 0) {
-      emit(const AddProductFailure('Durasi PAO harus lebih dari 0.'));
+      emit(const AddProductFailure('PAO duration must be greater than 0.'));
       return;
     }
 
@@ -110,7 +110,7 @@ class AddProductCubit extends Cubit<AddProductState> {
               productId: product.id,
               eventType: EventType.created,
               eventDate: now,
-              note: 'Produk ditambahkan',
+              note: 'Product added',
             ),
           );
         } catch (_) {}
@@ -124,7 +124,7 @@ class AddProductCubit extends Cubit<AddProductState> {
 
       emit(AddProductSuccess(product));
     } catch (e) {
-      emit(AddProductFailure('Gagal menyimpan produk: ${e.toString()}'));
+      emit(AddProductFailure('Failed to save product: ${e.toString()}'));
     }
   }
 

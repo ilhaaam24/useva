@@ -55,34 +55,23 @@ class _DashboardUpcomingSectionState extends State<DashboardUpcomingSection> {
             child: Row(
               children: [
                 Text(
-                  'Dalam 7 Hari',
+                  'Within 7 Days',
                   style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.1,
                     color: isDark ? AppColors.offWhite : AppColors.darkCharcoal,
                   ),
                 ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
+                const SizedBox(width: 6),
+                Text(
+                  '${widget.items.length}',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
                     color: isDark
-                        ? const Color(0xFF2D2417)
-                        : const Color(0xFFFFFBEB),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    '${widget.items.length}',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: isDark
-                          ? const Color(0xFFFDE68A)
-                          : const Color(0xFF92400E),
-                    ),
+                        ? AppColors.mutedTextDark
+                        : AppColors.mutedTextLight,
                   ),
                 ),
                 const Spacer(),

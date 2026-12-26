@@ -55,7 +55,7 @@ class ShoppingListCubit extends Cubit<ShoppingListState> {
         }
       },
       onError: (error) {
-        emit(ShoppingListError('Gagal memuat daftar belanja: $error'));
+        emit(ShoppingListError('Failed to load shopping list: $error'));
       },
     );
   }
@@ -76,7 +76,7 @@ class ShoppingListCubit extends Cubit<ShoppingListState> {
         unit: unit,
       );
     } catch (e) {
-      emit(ShoppingListError('Gagal menambah item belanja: $e'));
+      emit(ShoppingListError('Failed to add shopping item: $e'));
     }
   }
 
@@ -84,7 +84,7 @@ class ShoppingListCubit extends Cubit<ShoppingListState> {
     try {
       await toggleShoppingItem(item);
     } catch (e) {
-      emit(ShoppingListError('Gagal memperbarui status item: $e'));
+      emit(ShoppingListError('Failed to update item status: $e'));
     }
   }
 
@@ -92,7 +92,7 @@ class ShoppingListCubit extends Cubit<ShoppingListState> {
     try {
       await removeShoppingItem(id);
     } catch (e) {
-      emit(ShoppingListError('Gagal menghapus item belanja: $e'));
+      emit(ShoppingListError('Failed to delete shopping item: $e'));
     }
   }
 

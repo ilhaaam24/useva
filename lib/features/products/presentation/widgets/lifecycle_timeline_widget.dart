@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/constants/enums.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/ios_surface.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/entities/product_event.dart';
 
@@ -29,7 +30,7 @@ class LifecycleTimelineWidget extends StatelessWidget {
         productId: product.id,
         eventType: EventType.created,
         eventDate: product.createdAt,
-        note: 'Produk ditambahkan',
+        note: 'Product added',
       ),
     ];
 
@@ -40,7 +41,7 @@ class LifecycleTimelineWidget extends StatelessWidget {
           productId: product.id,
           eventType: EventType.opened,
           eventDate: product.openedDate!,
-          note: 'Produk mulai dibuka',
+          note: 'Product opened',
         ),
       );
     }
@@ -51,7 +52,7 @@ class LifecycleTimelineWidget extends StatelessWidget {
           productId: product.id,
           eventType: EventType.consumed,
           eventDate: product.consumedAt!,
-          note: 'Produk selesai digunakan (habis)',
+          note: 'Product finished (consumed)',
         ),
       );
     }
@@ -62,7 +63,7 @@ class LifecycleTimelineWidget extends StatelessWidget {
           productId: product.id,
           eventType: EventType.discarded,
           eventDate: product.discardedAt!,
-          note: 'Produk dibuang',
+          note: 'Product discarded',
         ),
       );
     }
@@ -90,9 +91,8 @@ class LifecycleTimelineWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final surfaceColor = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
     final mutedText = isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight;
-    final primaryText = isDark ? AppColors.offWhite : AppColors.darkCharcoal;
+    final primaryText = isDark ? AppColors.offWhite : AppColors.inkLight;
     final dateTimeFormatter = DateFormat('dd MMM yyyy, HH:mm');
 
     final timelineEvents = _buildEffectiveEvents();
@@ -100,10 +100,7 @@ class LifecycleTimelineWidget extends StatelessWidget {
     return Container(
       key: const Key('lifecycle_timeline_widget'),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: surfaceColor,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      decoration: IosSurface.cardDecoration(context, radius: 22),
       child: Column(
         children: List.generate(timelineEvents.length, (index) {
           final event = timelineEvents[index];

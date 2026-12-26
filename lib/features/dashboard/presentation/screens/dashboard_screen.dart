@@ -7,6 +7,7 @@ import '../../../../core/di/injection_container.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/platform_adaptive.dart';
+import '../../../../core/widgets/ios_surface.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../bloc/dashboard_cubit.dart';
 import '../bloc/dashboard_state.dart';
@@ -29,47 +30,70 @@ class DashboardScreen extends StatelessWidget {
       create: (_) => sl<DashboardCubit>()..loadDashboard(now: now),
       child: Scaffold(
         appBar: AppBar(
-          centerTitle: isApple,
-          title: const Text(
-            'Useva',
-            style: TextStyle(fontWeight: FontWeight.bold),
+          centerTitle: false,
+          title: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.asset(
+                  'assets/icons/useva_app_icon.png',
+                  width: 28,
+                  height: 28,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
+              ),
+              const SizedBox(width: 9),
+              const Text(
+                'Useva',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.5,
+                ),
+              ),
+            ],
           ),
           actions: [
-            IconButton(
+            IosHeaderAction(
               key: const Key('dashboard_calendar_button'),
-              tooltip: 'Kalender EXP & PAO',
+              tooltip: 'EXP & PAO Calendar',
+              icon: isApple
+                  ? CupertinoIcons.calendar
+                  : Icons.calendar_month_outlined,
               onPressed: () => context.push(AppRouter.calendar),
-              icon: Icon(
-                isApple
-                    ? CupertinoIcons.calendar
-                    : Icons.calendar_month_outlined,
-                size: 22,
-              ),
             ),
             if (isApple)
-              CupertinoButton(
+              IosHeaderAction(
                 key: const Key('dashboard_add_button'),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                tooltip: 'Add Product',
+                icon: CupertinoIcons.plus,
+                isProminent: true,
                 onPressed: () => context.push(AppRouter.addProduct),
-                child: const Icon(CupertinoIcons.plus, size: 22),
               ),
+            const SizedBox(width: 12),
           ],
         ),
         floatingActionButton: isApple
             ? null
-            : FloatingActionButton.extended(
-                key: const Key('dashboard_add_button'),
-                heroTag: 'dashboard_add_fab',
-                onPressed: () => context.push(AppRouter.addProduct),
-                icon: const Icon(Icons.add),
-                label: const Text('Tambah Produk'),
+            : BlocSelector<DashboardCubit, DashboardState, bool>(
+                selector: (state) => state is DashboardLoaded,
+                builder: (context, showFab) {
+                  if (!showFab) return const SizedBox.shrink();
+                  return FloatingActionButton.extended(
+                    key: const Key('dashboard_add_button'),
+                    heroTag: 'dashboard_add_fab',
+                    onPressed: () => context.push(AppRouter.addProduct),
+                    icon: const Icon(Icons.add),
+                    label: const Text('Add Product'),
+                  );
+                },
               ),
         body: BlocBuilder<DashboardCubit, DashboardState>(
           builder: (context, state) {
             if (state is DashboardLoading) {
-              return const Center(
-                child: CircularProgressIndicator.adaptive(),
-              );
+              return const Center(child: CircularProgressIndicator.adaptive());
             }
 
             if (state is DashboardError) {
@@ -88,10 +112,8 @@ class DashboardScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'Gagal memuat dashboard',
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleMedium
+                        'Failed to load dashboard',
+                        style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 6),
@@ -112,7 +134,7 @@ class DashboardScreen extends StatelessWidget {
                         icon: Icon(
                           isApple ? CupertinoIcons.refresh : Icons.refresh,
                         ),
-                        label: const Text('Muat Ulang'),
+                        label: const Text('Reload'),
                       ),
                     ],
                   ),
@@ -121,7 +143,11 @@ class DashboardScreen extends StatelessWidget {
             }
 
             if (state is DashboardEmpty) {
-              return _buildEmptyState(context, isApple: isApple, isDark: isDark);
+              return _buildEmptyState(
+                context,
+                isApple: isApple,
+                isDark: isDark,
+              );
             }
 
             if (state is DashboardLoaded) {
@@ -137,12 +163,7 @@ class DashboardScreen extends StatelessWidget {
                 onRefresh: () =>
                     context.read<DashboardCubit>().loadDashboard(now: now),
                 child: ListView(
-                  padding: EdgeInsets.fromLTRB(
-                    16,
-                    12,
-                    16,
-                    isApple ? 104 : 96,
-                  ),
+                  padding: EdgeInsets.fromLTRB(16, 12, 16, isApple ? 104 : 96),
                   children: [
                     // Interactive Summary Card with Freshness Bar & Tappable Filters
                     DashboardSummaryCard(
@@ -185,10 +206,7 @@ class DashboardScreen extends StatelessWidget {
                       layoutBuilder: (currentChild, previousChildren) {
                         return Stack(
                           alignment: Alignment.topCenter,
-                          children: [
-                            ...previousChildren,
-                            ?currentChild,
-                          ],
+                          children: [...previousChildren, ?currentChild],
                         );
                       },
                       child: KeyedSubtree(
@@ -212,8 +230,9 @@ class DashboardScreen extends StatelessWidget {
                                 DashboardAttentionSection(
                                   items: state.attentionProducts,
                                   categoriesMap: categoriesMap,
-                                  onProductTap: (id) => context
-                                      .push(AppRouter.productDetailPath(id)),
+                                  onProductTap: (id) => context.push(
+                                    AppRouter.productDetailPath(id),
+                                  ),
                                 ),
                                 const SizedBox(height: 16),
                               ],
@@ -223,8 +242,9 @@ class DashboardScreen extends StatelessWidget {
                                 DashboardUpcomingSection(
                                   items: state.upcomingProducts,
                                   categoriesMap: categoriesMap,
-                                  onProductTap: (id) => context
-                                      .push(AppRouter.productDetailPath(id)),
+                                  onProductTap: (id) => context.push(
+                                    AppRouter.productDetailPath(id),
+                                  ),
                                 ),
                                 const SizedBox(height: 16),
                               ],
@@ -244,8 +264,9 @@ class DashboardScreen extends StatelessWidget {
                                 DashboardRecentSection(
                                   items: state.recentProducts,
                                   categoriesMap: categoriesMap,
-                                  onProductTap: (id) => context
-                                      .push(AppRouter.productDetailPath(id)),
+                                  onProductTap: (id) => context.push(
+                                    AppRouter.productDetailPath(id),
+                                  ),
                                 ),
                                 const SizedBox(height: 14),
                               ],
@@ -278,62 +299,59 @@ class DashboardScreen extends StatelessWidget {
     required bool isApple,
     required bool isDark,
   }) {
+    final mutedColor =
+        isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight;
+
     return Center(
       key: const Key('dashboard_empty_state'),
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(22),
+              width: 56,
+              height: 56,
               decoration: BoxDecoration(
                 color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 isApple
-                    ? CupertinoIcons.sparkles
+                    ? CupertinoIcons.archivebox
                     : Icons.inventory_2_outlined,
-                size: 48,
-                color: isDark ? AppColors.lightBlue : AppColors.primaryBlue,
+                size: 26,
+                color: mutedColor,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'No Active Products Yet',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.3,
               ),
             ),
             const SizedBox(height: 20),
-            Text(
-              'Belum Ada Produk Aktif',
-              style: Theme.of(context)
-                  .textTheme
-                  .titleLarge
-                  ?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Tambahkan produk pertama Anda untuk memantau tanggal EXP, PAO, dan prioritas pemakaian.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                color: isDark
-                    ? AppColors.mutedTextDark
-                    : AppColors.mutedTextLight,
-              ),
-            ),
-            const SizedBox(height: 24),
             FilledButton.icon(
               key: const Key('dashboard_empty_add_button'),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.primaryBlue,
                 foregroundColor: Colors.white,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 22,
+                  vertical: 12,
                 ),
+                shape: const StadiumBorder(),
               ),
               onPressed: () => context.push(AppRouter.addProduct),
-              icon: Icon(isApple ? CupertinoIcons.plus : Icons.add),
+              icon: Icon(isApple ? CupertinoIcons.plus : Icons.add, size: 18),
               label: const Text(
-                'Tambah Produk Pertama',
+                'Add Product',
                 style: TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
@@ -363,28 +381,28 @@ class DashboardScreen extends StatelessWidget {
               : selectedCategoryId == category!.id;
 
           return ChoiceChip(
-            label: Text(isAll ? 'Semua' : category!.name),
+            label: Text(isAll ? 'All' : category!.name),
             selected: isSelected,
             showCheckmark: false,
-            backgroundColor:
-                isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
-            selectedColor:
-                isDark ? AppColors.primaryBlue : AppColors.darkCharcoal,
+            backgroundColor: isDark
+                ? AppColors.surfaceDark
+                : AppColors.surfaceLight,
+            selectedColor: isDark
+                ? AppColors.lightBlue
+                : AppColors.inkLight,
             side: BorderSide.none,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
+            shape: const StadiumBorder(),
             labelStyle: TextStyle(
               fontSize: 13,
               fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
               color: isSelected
                   ? Colors.white
-                  : (isDark ? AppColors.offWhite : const Color(0xFF4B5563)),
+                  : (isDark ? AppColors.offWhite : AppColors.inkLight),
             ),
             onSelected: (_) {
               context.read<DashboardCubit>().selectCategory(
-                    isAll ? null : (isSelected ? null : category!.id),
-                  );
+                isAll ? null : (isSelected ? null : category!.id),
+              );
             },
           );
         },
@@ -409,9 +427,7 @@ class DashboardScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: isDark
-                  ? const Color(0xFF142921)
-                  : const Color(0xFFECFDF5),
+              color: isDark ? const Color(0xFF142921) : const Color(0xFFECFDF5),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
@@ -428,17 +444,16 @@ class DashboardScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Tidak Ada Tanggal Mendesak',
+                  'All Safe',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color:
-                        isDark ? AppColors.offWhite : AppColors.darkCharcoal,
+                    color: isDark ? AppColors.offWhite : AppColors.darkCharcoal,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Belum ada produk yang melewati batas atau berakhir dalam 7 hari ke depan.',
+                  'Nothing expiring within 7 days.',
                   style: TextStyle(
                     fontSize: 12,
                     color: isDark
@@ -482,7 +497,7 @@ class DashboardScreen extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Use First adalah pengingat, bukan pernyataan keamanan produk. Selalu periksa kondisi fisik produk dan ikuti petunjuk penyimpanan kemasan.',
+              'Use First is a reminder, not a product safety guarantee.',
               style: TextStyle(
                 fontSize: 12,
                 height: 1.4,
@@ -513,14 +528,16 @@ class DashboardScreen extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            isApple ? CupertinoIcons.slider_horizontal_3 : Icons.filter_alt_outlined,
+            isApple
+                ? CupertinoIcons.slider_horizontal_3
+                : Icons.filter_alt_outlined,
             size: 16,
             color: isDark ? AppColors.lightBlue : AppColors.primaryBlue,
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'Menampilkan: ${filter.displayLabel}',
+              'Showing: ${filter.displayLabel}',
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
@@ -531,9 +548,9 @@ class DashboardScreen extends StatelessWidget {
           InkWell(
             key: const Key('dashboard_clear_metric_filter_button'),
             borderRadius: BorderRadius.circular(6),
-            onTap: () => context
-                .read<DashboardCubit>()
-                .selectMetricFilter(DashboardMetricFilter.all),
+            onTap: () => context.read<DashboardCubit>().selectMetricFilter(
+              DashboardMetricFilter.all,
+            ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               child: Text(
@@ -557,8 +574,8 @@ class DashboardScreen extends StatelessWidget {
     required bool isDark,
   }) {
     final title = state.isMetricFilterActive
-        ? 'Tidak ada produk untuk filter "${state.selectedMetricFilter.displayLabel}"'
-        : 'Tidak ada produk pada kategori ini';
+        ? 'No products match "${state.selectedMetricFilter.displayLabel}"'
+        : 'No products in this category';
 
     return Container(
       key: const Key('dashboard_filtered_empty_state'),
@@ -581,7 +598,7 @@ class DashboardScreen extends StatelessWidget {
           const SizedBox(height: 6),
           TextButton(
             onPressed: () => context.read<DashboardCubit>().clearFilters(),
-            child: const Text('Reset Filter'),
+            child: const Text('Reset Filters'),
           ),
         ],
       ),

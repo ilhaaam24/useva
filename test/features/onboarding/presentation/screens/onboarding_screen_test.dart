@@ -38,16 +38,16 @@ void main() {
 
     // Slide 1
     expect(find.text('01 · USEVA'), findsOneWidget);
-    expect(find.text('Ketahui Apa yang Anda Miliki'), findsOneWidget);
+    expect(find.text('Know What You Have'), findsOneWidget);
     expect(find.byKey(const Key('onboarding_skip_button')), findsOneWidget);
-    expect(find.text('Lanjut'), findsOneWidget);
+    expect(find.text('Next'), findsOneWidget);
 
     // Tap Lanjut -> Slide 2
     await tester.tap(find.byKey(const Key('onboarding_primary_button')));
     await tester.pumpAndSettle();
 
     expect(find.text('02 · EXP & PAO'), findsOneWidget);
-    expect(find.text('Pantau EXP dan PAO Tanpa Tertukar'), findsOneWidget);
+    expect(find.text('Track EXP & PAO Separately'), findsOneWidget);
     expect(find.byKey(const Key('onboarding_skip_button')), findsOneWidget);
 
     // Tap Lanjut -> Slide 3
@@ -56,11 +56,11 @@ void main() {
 
     expect(find.text('03 · USE FIRST'), findsOneWidget);
     expect(
-      find.text('Dashboard Prioritas & Pengingat Tepat Waktu'),
+      find.text('Priorities & Timely Reminders'),
       findsOneWidget,
     );
     expect(find.byKey(const Key('onboarding_skip_button')), findsNothing);
-    expect(find.text('Mulai Gunakan Useva'), findsOneWidget);
+    expect(find.text('Get Started with Useva'), findsOneWidget);
 
     // Complete onboarding
     await tester.tap(find.byKey(const Key('onboarding_primary_button')));
@@ -108,7 +108,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('onboarding_screen')), findsOneWidget);
-    expect(find.text('Ketahui Apa yang Anda Miliki'), findsOneWidget);
+    expect(find.text('Know What You Have'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('onboarding_skip_button')));
     await tester.pumpAndSettle();

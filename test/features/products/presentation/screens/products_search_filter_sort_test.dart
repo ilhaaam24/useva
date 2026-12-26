@@ -139,7 +139,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('products_no_matches_state')), findsOneWidget);
-    expect(find.text('Tidak Ada Produk yang Cocok'), findsOneWidget);
+    expect(find.text('No Matching Products'), findsOneWidget);
   });
 
   testWidgets('filter chips (attention & category) and sort bottom sheet work accurately',

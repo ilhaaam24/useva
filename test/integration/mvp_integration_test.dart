@@ -68,6 +68,14 @@ class FakeNotificationService implements NotificationService {
   }
 
   @override
+  Future<void> showInstantNotification({
+    required int id,
+    required String title,
+    required String body,
+    String? payload,
+  }) async {}
+
+  @override
   Future<void> cancelNotification(int id) async {
     scheduled.remove(id);
     cancelledIds.add(id);
@@ -162,7 +170,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.textContaining('EXP dalam 3 hari'), findsWidgets);
+    expect(find.textContaining('EXP in 3 days'), findsWidgets);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 4));

@@ -50,25 +50,27 @@ class ConsumptionDurationService {
 
   String formatDays(int totalDays) {
     if (totalDays <= 0) {
-      return 'Kurang dari 1 hari';
+      return 'Less than 1 day';
     }
     if (totalDays < 30) {
-      return '$totalDays hari';
+      return '$totalDays ${totalDays == 1 ? 'day' : 'days'}';
     }
     if (totalDays < 365) {
       final months = totalDays ~/ 30;
       final remainingDays = totalDays % 30;
+      final monthLabel = '$months ${months == 1 ? 'month' : 'months'}';
       if (remainingDays == 0) {
-        return '$months bulan';
+        return monthLabel;
       }
-      return '$months bulan $remainingDays hari';
+      return '$monthLabel $remainingDays ${remainingDays == 1 ? 'day' : 'days'}';
     }
     final years = totalDays ~/ 365;
     final remainingMonths = (totalDays % 365) ~/ 30;
+    final yearLabel = '$years ${years == 1 ? 'year' : 'years'}';
     if (remainingMonths == 0) {
-      return '$years tahun';
+      return yearLabel;
     }
-    return '$years tahun $remainingMonths bulan';
+    return '$yearLabel $remainingMonths ${remainingMonths == 1 ? 'month' : 'months'}';
   }
 
   String? formatDuration(Product product) {
@@ -81,8 +83,8 @@ class ConsumptionDurationService {
     final result = calculate(product);
     if (result == null) return null;
     final formatted = formatDays(result.totalDays);
-    final origin = result.fromOpenedDate ? 'sejak dibuka' : 'sejak dibeli';
-    return 'Durasi pakai: $formatted ($origin)';
+    final origin = result.fromOpenedDate ? 'since opened' : 'since purchased';
+    return 'Usage duration: $formatted ($origin)';
   }
 }
 

@@ -19,7 +19,7 @@ class AddToShoppingList {
   }) async {
     final trimmedName = name.trim();
     if (trimmedName.isEmpty) {
-      throw ArgumentError('Nama item belanja tidak boleh kosong.');
+      throw ArgumentError('Shopping item name cannot be empty.');
     }
 
     final item = ShoppingListItem(

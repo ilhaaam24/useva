@@ -14,7 +14,9 @@ import 'package:useva/features/products/presentation/bloc/edit_product_cubit.dar
 import 'package:useva/features/products/presentation/screens/edit_product_screen.dart';
 
 class MockGetProductById extends Mock implements GetProductById {}
+
 class MockGetCategories extends Mock implements GetCategories {}
+
 class MockUpdateProduct extends Mock implements UpdateProduct {}
 
 void main() {
@@ -79,8 +81,9 @@ void main() {
     ),
   ];
 
-  testWidgets('EditProductScreen renders prefilled data and submits update',
-      (WidgetTester tester) async {
+  testWidgets('EditProductScreen renders prefilled data and submits update', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() {
@@ -106,26 +109,22 @@ void main() {
       ],
     );
 
-    await tester.pumpWidget(
-      MaterialApp.router(
-        routerConfig: router,
-      ),
-    );
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
     await tester.pumpAndSettle();
 
     // Verify Title and prefilled content
-    expect(find.text('Edit Produk'), findsOneWidget);
-    expect(find.text('Foto Produk (Opsional)'), findsOneWidget);
+    expect(find.text('Edit Product'), findsOneWidget);
+    expect(find.text('Product Photo'), findsOneWidget);
     expect(find.text('Moisturizing Cream'), findsOneWidget);
     expect(find.text('CeraVe'), findsOneWidget);
-    expect(find.text('Simpan Perubahan'), findsOneWidget);
+    expect(find.text('Save Changes'), findsOneWidget);
 
     // Edit the name
     final nameField = find.byKey(const Key('edit_product_name_field'));
     await tester.enterText(nameField, 'Moisturizing Cream Updated');
 
     // Tap submit button
-    await tester.tap(find.text('Simpan Perubahan'));
+    await tester.tap(find.text('Save Changes'));
     await tester.pumpAndSettle();
 
     verify(() => mockUpdateProduct(any())).called(1);

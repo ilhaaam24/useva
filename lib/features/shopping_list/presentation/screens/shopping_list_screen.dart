@@ -3,14 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/platform_adaptive.dart';
+import '../../../../core/widgets/ios_surface.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../products/domain/usecases/decrease_product_quantity.dart';
 import '../../domain/entities/shopping_list_item.dart';
+import '../../domain/services/shopping_list_share_formatter.dart';
 import '../bloc/shopping_list_cubit.dart';
 import '../bloc/shopping_list_state.dart';
 
@@ -38,6 +41,178 @@ class ShoppingListScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _showShareSheet(
+    BuildContext context,
+    List<ShoppingListItem> items,
+  ) async {
+    final text = ShoppingListShareFormatter.format(items);
+    if (text.isEmpty) return;
+
+    final isApple = PlatformAdaptive.isIOS(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceColor = isDark
+        ? AppColors.surfaceDark
+        : AppColors.surfaceLight;
+    final subtleColor = isDark ? AppColors.subtleDark : AppColors.subtleLight;
+    final primaryText = isDark ? AppColors.offWhite : AppColors.darkCharcoal;
+    final mutedText = isDark
+        ? AppColors.mutedTextDark
+        : AppColors.mutedTextLight;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetCtx) {
+        return Container(
+          key: const Key('shopping_share_sheet'),
+          decoration: BoxDecoration(
+            color: surfaceColor,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+          ),
+          padding: EdgeInsets.fromLTRB(
+            20,
+            14,
+            20,
+            MediaQuery.of(sheetCtx).padding.bottom + 20,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? AppColors.borderDark
+                        : AppColors.borderLight,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Share Shopping List',
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                  color: primaryText,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                constraints: const BoxConstraints(maxHeight: 240),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: subtleColor,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: SingleChildScrollView(
+                  child: SelectableText(
+                    text,
+                    key: const Key('shopping_share_preview'),
+                    style: TextStyle(
+                      fontSize: 13,
+                      height: 1.5,
+                      color: primaryText,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.tonalIcon(
+                      key: const Key('shopping_copy_text_button'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: subtleColor,
+                        foregroundColor: primaryText,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: const StadiumBorder(),
+                      ),
+                      onPressed: () async {
+                        if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
+                        try {
+                          await Clipboard.setData(ClipboardData(text: text));
+                        } catch (_) {}
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: const Text('Shopping list copied.'),
+                              backgroundColor: isDark
+                                  ? AppColors.surfaceDark
+                                  : AppColors.darkCharcoal,
+                            ),
+                          );
+                        }
+                      },
+                      icon: Icon(
+                        isApple
+                            ? CupertinoIcons.doc_on_clipboard
+                            : Icons.copy_outlined,
+                        size: 18,
+                      ),
+                      label: const Text(
+                        'Copy',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FilledButton.icon(
+                      key: const Key('shopping_share_native_button'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.primaryBlue,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: const StadiumBorder(),
+                      ),
+                      onPressed: () async {
+                        if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
+                        try {
+                          await SharePlus.instance.share(
+                            ShareParams(
+                              text: text,
+                              subject: 'Useva Shopping List',
+                            ),
+                          );
+                        } catch (_) {
+                          await Clipboard.setData(ClipboardData(text: text));
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Shopping list copied to clipboard.',
+                                  style: TextStyle(color: mutedText),
+                                ),
+                              ),
+                            );
+                          }
+                        }
+                      },
+                      icon: Icon(
+                        isApple ? CupertinoIcons.share : Icons.share_outlined,
+                        size: 18,
+                      ),
+                      label: const Text(
+                        'Share',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isApple = PlatformAdaptive.isIOS(context);
@@ -50,19 +225,38 @@ class ShoppingListScreen extends StatelessWidget {
           final categories = state is ShoppingListLoaded
               ? state.categories
               : (state is ShoppingListEmpty ? state.categories : <Category>[]);
+          final shareableItems = state is ShoppingListLoaded
+              ? state.items
+              : <ShoppingListItem>[];
 
           return Scaffold(
             appBar: AppBar(
-              centerTitle: isApple,
-              title: const Text('Shopping List'),
+              centerTitle: false,
+              title: const Text(
+                'Shopping List',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.5,
+                ),
+              ),
               actions: [
-                if (isApple)
-                  CupertinoButton(
-                    key: const Key('shopping_add_item_button'),
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    onPressed: () => _showAddItemDialog(context, categories),
-                    child: const Icon(CupertinoIcons.plus, size: 22),
+                if (shareableItems.isNotEmpty)
+                  IosHeaderAction(
+                    key: const Key('shopping_share_button'),
+                    tooltip: 'Share Shopping List',
+                    icon: isApple ? CupertinoIcons.share : Icons.share_outlined,
+                    onPressed: () => _showShareSheet(context, shareableItems),
                   ),
+                if (isApple)
+                  IosHeaderAction(
+                    key: const Key('shopping_add_item_button'),
+                    tooltip: 'Add Item',
+                    icon: CupertinoIcons.plus,
+                    isProminent: true,
+                    onPressed: () => _showAddItemDialog(context, categories),
+                  ),
+                const SizedBox(width: 12),
               ],
             ),
             floatingActionButton: isApple
@@ -72,7 +266,7 @@ class ShoppingListScreen extends StatelessWidget {
                     heroTag: 'shopping_list_add_fab',
                     onPressed: () => _showAddItemDialog(context, categories),
                     icon: const Icon(Icons.add),
-                    label: const Text('Tambah Item'),
+                    label: const Text('Add Item'),
                   ),
             body: _buildBody(
               context,
@@ -118,7 +312,7 @@ class ShoppingListScreen extends StatelessWidget {
               FilledButton(
                 onPressed: () =>
                     context.read<ShoppingListCubit>().loadShoppingList(),
-                child: const Text('Muat Ulang'),
+                child: const Text('Reload'),
               ),
             ],
           ),
@@ -130,61 +324,61 @@ class ShoppingListScreen extends StatelessWidget {
       return Center(
         key: const Key('shopping_list_empty_state'),
         child: Padding(
-          padding: const EdgeInsets.all(32),
+          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                padding: const EdgeInsets.all(20),
+                width: 56,
+                height: 56,
                 decoration: BoxDecoration(
-                  color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+                  color: isDark
+                      ? AppColors.surfaceDark
+                      : AppColors.surfaceLight,
                   shape: BoxShape.circle,
+                  border: Border.all(
+                    color: isDark
+                        ? AppColors.borderDark
+                        : AppColors.borderLight,
+                    width: 0.5,
+                  ),
                 ),
+                alignment: Alignment.center,
                 child: Icon(
-                  isApple
-                      ? CupertinoIcons.cart
-                      : Icons.shopping_cart_outlined,
-                  size: 44,
-                  color: isDark ? AppColors.lightBlue : AppColors.primaryBlue,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                'Daftar Belanja Kosong',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleLarge
-                    ?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Tambahkan item yang ingin dibeli ulang secara manual, atau masukkan otomatis saat menandai produk habis.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14,
+                  isApple ? CupertinoIcons.cart : Icons.shopping_cart_outlined,
+                  size: 26,
                   color: isDark
                       ? AppColors.mutedTextDark
                       : AppColors.mutedTextLight,
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
+              Text(
+                'Shopping List Empty',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.2,
+                ),
+              ),
+              const SizedBox(height: 20),
               FilledButton.icon(
                 key: const Key('shopping_empty_add_button'),
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.primaryBlue,
                   foregroundColor: Colors.white,
+                  elevation: 0,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 20,
-                    vertical: 14,
+                    vertical: 12,
                   ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+                  shape: const StadiumBorder(),
                 ),
                 onPressed: () => _showAddItemDialog(context, categories),
-                icon: Icon(isApple ? CupertinoIcons.plus : Icons.add),
+                icon: Icon(isApple ? CupertinoIcons.plus : Icons.add, size: 18),
                 label: const Text(
-                  'Tambah Item Belanja',
+                  'Add Item',
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),
@@ -205,7 +399,7 @@ class ShoppingListScreen extends StatelessWidget {
           children: [
             if (unchecked.isNotEmpty) ...[
               _buildSectionHeader(
-                title: 'Perlu Dibeli',
+                title: 'To Buy',
                 count: unchecked.length,
                 isDark: isDark,
               ),
@@ -223,7 +417,7 @@ class ShoppingListScreen extends StatelessWidget {
             ],
             if (checked.isNotEmpty) ...[
               _buildSectionHeader(
-                title: 'Sudah Dibeli',
+                title: 'Purchased',
                 count: checked.length,
                 isDark: isDark,
               ),
@@ -273,8 +467,9 @@ class ShoppingListScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
-              color:
-                  isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
+              color: isDark
+                  ? AppColors.mutedTextDark
+                  : AppColors.mutedTextLight,
             ),
           ),
         ),
@@ -289,13 +484,15 @@ class ShoppingListScreen extends StatelessWidget {
     required bool isApple,
     required bool isDark,
   }) {
-    final surfaceColor =
-        isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
+    final surfaceColor = isDark
+        ? AppColors.surfaceDark
+        : AppColors.surfaceLight;
     final subtleColor = isDark ? AppColors.subtleDark : AppColors.subtleLight;
     final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
     final primaryText = isDark ? AppColors.offWhite : AppColors.darkCharcoal;
-    final mutedText =
-        isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight;
+    final mutedText = isDark
+        ? AppColors.mutedTextDark
+        : AppColors.mutedTextLight;
 
     final qtyLabel = item.quantity != null
         ? '${DecreaseProductQuantity.formatQuantity(item.quantity!)}${item.unit != null && item.unit!.isNotEmpty ? " ${item.unit}" : ""}'
@@ -311,7 +508,7 @@ class ShoppingListScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 18),
           decoration: BoxDecoration(
             color: isDark ? const Color(0xFF7F1D1D) : const Color(0xFFDC2626),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(18),
           ),
           child: const Icon(Icons.delete_outline, color: Colors.white),
         ),
@@ -321,7 +518,7 @@ class ShoppingListScreen extends StatelessWidget {
         child: Material(
           color: item.isChecked ? subtleColor : surfaceColor,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(18),
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(
@@ -335,7 +532,7 @@ class ShoppingListScreen extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
-                    vertical: 10,
+                    vertical: 8,
                   ),
                   child: Row(
                     children: [
@@ -384,9 +581,10 @@ class ShoppingListScreen extends StatelessWidget {
                       ),
                       IconButton(
                         key: Key('shopping_delete_${item.id}'),
-                        tooltip: 'Hapus item',
-                        onPressed: () =>
-                            context.read<ShoppingListCubit>().deleteItem(item.id),
+                        tooltip: 'Delete item',
+                        onPressed: () => context
+                            .read<ShoppingListCubit>()
+                            .deleteItem(item.id),
                         icon: Icon(
                           isApple ? CupertinoIcons.trash : Icons.delete_outline,
                           size: 18,
@@ -407,9 +605,7 @@ class ShoppingListScreen extends StatelessWidget {
                       backgroundColor: AppColors.primaryBlue,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 10),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
+                      shape: const StadiumBorder(),
                     ),
                     onPressed: () {
                       context.push(AppRouter.addProduct, extra: item);
@@ -421,7 +617,7 @@ class ShoppingListScreen extends StatelessWidget {
                       size: 17,
                     ),
                     label: const Text(
-                      'Buat Produk Baru',
+                      'Create New Product',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -493,7 +689,7 @@ class _AddShoppingItemDialogState extends State<_AddShoppingItemDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Tambah Item Belanja'),
+      title: const Text('Add Shopping Item'),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -504,8 +700,8 @@ class _AddShoppingItemDialogState extends State<_AddShoppingItemDialog> {
               controller: _nameController,
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
-                labelText: 'Nama Produk *',
-                hintText: 'Misal: Susu UHT, Sunscreen',
+                labelText: 'Product Name *',
+                hintText: 'e.g. UHT Milk, Sunscreen',
                 errorText: _errorText,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
@@ -521,7 +717,7 @@ class _AddShoppingItemDialogState extends State<_AddShoppingItemDialog> {
                 key: const Key('shopping_item_category_dropdown'),
                 initialValue: _selectedCategoryId,
                 decoration: InputDecoration(
-                  labelText: 'Kategori',
+                  labelText: 'Category',
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -542,7 +738,7 @@ class _AddShoppingItemDialogState extends State<_AddShoppingItemDialog> {
               controller: _brandController,
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
-                labelText: 'Brand (Opsional)',
+                labelText: 'Brand (Optional)',
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -555,10 +751,11 @@ class _AddShoppingItemDialogState extends State<_AddShoppingItemDialog> {
                   child: TextField(
                     key: const Key('shopping_item_qty_input'),
                     controller: _qtyController,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     decoration: InputDecoration(
-                      labelText: 'Jumlah',
+                      labelText: 'Quantity',
                       hintText: '1',
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
@@ -572,7 +769,7 @@ class _AddShoppingItemDialogState extends State<_AddShoppingItemDialog> {
                     key: const Key('shopping_item_unit_input'),
                     controller: _unitController,
                     decoration: InputDecoration(
-                      labelText: 'Satuan',
+                      labelText: 'Unit',
                       hintText: 'pcs, ml',
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
@@ -588,14 +785,14 @@ class _AddShoppingItemDialogState extends State<_AddShoppingItemDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(null),
-          child: const Text('Batal'),
+          child: const Text('Cancel'),
         ),
         FilledButton(
           key: const Key('confirm_add_shopping_item_button'),
           onPressed: () {
             final name = _nameController.text.trim();
             if (name.isEmpty) {
-              setState(() => _errorText = 'Nama produk wajib diisi');
+              setState(() => _errorText = 'Product name is required');
               return;
             }
             final qty = double.tryParse(
@@ -611,10 +808,9 @@ class _AddShoppingItemDialogState extends State<_AddShoppingItemDialog> {
               ),
             );
           },
-          child: const Text('Simpan'),
+          child: const Text('Save'),
         ),
       ],
     );
   }
 }
-

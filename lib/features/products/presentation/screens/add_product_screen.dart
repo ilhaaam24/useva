@@ -11,6 +11,7 @@ import '../../../../core/di/injection_container.dart';
 import '../../../../core/services/image_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/platform_adaptive.dart';
+import '../../../../core/widgets/ios_surface.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../categories/domain/usecases/get_categories.dart';
 import '../../../shopping_list/domain/entities/shopping_list_item.dart';
@@ -18,20 +19,30 @@ import '../../../shopping_list/domain/usecases/remove_shopping_item.dart';
 import '../../../templates/domain/entities/product_template.dart';
 import '../../../templates/presentation/bloc/template_list_cubit.dart';
 import '../../../templates/presentation/widgets/template_list_sheet.dart';
+import '../../domain/entities/product.dart';
+import '../../domain/services/barcode_lookup_service.dart';
 import '../../domain/services/date_calculation_service.dart';
 import '../../domain/usecases/decrease_product_quantity.dart';
 import '../bloc/add_product_cubit.dart';
 import '../bloc/add_product_state.dart';
+import '../widgets/expiry_ocr_sheet.dart';
 import '../widgets/pao_info_button.dart';
+import 'barcode_scanner_screen.dart';
 
 class AddProductScreen extends StatefulWidget {
   final ProductTemplate? initialTemplate;
   final ShoppingListItem? initialShoppingItem;
+  final Product? initialDuplicateProduct;
+  final Future<String?> Function(BuildContext context)? onScanBarcode;
+  final Future<DateTime?> Function(BuildContext context)? onScanExpiryDate;
 
   const AddProductScreen({
     super.key,
     this.initialTemplate,
     this.initialShoppingItem,
+    this.initialDuplicateProduct,
+    this.onScanBarcode,
+    this.onScanExpiryDate,
   });
 
   @override
@@ -59,9 +70,11 @@ class _AddProductScreenState extends State<AddProductScreen> {
   String? _imagePath;
   ProductTemplate? _appliedTemplate;
   ShoppingListItem? _appliedShoppingItem;
+  Product? _appliedDuplicate;
 
   List<Category> _categories = [];
   bool _isLoadingCategories = true;
+  bool _isLookingUpBarcode = false;
 
   final _dateFormatter = DateFormat('dd MMM yyyy');
 
@@ -72,8 +85,37 @@ class _AddProductScreenState extends State<AddProductScreen> {
       _applyTemplateFields(widget.initialTemplate!);
     } else if (widget.initialShoppingItem != null) {
       _applyShoppingItemFields(widget.initialShoppingItem!);
+    } else if (widget.initialDuplicateProduct != null) {
+      _applyDuplicateProductFields(widget.initialDuplicateProduct!);
     }
     _loadCategories();
+  }
+
+  void _applyDuplicateProductFields(Product product) {
+    _appliedDuplicate = product;
+    _appliedTemplate = null;
+    _appliedShoppingItem = null;
+    _nameController.text = product.name;
+    _brandController.text = product.brand ?? '';
+    _selectedCategoryId = product.categoryId;
+    _imagePath = product.imagePath;
+    if (product.quantity != null) {
+      _quantityController.text =
+          DecreaseProductQuantity.formatQuantity(product.quantity!);
+    }
+    _unitController.text = product.unit ?? '';
+    _locationController.text = product.storageLocation ?? '';
+    if (product.purchasePrice != null) {
+      _priceController.text =
+          DecreaseProductQuantity.formatQuantity(product.purchasePrice!);
+    }
+    _paoValueController.text = product.paoValue?.toString() ?? '';
+    _selectedPaoUnit = product.paoUnit ?? PaoUnit.month;
+    _notesController.text = product.notes ?? '';
+    // Keep dates fresh for the new batch
+    _purchaseDate = null;
+    _expiryDate = null;
+    _openedDate = null;
   }
 
   void _applyShoppingItemFields(ShoppingListItem item) {
@@ -119,6 +161,97 @@ class _AddProductScreenState extends State<AddProductScreen> {
           _selectedCategoryId = _categories.first.id;
         }
       });
+    }
+  }
+
+  Future<void> _scanBarcodeAndLookup() async {
+    if (_isLookingUpBarcode) return;
+
+    final String? barcode;
+    if (widget.onScanBarcode != null) {
+      barcode = await widget.onScanBarcode!(context);
+    } else {
+      barcode = await Navigator.of(context).push<String>(
+        MaterialPageRoute(
+          fullscreenDialog: true,
+          builder: (_) => const BarcodeScannerScreen(),
+        ),
+      );
+    }
+
+    if (barcode == null || barcode.trim().isEmpty || !mounted) return;
+
+    setState(() => _isLookingUpBarcode = true);
+    try {
+      final lookupService = sl.isRegistered<BarcodeLookupService>()
+          ? sl<BarcodeLookupService>()
+          : BarcodeLookupService();
+      final info = await lookupService.lookupBarcode(barcode.trim());
+      if (!mounted) return;
+
+      if (info != null && info.hasProductDetails) {
+        setState(() {
+          if (info.name != null && info.name!.isNotEmpty) {
+            _nameController.text = info.name!;
+          }
+          if (info.brand != null && info.brand!.isNotEmpty) {
+            _brandController.text = info.brand!;
+          }
+          if (info.suggestedCategoryId != null &&
+              _categories.any((c) => c.id == info.suggestedCategoryId)) {
+            _selectedCategoryId = info.suggestedCategoryId;
+          }
+          if (info.quantity != null && _quantityController.text.trim().isEmpty) {
+            _quantityController.text =
+                DecreaseProductQuantity.formatQuantity(info.quantity!);
+          }
+          if (info.unit != null &&
+              info.unit!.isNotEmpty &&
+              _unitController.text.trim().isEmpty) {
+            _unitController.text = info.unit!;
+          }
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Product found from ${info.source}.'),
+          ),
+        );
+      } else {
+        if (_notesController.text.trim().isEmpty) {
+          _notesController.text = 'Barcode: ${barcode.trim()}';
+        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Barcode ${barcode.trim()} is not in the database yet. Please enter the product name manually.',
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isLookingUpBarcode = false);
+      }
+    }
+  }
+
+  Future<void> _scanExpiryDateWithOcr() async {
+    final DateTime? scannedDate;
+    if (widget.onScanExpiryDate != null) {
+      scannedDate = await widget.onScanExpiryDate!(context);
+    } else {
+      scannedDate = await showExpiryOcrSheet(context: context);
+    }
+
+    if (scannedDate != null && mounted) {
+      setState(() => _expiryDate = scannedDate);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'EXP date set to ${_dateFormatter.format(scannedDate)}.',
+          ),
+        ),
+      );
     }
   }
 
@@ -221,15 +354,18 @@ class _AddProductScreenState extends State<AddProductScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: isDark ? AppColors.offWhite : AppColors.darkCharcoal,
+        Padding(
+          padding: const EdgeInsets.only(left: 4),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
+            ),
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 7),
         child,
       ],
     );
@@ -248,30 +384,33 @@ class _AddProductScreenState extends State<AddProductScreen> {
       prefixIcon: prefixIcon,
       suffixIcon: suffixIcon,
       hintStyle: TextStyle(
-        fontSize: 14,
-        color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
+        fontSize: 14.5,
+        color: isDark ? AppColors.mutedTextDark : const Color(0xFF9CA3AF),
       ),
       filled: true,
       fillColor: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         borderSide: BorderSide.none,
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         borderSide: BorderSide.none,
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.primaryBlue, width: 1.5),
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(
+          color: isDark ? AppColors.lightBlue : AppColors.primaryBlue,
+          width: 1.5,
+        ),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         borderSide: BorderSide(color: Theme.of(context).colorScheme.error),
       ),
       focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         borderSide: BorderSide(
           color: Theme.of(context).colorScheme.error,
           width: 1.5,
@@ -292,13 +431,13 @@ class _AddProductScreenState extends State<AddProductScreen> {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(16),
       child: Container(
-        height: 50,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        height: 52,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
           color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
           children: [
@@ -375,80 +514,90 @@ class _AddProductScreenState extends State<AddProductScreen> {
   Widget _buildImagePickerTile(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isApple = PlatformAdaptive.isIOS(context);
+    final hasImage = _imagePath != null && _imagePath!.isNotEmpty;
+    final mutedColor =
+        isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight;
 
     return _buildLabeledField(
       context,
-      label: 'Foto Produk (Opsional)',
+      label: 'Product Photo',
       child: InkWell(
         key: const Key('pick_image_button'),
         onTap: _pickImage,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         child: Container(
-          height: 120,
+          height: 64,
           width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
             color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(16),
           ),
-          child: _imagePath != null && _imagePath!.isNotEmpty
-              ? Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(9),
-                      child: Image.file(
-                        File(_imagePath!),
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) =>
-                            const Center(
-                          child: Icon(Icons.broken_image, size: 36),
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      top: 8,
-                      right: 8,
-                      child: GestureDetector(
-                        onTap: () => setState(() => _imagePath = null),
-                        child: Container(
-                          padding: const EdgeInsets.all(5),
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF1F2937),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.close,
-                            size: 16,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                )
-              : Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      isApple ? CupertinoIcons.camera : Icons.camera_alt_outlined,
-                      size: 28,
+          child: Row(
+            children: [
+              if (hasImage)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.file(
+                    File(_imagePath!),
+                    width: 48,
+                    height: 48,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) => Container(
+                      width: 48,
+                      height: 48,
                       color: isDark
-                          ? AppColors.mutedTextDark
-                          : AppColors.mutedTextLight,
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Tambah Foto Produk',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: isDark
-                            ? AppColors.mutedTextDark
-                            : AppColors.mutedTextLight,
+                          ? AppColors.subtleDark
+                          : AppColors.subtleLight,
+                      child: Icon(
+                        Icons.broken_image_outlined,
+                        size: 20,
+                        color: mutedColor,
                       ),
                     ),
-                  ],
+                  ),
+                )
+              else
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? AppColors.subtleDark
+                        : AppColors.subtleLight,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    isApple ? CupertinoIcons.camera : Icons.camera_alt_outlined,
+                    size: 20,
+                    color: mutedColor,
+                  ),
                 ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  hasImage ? 'Change Photo' : 'Add Product Photo',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: hasImage
+                        ? (isDark ? AppColors.offWhite : AppColors.darkCharcoal)
+                        : mutedColor,
+                  ),
+                ),
+              ),
+              if (hasImage)
+                GestureDetector(
+                  onTap: () => setState(() => _imagePath = null),
+                  child: Padding(
+                    padding: const EdgeInsets.all(6),
+                    child: Icon(Icons.close, size: 18, color: mutedColor),
+                  ),
+                )
+              else
+                Icon(Icons.chevron_right, size: 20, color: mutedColor),
+            ],
+          ),
         ),
       ),
     );
@@ -472,7 +621,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(
-                  'Produk "${state.product.name}" berhasil ditambahkan.',
+                  'Product "${state.product.name}" added.',
                 ),
                 backgroundColor: Theme.of(context).colorScheme.primary,
               ),
@@ -492,15 +641,22 @@ class _AddProductScreenState extends State<AddProductScreen> {
 
           return Scaffold(
             appBar: AppBar(
-              leading: IconButton(
-                icon: Icon(isApple ? CupertinoIcons.xmark : Icons.close),
-                tooltip: 'Tutup',
-                onPressed: () => context.pop(),
+              leading: Padding(
+                padding: const EdgeInsets.only(left: 12),
+                child: IosHeaderAction(
+                  icon: isApple ? CupertinoIcons.xmark : Icons.close,
+                  tooltip: 'Close',
+                  onPressed: () => context.pop(),
+                ),
               ),
               centerTitle: true,
               title: const Text(
-                'Tambah Produk',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                'Add Product',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 17,
+                  letterSpacing: -0.2,
+                ),
               ),
               actions: [
                 if (sl.isRegistered<TemplateListCubit>())
@@ -523,64 +679,77 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   ),
               ],
               elevation: 0,
-              backgroundColor: isDark ? const Color(0xFF1F242E) : Colors.white,
-              bottom: PreferredSize(
-                preferredSize: const Size.fromHeight(3),
-                child: LinearProgressIndicator(
-                  value: 0.65,
-                  minHeight: 3,
-                  backgroundColor: isDark ? AppColors.subtleDark : AppColors.subtleLight,
-                  valueColor: const AlwaysStoppedAnimation(
-                    AppColors.primaryBlue,
-                  ),
-                ),
-              ),
+              scrolledUnderElevation: 0,
+              backgroundColor: isDark ? AppColors.darkCharcoal : AppColors.offWhite,
             ),
             bottomNavigationBar: Container(
               padding: EdgeInsets.fromLTRB(
                 20,
                 12,
                 20,
-                MediaQuery.of(context).padding.bottom + 12,
+                MediaQuery.of(context).padding.bottom + 14,
               ),
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1F242E) : Colors.white,
-                border: Border(
-                  top: BorderSide(
-                    color: isDark ? AppColors.borderDark : AppColors.borderLight,
-                    width: 1,
-                  ),
-                ),
-              ),
-              child: SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primaryBlue,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  onPressed: isSubmitting ? null : () => _submit(context),
-                  child: isSubmitting
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            color: Colors.white,
-                            strokeWidth: 2,
-                          ),
-                        )
-                      : const Text(
-                          'Simpan Produk',
+              color: isDark ? AppColors.darkCharcoal : AppColors.offWhite,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: SizedBox(
+                      height: 52,
+                      child: FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: isDark
+                              ? AppColors.surfaceDark
+                              : AppColors.surfaceLight,
+                          foregroundColor: isDark
+                              ? AppColors.offWhite
+                              : AppColors.inkLight,
+                          elevation: 0,
+                          shape: const StadiumBorder(),
+                        ),
+                        onPressed: isSubmitting ? null : () => context.pop(),
+                        child: const Text(
+                          'Cancel',
                           style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    flex: 2,
+                    child: SizedBox(
+                      height: 52,
+                      child: FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.primaryBlue,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shape: const StadiumBorder(),
+                        ),
+                        onPressed: isSubmitting ? null : () => _submit(context),
+                        child: isSubmitting
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Text(
+                                'Save Product',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             body: Form(
@@ -616,7 +785,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              'Dibuat dari template "${_appliedTemplate!.name}". Silakan isi atau konfirmasi tanggal pembelian, EXP, atau tanggal dibuka.',
+                              'Created from template "${_appliedTemplate!.name}". Please enter or confirm the purchase, EXP, or opened date.',
                               style: TextStyle(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w500,
@@ -661,7 +830,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              'Dibuat dari Shopping List "${_appliedShoppingItem!.name}". Silakan isi tanggal pembelian, EXP, atau tanggal dibuka.',
+                              'Created from Shopping List "${_appliedShoppingItem!.name}". Please enter the purchase, EXP, or opened date.',
                               style: TextStyle(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w500,
@@ -678,69 +847,189 @@ class _AddProductScreenState extends State<AddProductScreen> {
                     const SizedBox(height: 12),
                   ],
 
-                  // --- Notice Banner (Reference Callout Box) ---
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
+                  if (_appliedDuplicate != null) ...[
+                    Container(
+                      key: const Key('duplicate_prefill_banner'),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xFF1D304D)
+                            : const Color(0xFFEFF6FF),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            isApple
+                                ? CupertinoIcons.doc_on_doc
+                                : Icons.copy_all_outlined,
+                            size: 18,
+                            color: isDark
+                                ? AppColors.lightBlue
+                                : AppColors.primaryBlue,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'New batch from "${_appliedDuplicate!.name}". Set a new EXP date.',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w500,
+                                color: isDark
+                                    ? AppColors.offWhite
+                                    : AppColors.darkCharcoal,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    decoration: BoxDecoration(
-                      color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.info_outline,
-                          size: 20,
+                    const SizedBox(height: 12),
+                  ],
+
+                  // --- Quick Scan Actions (Barcode & EXP OCR) ---
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Material(
                           color: isDark
-                              ? AppColors.offWhite
-                              : AppColors.darkCharcoal,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            'Catat produk untuk memantau tanggal EXP dan PAO tepat waktu.',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: isDark
-                                  ? AppColors.offWhite
-                                  : AppColors.darkCharcoal,
+                              ? AppColors.surfaceDark
+                              : AppColors.surfaceLight,
+                          shape: const StadiumBorder(),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            key: const Key('add_product_scan_barcode_button'),
+                            onTap: (isSubmitting || _isLookingUpBarcode)
+                                ? null
+                                : _scanBarcodeAndLookup,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 12,
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  if (_isLookingUpBarcode)
+                                    const SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  else
+                                    Icon(
+                                      isApple
+                                          ? CupertinoIcons.barcode_viewfinder
+                                          : Icons.qr_code_scanner_rounded,
+                                      size: 18,
+                                      color: isDark
+                                          ? AppColors.lightBlue
+                                          : AppColors.primaryBlue,
+                                    ),
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Text(
+                                      _isLookingUpBarcode
+                                          ? 'Looking up...'
+                                          : 'Scan Barcode',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: isDark
+                                            ? AppColors.offWhite
+                                            : AppColors.inkLight,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Material(
+                          color: isDark
+                              ? AppColors.surfaceDark
+                              : AppColors.surfaceLight,
+                          shape: const StadiumBorder(),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            key: const Key('add_product_scan_exp_button'),
+                            onTap: isSubmitting ? null : _scanExpiryDateWithOcr,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 12,
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    isApple
+                                        ? CupertinoIcons.doc_text_viewfinder
+                                        : Icons.document_scanner_outlined,
+                                    size: 18,
+                                    color: AppColors.skincareAndBeauty,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Text(
+                                      'Scan EXP',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: isDark
+                                            ? AppColors.offWhite
+                                            : AppColors.inkLight,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 20),
 
                   // --- Section 1: Informasi Produk ---
                   Text(
-                    'Informasi Produk',
+                    'Product Information',
                     style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
                       color: isDark
                           ? AppColors.offWhite
                           : AppColors.darkCharcoal,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
 
                   _buildImagePickerTile(context),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
 
                   _buildLabeledField(
                     context,
-                    label: 'Nama Produk *',
+                    label: 'Product Name *',
                     child: TextFormField(
                       key: const Key('product_name_field'),
                       controller: _nameController,
                       decoration: _buildInputDecoration(
                         context,
-                        hintText: 'Misal: Susu UHT, Sunscreen, Sabun Mandi',
+                        hintText: 'e.g. UHT Milk, Sunscreen, Body Wash',
                         prefixIcon: Icon(
                           isApple
                               ? CupertinoIcons.bag
@@ -749,24 +1038,24 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       ),
                       validator: (val) {
                         if (val == null || val.trim().isEmpty) {
-                          return 'Nama produk wajib diisi';
+                          return 'Product name is required';
                         }
                         return null;
                       },
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
 
                   _buildLabeledField(
                     context,
-                    label: 'Kategori *',
+                    label: 'Category *',
                     child: _isLoadingCategories
                         ? const LinearProgressIndicator()
                         : DropdownButtonFormField<String>(
                             initialValue: _selectedCategoryId,
                             decoration: _buildInputDecoration(
                               context,
-                              hintText: 'Pilih kategori produk',
+                              hintText: 'Select a category',
                               prefixIcon: Icon(
                                 isApple
                                     ? CupertinoIcons.tag
@@ -786,23 +1075,23 @@ class _AddProductScreenState extends State<AddProductScreen> {
                             },
                             validator: (val) {
                               if (val == null || val.trim().isEmpty) {
-                                return 'Pilih kategori produk';
+                                return 'Please select a category';
                               }
                               return null;
                             },
                           ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
 
                   _buildLabeledField(
                     context,
-                    label: 'Brand / Merek (Opsional)',
+                    label: 'Brand',
                     child: TextFormField(
                       key: const Key('product_brand_field'),
                       controller: _brandController,
                       decoration: _buildInputDecoration(
                         context,
-                        hintText: 'Misal: Ultra Milk, Skintific',
+                        hintText: 'e.g. Ultra Milk, Skintific',
                         prefixIcon: Icon(
                           isApple
                               ? CupertinoIcons.bookmark
@@ -812,37 +1101,29 @@ class _AddProductScreenState extends State<AddProductScreen> {
                     ),
                   ),
 
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 20),
 
                   // --- Section 2: Tanggal & Siklus Hidup ---
                   Text(
-                    'Tanggal & Siklus Hidup',
+                    'Dates & Lifecycle',
                     style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
                       color: isDark
                           ? AppColors.offWhite
                           : AppColors.darkCharcoal,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Catat tanggal EXP dan PAO secara terpisah untuk pemantauan yang tepat.',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Theme.of(context).colorScheme.outline,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
 
                   // Tanggal Pembelian
                   _buildLabeledField(
                     context,
-                    label: 'Tanggal Pembelian',
+                    label: 'Purchase Date',
                     child: _buildDateField(
                       context: context,
                       date: _purchaseDate,
-                      placeholder: 'Belum ditentukan',
+                      placeholder: 'Not set',
                       icon: isApple
                           ? CupertinoIcons.calendar
                           : Icons.calendar_today_outlined,
@@ -854,37 +1135,86 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       onClear: () => setState(() => _purchaseDate = null),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
 
-                  // Tanggal EXP
-                  _buildLabeledField(
-                    context,
-                    label: 'Tanggal Kedaluwarsa (EXP)',
-                    child: _buildDateField(
-                      context: context,
-                      date: _expiryDate,
-                      placeholder: 'Belum ditentukan',
-                      icon: isApple
-                          ? CupertinoIcons.calendar_badge_minus
-                          : Icons.event_busy_outlined,
-                      onTap: () => _pickDate(
-                        context: context,
-                        initialDate: _expiryDate,
-                        onSelected: (d) => setState(() => _expiryDate = d),
+                  // Tanggal EXP with quick OCR shortcut
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(left: 4),
+                            child: Text(
+                              'Expiry Date (EXP)',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: isDark
+                                    ? AppColors.mutedTextDark
+                                    : AppColors.mutedTextLight,
+                              ),
+                            ),
+                          ),
+                          GestureDetector(
+                            key: const Key('exp_field_scan_shortcut'),
+                            onTap: isSubmitting ? null : _scanExpiryDateWithOcr,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  isApple
+                                      ? CupertinoIcons.camera_viewfinder
+                                      : Icons.document_scanner_outlined,
+                                  size: 15,
+                                  color: isDark
+                                      ? AppColors.lightBlue
+                                      : AppColors.primaryBlue,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  'Scan',
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: isDark
+                                        ? AppColors.lightBlue
+                                        : AppColors.primaryBlue,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-                      onClear: () => setState(() => _expiryDate = null),
-                    ),
+                      const SizedBox(height: 7),
+                      _buildDateField(
+                        context: context,
+                        date: _expiryDate,
+                        placeholder: 'Not set',
+                        icon: isApple
+                            ? CupertinoIcons.calendar_badge_minus
+                            : Icons.event_busy_outlined,
+                        onTap: () => _pickDate(
+                          context: context,
+                          initialDate: _expiryDate,
+                          onSelected: (d) => setState(() => _expiryDate = d),
+                        ),
+                        onClear: () => setState(() => _expiryDate = null),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
 
                   // Tanggal Kemasan Dibuka
                   _buildLabeledField(
                     context,
-                    label: 'Tanggal Kemasan Dibuka',
+                    label: 'Date Opened',
                     child: _buildDateField(
                       context: context,
                       date: _openedDate,
-                      placeholder: 'Belum dibuka (Status: Stored)',
+                      placeholder: 'Not opened yet (Status: Stored)',
                       icon: isApple
                           ? CupertinoIcons.lock_open
                           : Icons.lock_open_outlined,
@@ -896,7 +1226,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       onClear: () => setState(() => _openedDate = null),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
 
                   // PAO Header with info dialog trigger
                   Row(
@@ -925,14 +1255,14 @@ class _AddProductScreenState extends State<AddProductScreen> {
                         flex: 3,
                         child: _buildLabeledField(
                           context,
-                          label: 'Durasi PAO',
+                          label: 'PAO Duration',
                           child: TextFormField(
                             key: const Key('product_pao_field'),
                             controller: _paoValueController,
                             keyboardType: TextInputType.number,
                             decoration: _buildInputDecoration(
                               context,
-                              hintText: 'Misal: 6 atau 12',
+                              hintText: 'e.g. 6 or 12',
                               prefixIcon: Icon(
                                 isApple
                                     ? CupertinoIcons.timer
@@ -944,7 +1274,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                               if (val != null && val.trim().isNotEmpty) {
                                 final num = int.tryParse(val.trim());
                                 if (num == null || num <= 0) {
-                                  return 'Harus angka > 0';
+                                  return 'Must be > 0';
                                 }
                               }
                               return null;
@@ -957,7 +1287,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                         flex: 3,
                         child: _buildLabeledField(
                           context,
-                          label: 'Satuan PAO',
+                          label: 'PAO Unit',
                           child: DropdownButtonFormField<PaoUnit>(
                             initialValue: _selectedPaoUnit,
                             decoration: _buildInputDecoration(context),
@@ -988,7 +1318,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
-                        'Pilihan Cepat:',
+                        'Quick Select:',
                         style: TextStyle(
                           fontSize: 12,
                           color: Theme.of(context).colorScheme.outline,
@@ -1002,20 +1332,18 @@ class _AddProductScreenState extends State<AddProductScreen> {
                           visualDensity: VisualDensity.compact,
                           label: Text('${months}M'),
                           backgroundColor: isSelected
-                              ? (isDark ? AppColors.primaryBlue : AppColors.darkCharcoal)
+                              ? (isDark ? AppColors.lightBlue : AppColors.primaryBlue)
                               : (isDark ? AppColors.surfaceDark : AppColors.surfaceLight),
                           side: BorderSide.none,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
+                          shape: const StadiumBorder(),
                           labelStyle: TextStyle(
                             fontSize: 12,
                             fontWeight: isSelected
-                                ? FontWeight.bold
+                                ? FontWeight.w700
                                 : FontWeight.w500,
                             color: isSelected
                                 ? Colors.white
-                                : (isDark ? AppColors.offWhite : const Color(0xFF374151)),
+                                : (isDark ? AppColors.offWhite : AppColors.inkLight),
                           ),
                           onPressed: () {
                             setState(() {
@@ -1052,7 +1380,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Estimasi PAO berakhir: ${_dateFormatter.format(paoCalculated)}',
+                              'Estimated PAO end: ${_dateFormatter.format(paoCalculated)}',
                               style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
@@ -1065,20 +1393,20 @@ class _AddProductScreenState extends State<AddProductScreen> {
                     ),
                   ],
 
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 20),
 
                   // --- Section 3: Informasi Tambahan ---
                   Text(
-                    'Informasi Tambahan',
+                    'Additional Details',
                     style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
                       color: isDark
                           ? AppColors.offWhite
                           : AppColors.darkCharcoal,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
 
                   // Side-by-side: Jumlah & Satuan
                   Row(
@@ -1088,7 +1416,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                         flex: 3,
                         child: _buildLabeledField(
                           context,
-                          label: 'Jumlah',
+                          label: 'Quantity',
                           child: TextFormField(
                             controller: _quantityController,
                             keyboardType: const TextInputType.numberWithOptions(
@@ -1111,7 +1439,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                         flex: 3,
                         child: _buildLabeledField(
                           context,
-                          label: 'Satuan',
+                          label: 'Unit',
                           child: TextFormField(
                             controller: _unitController,
                             decoration: _buildInputDecoration(
@@ -1123,16 +1451,16 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
 
                   _buildLabeledField(
                     context,
-                    label: 'Lokasi Penyimpanan',
+                    label: 'Storage Location',
                     child: TextFormField(
                       controller: _locationController,
                       decoration: _buildInputDecoration(
                         context,
-                        hintText: 'Misal: Kulkas, Lemari Dapur, Kamar Mandi',
+                        hintText: 'e.g. Fridge, Pantry, Bathroom',
                         prefixIcon: Icon(
                           isApple
                               ? CupertinoIcons.location
@@ -1141,11 +1469,11 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
 
                   _buildLabeledField(
                     context,
-                    label: 'Harga Pembelian (Rp)',
+                    label: 'Purchase Price (Rp)',
                     child: TextFormField(
                       controller: _priceController,
                       keyboardType: const TextInputType.numberWithOptions(
@@ -1153,7 +1481,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       ),
                       decoration: _buildInputDecoration(
                         context,
-                        hintText: 'Misal: 45000',
+                        hintText: 'e.g. 45000',
                         prefixIcon: Icon(
                           isApple
                               ? CupertinoIcons.money_dollar
@@ -1162,18 +1490,18 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
 
                   _buildLabeledField(
                     context,
-                    label: 'Catatan Tambahan',
+                    label: 'Additional Notes',
                     child: TextFormField(
                       controller: _notesController,
                       maxLines: 3,
                       decoration: _buildInputDecoration(
                         context,
                         hintText:
-                            'Instruksi penyimpanan atau catatan pribadi...',
+                            'Storage instructions or personal notes...',
                         prefixIcon: Icon(
                           isApple
                               ? CupertinoIcons.doc_text

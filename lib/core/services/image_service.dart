@@ -74,7 +74,7 @@ class ImageService {
       return showCupertinoModalPopup<ImageAction>(
         context: context,
         builder: (ctx) => CupertinoActionSheet(
-          title: const Text('Foto Produk'),
+          title: const Text('Product Photo'),
           actions: [
             CupertinoActionSheetAction(
               onPressed: () => Navigator.of(ctx).pop(ImageAction.camera),
@@ -83,7 +83,7 @@ class ImageService {
                 children: [
                   Icon(CupertinoIcons.camera, size: 20),
                   SizedBox(width: 8),
-                  Text('Ambil dari Kamera'),
+                  Text('Take Photo'),
                 ],
               ),
             ),
@@ -94,7 +94,7 @@ class ImageService {
                 children: [
                   Icon(CupertinoIcons.photo, size: 20),
                   SizedBox(width: 8),
-                  Text('Pilih dari Galeri'),
+                  Text('Choose from Gallery'),
                 ],
               ),
             ),
@@ -107,14 +107,14 @@ class ImageService {
                   children: [
                     Icon(CupertinoIcons.trash, size: 20),
                     SizedBox(width: 8),
-                    Text('Hapus Foto'),
+                    Text('Remove Photo'),
                   ],
                 ),
               ),
           ],
           cancelButton: CupertinoActionSheetAction(
             onPressed: () => Navigator.of(ctx).pop(null),
-            child: const Text('Batal'),
+            child: const Text('Cancel'),
           ),
         ),
       );
@@ -132,12 +132,12 @@ class ImageService {
               children: [
                 ListTile(
                   leading: const Icon(Icons.camera_alt_outlined),
-                  title: const Text('Ambil dari Kamera'),
+                  title: const Text('Take Photo'),
                   onTap: () => Navigator.of(ctx).pop(ImageAction.camera),
                 ),
                 ListTile(
                   leading: const Icon(Icons.photo_library_outlined),
-                  title: const Text('Pilih dari Galeri'),
+                  title: const Text('Choose from Gallery'),
                   onTap: () => Navigator.of(ctx).pop(ImageAction.gallery),
                 ),
                 if (hasExistingImage)
@@ -147,7 +147,7 @@ class ImageService {
                       color: Theme.of(ctx).colorScheme.error,
                     ),
                     title: Text(
-                      'Hapus Foto',
+                      'Remove Photo',
                       style: TextStyle(
                         color: Theme.of(ctx).colorScheme.error,
                       ),

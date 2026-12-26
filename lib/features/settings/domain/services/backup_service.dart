@@ -182,11 +182,11 @@ class BackupService {
   Future<BackupImportResult> importFromJson(String rawJson) async {
     final decoded = jsonDecode(rawJson);
     if (decoded is! Map<String, dynamic>) {
-      throw const FormatException('Format JSON cadangan tidak valid.');
+      throw const FormatException('Invalid backup JSON format.');
     }
     if (decoded['products'] is! List && decoded['categories'] is! List) {
       throw const FormatException(
-        'File JSON tidak berisi data cadangan Useva yang valid.',
+        'JSON file does not contain valid Useva backup data.',
       );
     }
 

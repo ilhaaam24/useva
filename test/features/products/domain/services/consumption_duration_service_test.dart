@@ -32,10 +32,10 @@ void main() {
       expect(result, isNotNull);
       expect(result!.totalDays, equals(14));
       expect(result.fromOpenedDate, isTrue);
-      expect(durationService.formatDuration(product), equals('14 hari'));
+      expect(durationService.formatDuration(product), equals('14 days'));
       expect(
         durationService.formatUsageLabel(product),
-        equals('Durasi pakai: 14 hari (sejak dibuka)'),
+        equals('Usage duration: 14 days (since opened)'),
       );
     });
 
@@ -57,19 +57,19 @@ void main() {
       expect(result.fromOpenedDate, isFalse);
       expect(
         durationService.formatUsageLabel(product),
-        equals('Durasi pakai: 2 bulan 5 hari (sejak dibeli)'),
+        equals('Usage duration: 2 months 5 days (since purchased)'),
       );
     });
 
     test(
       'formats same-day, exact months, years, and year+months correctly',
       () {
-        expect(durationService.formatDays(0), equals('Kurang dari 1 hari'));
-        expect(durationService.formatDays(1), equals('1 hari'));
-        expect(durationService.formatDays(30), equals('1 bulan'));
-        expect(durationService.formatDays(45), equals('1 bulan 15 hari'));
-        expect(durationService.formatDays(365), equals('1 tahun'));
-        expect(durationService.formatDays(430), equals('1 tahun 2 bulan'));
+        expect(durationService.formatDays(0), equals('Less than 1 day'));
+        expect(durationService.formatDays(1), equals('1 day'));
+        expect(durationService.formatDays(30), equals('1 month'));
+        expect(durationService.formatDays(45), equals('1 month 15 days'));
+        expect(durationService.formatDays(365), equals('1 year'));
+        expect(durationService.formatDays(430), equals('1 year 2 months'));
       },
     );
 
@@ -166,7 +166,7 @@ void main() {
         expect(events.first.eventType, equals(EventType.updated));
         expect(
           events.first.note,
-          equals('Jumlah berkurang 2 pcs (sisa 3 pcs)'),
+          equals('Quantity decreased by 2 pcs (3 pcs remaining)'),
         );
       },
     );
@@ -216,7 +216,7 @@ void main() {
         expect(fromDb?.discardReason, equals(DiscardReason.damaged));
 
         final events = await eventRepo.getEventsForProduct('prod_disc_1');
-        expect(events.first.note, contains('Rusak'));
+        expect(events.first.note, contains('Damaged'));
       },
     );
   });

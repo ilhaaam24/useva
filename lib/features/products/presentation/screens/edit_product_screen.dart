@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -11,6 +12,7 @@ import '../../../../core/di/injection_container.dart';
 import '../../../../core/services/image_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/platform_adaptive.dart';
+import '../../../../core/widgets/ios_surface.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/services/date_calculation_service.dart';
@@ -152,23 +154,23 @@ class _EditProductViewState extends State<_EditProductView> {
     final paoValue = int.tryParse(_paoValueController.text.trim());
 
     context.read<EditProductCubit>().submitUpdate(
-          originalProduct: originalProduct,
-          name: _nameController.text,
-          categoryId: _selectedCategoryId ?? '',
-          brand: _brandController.text,
-          imagePath: _imagePath,
-          clearImagePath: _imagePath == null && originalProduct.imagePath != null,
-          quantity: quantity,
-          unit: _unitController.text,
-          storageLocation: _locationController.text,
-          purchasePrice: price,
-          purchaseDate: _purchaseDate,
-          expiryDate: _expiryDate,
-          openedDate: _openedDate,
-          paoValue: paoValue,
-          paoUnit: paoValue != null ? _selectedPaoUnit : null,
-          notes: _notesController.text,
-        );
+      originalProduct: originalProduct,
+      name: _nameController.text,
+      categoryId: _selectedCategoryId ?? '',
+      brand: _brandController.text,
+      imagePath: _imagePath,
+      clearImagePath: _imagePath == null && originalProduct.imagePath != null,
+      quantity: quantity,
+      unit: _unitController.text,
+      storageLocation: _locationController.text,
+      purchasePrice: price,
+      purchaseDate: _purchaseDate,
+      expiryDate: _expiryDate,
+      openedDate: _openedDate,
+      paoValue: paoValue,
+      paoUnit: paoValue != null ? _selectedPaoUnit : null,
+      notes: _notesController.text,
+    );
   }
 
   Widget _buildLabeledField(
@@ -182,15 +184,20 @@ class _EditProductViewState extends State<_EditProductView> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: isDark ? AppColors.offWhite : AppColors.darkCharcoal,
+        Padding(
+          padding: const EdgeInsets.only(left: 4),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: isDark
+                  ? AppColors.mutedTextDark
+                  : AppColors.mutedTextLight,
+            ),
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 7),
         child,
       ],
     );
@@ -209,30 +216,33 @@ class _EditProductViewState extends State<_EditProductView> {
       prefixIcon: prefixIcon,
       suffixIcon: suffixIcon,
       hintStyle: TextStyle(
-        fontSize: 14,
-        color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
+        fontSize: 14.5,
+        color: isDark ? AppColors.mutedTextDark : const Color(0xFF9CA3AF),
       ),
       filled: true,
       fillColor: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         borderSide: BorderSide.none,
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         borderSide: BorderSide.none,
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.primaryBlue, width: 1.5),
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(
+          color: isDark ? AppColors.lightBlue : AppColors.primaryBlue,
+          width: 1.5,
+        ),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         borderSide: BorderSide(color: Theme.of(context).colorScheme.error),
       ),
       focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         borderSide: BorderSide(
           color: Theme.of(context).colorScheme.error,
           width: 1.5,
@@ -253,20 +263,22 @@ class _EditProductViewState extends State<_EditProductView> {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(16),
       child: Container(
-        height: 50,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        height: 52,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
           color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
           children: [
             Icon(
               icon,
               size: 20,
-              color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
+              color: isDark
+                  ? AppColors.mutedTextDark
+                  : AppColors.mutedTextLight,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -276,7 +288,9 @@ class _EditProductViewState extends State<_EditProductView> {
                   fontSize: 14,
                   color: date != null
                       ? (isDark ? AppColors.offWhite : AppColors.darkCharcoal)
-                      : (isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight),
+                      : (isDark
+                            ? AppColors.mutedTextDark
+                            : AppColors.mutedTextLight),
                 ),
               ),
             ),
@@ -288,7 +302,9 @@ class _EditProductViewState extends State<_EditProductView> {
                   child: Icon(
                     Icons.close,
                     size: 18,
-                    color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
+                    color: isDark
+                        ? AppColors.mutedTextDark
+                        : AppColors.mutedTextLight,
                   ),
                 ),
               )
@@ -296,7 +312,9 @@ class _EditProductViewState extends State<_EditProductView> {
               Icon(
                 Icons.chevron_right,
                 size: 20,
-                color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
+                color: isDark
+                    ? AppColors.mutedTextDark
+                    : AppColors.mutedTextLight,
               ),
           ],
         ),
@@ -336,80 +354,91 @@ class _EditProductViewState extends State<_EditProductView> {
   Widget _buildImagePickerTile(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isApple = PlatformAdaptive.isIOS(context);
+    final hasImage = _imagePath != null && _imagePath!.isNotEmpty;
+    final mutedColor = isDark
+        ? AppColors.mutedTextDark
+        : AppColors.mutedTextLight;
 
     return _buildLabeledField(
       context,
-      label: 'Foto Produk (Opsional)',
+      label: 'Product Photo',
       child: InkWell(
         key: const Key('edit_pick_image_button'),
         onTap: _pickImage,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         child: Container(
-          height: 120,
+          height: 64,
           width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
             color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(16),
           ),
-          child: _imagePath != null && _imagePath!.isNotEmpty
-              ? Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(9),
-                      child: Image.file(
-                        File(_imagePath!),
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) =>
-                            const Center(
-                          child: Icon(Icons.broken_image, size: 36),
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      top: 8,
-                      right: 8,
-                      child: GestureDetector(
-                        onTap: () => setState(() => _imagePath = null),
-                        child: Container(
-                          padding: const EdgeInsets.all(5),
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF1F2937),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.close,
-                            size: 16,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                )
-              : Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      isApple ? CupertinoIcons.camera : Icons.camera_alt_outlined,
-                      size: 28,
+          child: Row(
+            children: [
+              if (hasImage)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.file(
+                    File(_imagePath!),
+                    width: 48,
+                    height: 48,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) => Container(
+                      width: 48,
+                      height: 48,
                       color: isDark
-                          ? AppColors.mutedTextDark
-                          : AppColors.mutedTextLight,
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Tambah Foto Produk',
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: isDark
-                            ? AppColors.mutedTextDark
-                            : AppColors.mutedTextLight,
+                          ? AppColors.subtleDark
+                          : AppColors.subtleLight,
+                      child: Icon(
+                        Icons.broken_image_outlined,
+                        size: 20,
+                        color: mutedColor,
                       ),
                     ),
-                  ],
+                  ),
+                )
+              else
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? AppColors.subtleDark
+                        : AppColors.subtleLight,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    isApple ? CupertinoIcons.camera : Icons.camera_alt_outlined,
+                    size: 20,
+                    color: mutedColor,
+                  ),
                 ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  hasImage ? 'Change Photo' : 'Add Product Photo',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: hasImage
+                        ? (isDark ? AppColors.offWhite : AppColors.darkCharcoal)
+                        : mutedColor,
+                  ),
+                ),
+              ),
+              if (hasImage)
+                GestureDetector(
+                  onTap: () => setState(() => _imagePath = null),
+                  child: Padding(
+                    padding: const EdgeInsets.all(6),
+                    child: Icon(Icons.close, size: 18, color: mutedColor),
+                  ),
+                )
+              else
+                Icon(Icons.chevron_right, size: 20, color: mutedColor),
+            ],
+          ),
         ),
       ),
     );
@@ -425,9 +454,7 @@ class _EditProductViewState extends State<_EditProductView> {
         if (state is EditProductSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(
-                'Perubahan produk "${state.product.name}" berhasil disimpan.',
-              ),
+              content: Text('Changes to "${state.product.name}" saved.'),
               backgroundColor: Theme.of(context).colorScheme.primary,
             ),
           );
@@ -461,7 +488,7 @@ class _EditProductViewState extends State<_EditProductView> {
                 icon: Icon(isApple ? CupertinoIcons.back : Icons.arrow_back),
                 onPressed: () => context.pop(),
               ),
-              title: const Text('Edit Produk'),
+              title: const Text('Edit Product'),
             ),
             body: Center(
               child: Padding(
@@ -481,16 +508,16 @@ class _EditProductViewState extends State<_EditProductView> {
         final product = state is EditProductLoaded
             ? state.product
             : (state is EditProductSubmitting
-                ? state.product
-                : (state is EditProductFailure ? state.product : null));
+                  ? state.product
+                  : (state is EditProductFailure ? state.product : null));
 
         final categories = state is EditProductLoaded
             ? state.categories
             : (state is EditProductSubmitting
-                ? state.categories
-                : (state is EditProductFailure
-                    ? (state.categories ?? <Category>[])
-                    : <Category>[]));
+                  ? state.categories
+                  : (state is EditProductFailure
+                        ? (state.categories ?? <Category>[])
+                        : <Category>[]));
 
         if (product != null) {
           _initFromProduct(product, categories);
@@ -501,83 +528,111 @@ class _EditProductViewState extends State<_EditProductView> {
 
         return Scaffold(
           appBar: AppBar(
-            leading: IconButton(
-              icon: Icon(isApple ? CupertinoIcons.xmark : Icons.close),
-              tooltip: 'Batal',
-              onPressed: () {
-                if (Navigator.of(context).canPop()) {
-                  Navigator.of(context).pop();
-                } else {
-                  try {
-                    context.pop();
-                  } catch (_) {}
-                }
-              },
+            leading: Padding(
+              padding: const EdgeInsets.only(left: 12),
+              child: IosHeaderAction(
+                icon: isApple ? CupertinoIcons.xmark : Icons.close,
+                tooltip: 'Cancel',
+                onPressed: () {
+                  if (Navigator.of(context).canPop()) {
+                    Navigator.of(context).pop();
+                  } else {
+                    try {
+                      context.pop();
+                    } catch (_) {}
+                  }
+                },
+              ),
             ),
             centerTitle: true,
             title: const Text(
-              'Edit Produk',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-            ),
-            elevation: 0,
-            backgroundColor: isDark ? const Color(0xFF1F242E) : Colors.white,
-            bottom: PreferredSize(
-              preferredSize: const Size.fromHeight(3),
-              child: LinearProgressIndicator(
-                value: 1.0,
-                minHeight: 3,
-                backgroundColor: isDark ? AppColors.subtleDark : AppColors.subtleLight,
-                valueColor: const AlwaysStoppedAnimation(AppColors.primaryBlue),
+              'Edit Product',
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 17,
+                letterSpacing: -0.2,
               ),
             ),
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            backgroundColor: isDark
+                ? AppColors.darkCharcoal
+                : AppColors.offWhite,
           ),
           bottomNavigationBar: Container(
             padding: EdgeInsets.fromLTRB(
               20,
               12,
               20,
-              MediaQuery.of(context).padding.bottom + 12,
+              MediaQuery.of(context).padding.bottom + 14,
             ),
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1F242E) : Colors.white,
-              border: Border(
-                top: BorderSide(
-                  color: isDark ? AppColors.borderDark : AppColors.borderLight,
-                  width: 1,
-                ),
-              ),
-            ),
-            child: SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primaryBlue,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-                onPressed: (isSubmitting || product == null)
-                    ? null
-                    : () => _submit(context, product),
-                child: isSubmitting
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
-                        ),
-                      )
-                    : const Text(
-                        'Simpan Perubahan',
+            color: isDark ? AppColors.darkCharcoal : AppColors.offWhite,
+            child: Row(
+              children: [
+                Expanded(
+                  child: SizedBox(
+                    height: 52,
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: isDark
+                            ? AppColors.surfaceDark
+                            : AppColors.surfaceLight,
+                        foregroundColor: isDark
+                            ? AppColors.offWhite
+                            : AppColors.inkLight,
+                        elevation: 0,
+                        shape: const StadiumBorder(),
+                      ),
+                      onPressed: isSubmitting
+                          ? null
+                          : () {
+                              if (context.canPop()) context.pop();
+                            },
+                      child: const Text(
+                        'Cancel',
                         style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-              ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 2,
+                  child: SizedBox(
+                    height: 52,
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.primaryBlue,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: const StadiumBorder(),
+                      ),
+                      onPressed: (isSubmitting || product == null)
+                          ? null
+                          : () => _submit(context, product),
+                      child: isSubmitting
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : const Text(
+                              'Save Changes',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           body: Form(
@@ -585,66 +640,29 @@ class _EditProductViewState extends State<_EditProductView> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
               children: [
-                // --- Notice Banner ---
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.info_outline,
-                        size: 20,
-                        color: isDark
-                            ? AppColors.offWhite
-                            : AppColors.darkCharcoal,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          'Perbarui informasi produk, tanggal kedaluwarsa, atau batas PAO.',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: isDark
-                                ? AppColors.offWhite
-                                : AppColors.darkCharcoal,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 24),
-
                 // --- Section 1: Informasi Produk ---
                 Text(
-                  'Informasi Produk',
+                  'Product Information',
                   style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
                     color: isDark ? AppColors.offWhite : AppColors.darkCharcoal,
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
 
                 _buildImagePickerTile(context),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
 
                 _buildLabeledField(
                   context,
-                  label: 'Nama Produk *',
+                  label: 'Product Name *',
                   child: TextFormField(
                     key: const Key('edit_product_name_field'),
                     controller: _nameController,
                     decoration: _buildInputDecoration(
                       context,
-                      hintText: 'Misal: Susu UHT, Sunscreen, Sabun Mandi',
+                      hintText: 'e.g. UHT Milk, Sunscreen, Body Wash',
                       prefixIcon: Icon(
                         isApple
                             ? CupertinoIcons.bag
@@ -653,26 +671,24 @@ class _EditProductViewState extends State<_EditProductView> {
                     ),
                     validator: (val) {
                       if (val == null || val.trim().isEmpty) {
-                        return 'Nama produk wajib diisi';
+                        return 'Product name is required';
                       }
                       return null;
                     },
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
 
                 _buildLabeledField(
                   context,
-                  label: 'Kategori *',
+                  label: 'Category *',
                   child: DropdownButtonFormField<String>(
                     initialValue: _selectedCategoryId,
                     decoration: _buildInputDecoration(
                       context,
-                      hintText: 'Pilih kategori produk',
+                      hintText: 'Select a category',
                       prefixIcon: Icon(
-                        isApple
-                            ? CupertinoIcons.tag
-                            : Icons.category_outlined,
+                        isApple ? CupertinoIcons.tag : Icons.category_outlined,
                       ),
                     ),
                     items: categories.map((cat) {
@@ -688,23 +704,23 @@ class _EditProductViewState extends State<_EditProductView> {
                     },
                     validator: (val) {
                       if (val == null || val.trim().isEmpty) {
-                        return 'Pilih kategori produk';
+                        return 'Please select a category';
                       }
                       return null;
                     },
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
 
                 _buildLabeledField(
                   context,
-                  label: 'Brand / Merek (Opsional)',
+                  label: 'Brand',
                   child: TextFormField(
                     key: const Key('edit_product_brand_field'),
                     controller: _brandController,
                     decoration: _buildInputDecoration(
                       context,
-                      hintText: 'Misal: Ultra Milk, Skintific',
+                      hintText: 'e.g. Ultra Milk, Skintific',
                       prefixIcon: Icon(
                         isApple
                             ? CupertinoIcons.bookmark
@@ -714,35 +730,27 @@ class _EditProductViewState extends State<_EditProductView> {
                   ),
                 ),
 
-                const SizedBox(height: 28),
+                const SizedBox(height: 20),
 
                 // --- Section 2: Tanggal & Siklus Hidup ---
                 Text(
-                  'Tanggal & Siklus Hidup',
+                  'Dates & Lifecycle',
                   style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
                     color: isDark ? AppColors.offWhite : AppColors.darkCharcoal,
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  'Catat tanggal EXP dan PAO secara terpisah untuk pemantauan yang tepat.',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
-                ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
 
                 // Tanggal Pembelian
                 _buildLabeledField(
                   context,
-                  label: 'Tanggal Pembelian',
+                  label: 'Purchase Date',
                   child: _buildDateField(
                     context: context,
                     date: _purchaseDate,
-                    placeholder: 'Belum ditentukan',
+                    placeholder: 'Not set',
                     icon: isApple
                         ? CupertinoIcons.calendar
                         : Icons.calendar_today_outlined,
@@ -754,16 +762,16 @@ class _EditProductViewState extends State<_EditProductView> {
                     onClear: () => setState(() => _purchaseDate = null),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
 
                 // Tanggal EXP
                 _buildLabeledField(
                   context,
-                  label: 'Tanggal Kedaluwarsa (EXP)',
+                  label: 'Expiry Date (EXP)',
                   child: _buildDateField(
                     context: context,
                     date: _expiryDate,
-                    placeholder: 'Belum ditentukan',
+                    placeholder: 'Not set',
                     icon: isApple
                         ? CupertinoIcons.calendar_badge_minus
                         : Icons.event_busy_outlined,
@@ -775,16 +783,16 @@ class _EditProductViewState extends State<_EditProductView> {
                     onClear: () => setState(() => _expiryDate = null),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
 
                 // Tanggal Kemasan Dibuka
                 _buildLabeledField(
                   context,
-                  label: 'Tanggal Kemasan Dibuka',
+                  label: 'Date Opened',
                   child: _buildDateField(
                     context: context,
                     date: _openedDate,
-                    placeholder: 'Belum dibuka (Status: Stored)',
+                    placeholder: 'Not opened yet (Status: Stored)',
                     icon: isApple
                         ? CupertinoIcons.lock_open
                         : Icons.lock_open_outlined,
@@ -796,7 +804,7 @@ class _EditProductViewState extends State<_EditProductView> {
                     onClear: () => setState(() => _openedDate = null),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
 
                 // PAO Header with info dialog trigger
                 Row(
@@ -825,14 +833,14 @@ class _EditProductViewState extends State<_EditProductView> {
                       flex: 3,
                       child: _buildLabeledField(
                         context,
-                        label: 'Durasi PAO',
+                        label: 'PAO Duration',
                         child: TextFormField(
                           key: const Key('edit_product_pao_field'),
                           controller: _paoValueController,
                           keyboardType: TextInputType.number,
                           decoration: _buildInputDecoration(
                             context,
-                            hintText: 'Misal: 6 atau 12',
+                            hintText: 'e.g. 6 or 12',
                             prefixIcon: Icon(
                               isApple
                                   ? CupertinoIcons.timer
@@ -844,7 +852,7 @@ class _EditProductViewState extends State<_EditProductView> {
                             if (val != null && val.trim().isNotEmpty) {
                               final num = int.tryParse(val.trim());
                               if (num == null || num <= 0) {
-                                return 'Harus angka > 0';
+                                return 'Must be > 0';
                               }
                             }
                             return null;
@@ -857,7 +865,7 @@ class _EditProductViewState extends State<_EditProductView> {
                       flex: 3,
                       child: _buildLabeledField(
                         context,
-                        label: 'Satuan PAO',
+                        label: 'PAO Unit',
                         child: DropdownButtonFormField<PaoUnit>(
                           initialValue: _selectedPaoUnit,
                           decoration: _buildInputDecoration(context),
@@ -888,7 +896,7 @@ class _EditProductViewState extends State<_EditProductView> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
-                      'Pilihan Cepat:',
+                      'Quick Select:',
                       style: TextStyle(
                         fontSize: 12,
                         color: Theme.of(context).colorScheme.outline,
@@ -897,25 +905,29 @@ class _EditProductViewState extends State<_EditProductView> {
                     ...['3', '6', '12', '24'].map((months) {
                       final isSelected =
                           _paoValueController.text == months &&
-                              _selectedPaoUnit == PaoUnit.month;
+                          _selectedPaoUnit == PaoUnit.month;
                       return ActionChip(
                         visualDensity: VisualDensity.compact,
                         label: Text('${months}M'),
                         backgroundColor: isSelected
-                            ? (isDark ? AppColors.primaryBlue : AppColors.darkCharcoal)
-                            : (isDark ? AppColors.surfaceDark : AppColors.surfaceLight),
+                            ? (isDark
+                                  ? AppColors.lightBlue
+                                  : AppColors.primaryBlue)
+                            : (isDark
+                                  ? AppColors.surfaceDark
+                                  : AppColors.surfaceLight),
                         side: BorderSide.none,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
+                        shape: const StadiumBorder(),
                         labelStyle: TextStyle(
                           fontSize: 12,
                           fontWeight: isSelected
-                              ? FontWeight.bold
+                              ? FontWeight.w700
                               : FontWeight.w500,
                           color: isSelected
                               ? Colors.white
-                              : (isDark ? AppColors.offWhite : const Color(0xFF374151)),
+                              : (isDark
+                                    ? AppColors.offWhite
+                                    : AppColors.inkLight),
                         ),
                         onPressed: () {
                           setState(() {
@@ -937,7 +949,9 @@ class _EditProductViewState extends State<_EditProductView> {
                       vertical: 10,
                     ),
                     decoration: BoxDecoration(
-                      color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+                      color: isDark
+                          ? AppColors.surfaceDark
+                          : AppColors.surfaceLight,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
@@ -952,7 +966,7 @@ class _EditProductViewState extends State<_EditProductView> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Estimasi PAO berakhir: ${_dateFormatter.format(paoCalculated)}',
+                            'Estimated PAO end: ${_dateFormatter.format(paoCalculated)}',
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
@@ -965,18 +979,18 @@ class _EditProductViewState extends State<_EditProductView> {
                   ),
                 ],
 
-                const SizedBox(height: 28),
+                const SizedBox(height: 20),
 
                 // --- Section 3: Informasi Tambahan ---
                 Text(
-                  'Informasi Tambahan',
+                  'Additional Details',
                   style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
                     color: isDark ? AppColors.offWhite : AppColors.darkCharcoal,
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
 
                 // Side-by-side: Jumlah & Satuan
                 Row(
@@ -986,7 +1000,7 @@ class _EditProductViewState extends State<_EditProductView> {
                       flex: 3,
                       child: _buildLabeledField(
                         context,
-                        label: 'Jumlah',
+                        label: 'Quantity',
                         child: TextFormField(
                           controller: _quantityController,
                           keyboardType: const TextInputType.numberWithOptions(
@@ -1009,7 +1023,7 @@ class _EditProductViewState extends State<_EditProductView> {
                       flex: 3,
                       child: _buildLabeledField(
                         context,
-                        label: 'Satuan',
+                        label: 'Unit',
                         child: TextFormField(
                           controller: _unitController,
                           decoration: _buildInputDecoration(
@@ -1021,16 +1035,16 @@ class _EditProductViewState extends State<_EditProductView> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
 
                 _buildLabeledField(
                   context,
-                  label: 'Lokasi Penyimpanan',
+                  label: 'Storage Location',
                   child: TextFormField(
                     controller: _locationController,
                     decoration: _buildInputDecoration(
                       context,
-                      hintText: 'Misal: Kulkas, Lemari Dapur, Kamar Mandi',
+                      hintText: 'e.g. Fridge, Pantry, Bathroom',
                       prefixIcon: Icon(
                         isApple
                             ? CupertinoIcons.location
@@ -1039,11 +1053,11 @@ class _EditProductViewState extends State<_EditProductView> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
 
                 _buildLabeledField(
                   context,
-                  label: 'Harga Pembelian (Rp)',
+                  label: 'Purchase Price (Rp)',
                   child: TextFormField(
                     controller: _priceController,
                     keyboardType: const TextInputType.numberWithOptions(
@@ -1051,7 +1065,7 @@ class _EditProductViewState extends State<_EditProductView> {
                     ),
                     decoration: _buildInputDecoration(
                       context,
-                      hintText: 'Misal: 45000',
+                      hintText: 'e.g. 45000',
                       prefixIcon: Icon(
                         isApple
                             ? CupertinoIcons.money_dollar
@@ -1060,18 +1074,17 @@ class _EditProductViewState extends State<_EditProductView> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
 
                 _buildLabeledField(
                   context,
-                  label: 'Catatan Tambahan',
+                  label: 'Additional Notes',
                   child: TextFormField(
                     controller: _notesController,
                     maxLines: 3,
                     decoration: _buildInputDecoration(
                       context,
-                      hintText:
-                          'Instruksi penyimpanan atau catatan pribadi...',
+                      hintText: 'Storage instructions or personal notes...',
                       prefixIcon: Icon(
                         isApple
                             ? CupertinoIcons.doc_text

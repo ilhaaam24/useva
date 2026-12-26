@@ -28,9 +28,9 @@ enum PaoUnit {
   String get displayName {
     switch (this) {
       case PaoUnit.month:
-        return 'Bulan (M)';
+        return 'Months (M)';
       case PaoUnit.year:
-        return 'Tahun (Y)';
+        return 'Years (Y)';
     }
   }
 
@@ -54,15 +54,15 @@ enum EventType {
   String get displayName {
     switch (this) {
       case EventType.created:
-        return 'Dibuat';
+        return 'Created';
       case EventType.opened:
-        return 'Dibuka';
+        return 'Opened';
       case EventType.updated:
-        return 'Diperbarui';
+        return 'Updated';
       case EventType.consumed:
-        return 'Habis';
+        return 'Consumed';
       case EventType.discarded:
-        return 'Dibuang';
+        return 'Discarded';
     }
   }
 }
@@ -110,17 +110,17 @@ enum ProductDateStatus {
       case ProductDateStatus.expired:
         return 'Expired';
       case ProductDateStatus.expiringToday:
-        return 'EXP Hari Ini';
+        return 'EXP Today';
       case ProductDateStatus.expiringSoon:
         return 'Expiring Soon';
       case ProductDateStatus.paoEnded:
-        return 'PAO Berakhir';
+        return 'PAO Ended';
       case ProductDateStatus.paoEndingToday:
-        return 'PAO Hari Ini';
+        return 'PAO Today';
       case ProductDateStatus.paoEndingSoon:
         return 'PAO Ending';
       case ProductDateStatus.ok:
-        return 'Aktif';
+        return 'Active';
     }
   }
 }
@@ -134,13 +134,13 @@ enum ProductSortOption {
   String get displayName {
     switch (this) {
       case ProductSortOption.newest:
-        return 'Terbaru Ditambahkan';
+        return 'Recently Added';
       case ProductSortOption.relevantDateAsc:
-        return 'Tanggal EXP/PAO Terdekat';
+        return 'Soonest EXP / PAO';
       case ProductSortOption.nameAsc:
-        return 'Nama (A-Z)';
+        return 'Name (A-Z)';
       case ProductSortOption.nameDesc:
-        return 'Nama (Z-A)';
+        return 'Name (Z-A)';
     }
   }
 }
@@ -153,7 +153,7 @@ enum ProductLifecycleFilter {
   String get displayName {
     switch (this) {
       case ProductLifecycleFilter.allActive:
-        return 'Semua Aktif';
+        return 'All Active';
       case ProductLifecycleFilter.stored:
         return 'Stored';
       case ProductLifecycleFilter.inUse:
@@ -171,13 +171,13 @@ enum DiscardReason {
   String get displayName {
     switch (this) {
       case DiscardReason.expired:
-        return 'Kedaluwarsa';
+        return 'Expired';
       case DiscardReason.disliked:
-        return 'Tidak Suka';
+        return 'Disliked';
       case DiscardReason.damaged:
-        return 'Rusak';
+        return 'Damaged';
       case DiscardReason.other:
-        return 'Lainnya';
+        return 'Other';
     }
   }
 }
@@ -190,11 +190,11 @@ enum AppThemeMode {
   String get displayName {
     switch (this) {
       case AppThemeMode.system:
-        return 'Sistem';
+        return 'System';
       case AppThemeMode.light:
-        return 'Terang';
+        return 'Light';
       case AppThemeMode.dark:
-        return 'Gelap';
+        return 'Dark';
     }
   }
 }

@@ -1,13 +1,13 @@
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
-/// Centralized consistent Indonesian date formatting across Useva.
-/// Automatically falls back safely if `initializeDateFormatting('id_ID')`
+/// Centralized consistent English date formatting across Useva.
+/// Automatically falls back safely if `initializeDateFormatting('en_US')`
 /// has not yet been called in an isolated unit/widget test.
 class AppDateFormatter {
   AppDateFormatter._();
 
-  static const String _locale = 'id_ID';
+  static const String _locale = 'en_US';
   static bool _isInitialized = false;
 
   static Future<void> initialize() async {

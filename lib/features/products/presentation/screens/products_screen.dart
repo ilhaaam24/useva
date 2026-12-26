@@ -9,6 +9,7 @@ import '../../../../core/di/injection_container.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/platform_adaptive.dart';
+import '../../../../core/widgets/ios_surface.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../../categories/domain/usecases/get_categories.dart';
 import '../../../templates/presentation/bloc/template_list_cubit.dart';
@@ -102,24 +103,31 @@ class _ProductsScreenState extends State<ProductsScreen> {
       ],
       child: Scaffold(
         appBar: AppBar(
-          centerTitle: isApple,
-          title: const Text('My Products'),
+          centerTitle: false,
+          title: const Text(
+            'My Products',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.5,
+            ),
+          ),
           actions: [
-            IconButton(
+            IosHeaderAction(
               key: const Key('products_calendar_button'),
-              tooltip: 'Kalender EXP & PAO',
+              tooltip: 'EXP & PAO Calendar',
+              icon: isApple
+                  ? CupertinoIcons.calendar
+                  : Icons.calendar_month_outlined,
               onPressed: () => context.push(AppRouter.calendar),
-              icon: Icon(
-                isApple
-                    ? CupertinoIcons.calendar
-                    : Icons.calendar_month_outlined,
-                size: 21,
-              ),
             ),
             if (sl.isRegistered<TemplateListCubit>())
-              IconButton(
+              IosHeaderAction(
                 key: const Key('products_templates_button'),
-                tooltip: 'Template Produk',
+                tooltip: 'Product Templates',
+                icon: isApple
+                    ? CupertinoIcons.bookmark
+                    : Icons.bookmarks_outlined,
                 onPressed: () async {
                   final selected = await showTemplateListSheet(
                     context: context,
@@ -128,30 +136,34 @@ class _ProductsScreenState extends State<ProductsScreen> {
                     await context.push(AppRouter.addProduct, extra: selected);
                   }
                 },
-                icon: Icon(
-                  isApple ? CupertinoIcons.bookmark : Icons.bookmarks_outlined,
-                  size: 21,
-                ),
               ),
             if (isApple)
-              CupertinoButton(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+              IosHeaderAction(
+                tooltip: 'Add Product',
+                icon: CupertinoIcons.plus,
+                isProminent: true,
                 onPressed: () async {
                   await context.push(AppRouter.addProduct);
                 },
-                child: const Icon(CupertinoIcons.plus, size: 22),
               ),
+            const SizedBox(width: 12),
           ],
         ),
         floatingActionButton: isApple
             ? null
-            : FloatingActionButton.extended(
-                heroTag: 'products_add_fab',
-                onPressed: () async {
-                  await context.push(AppRouter.addProduct);
+            : BlocSelector<ProductListCubit, ProductListState, bool>(
+                selector: (state) => state is ProductListLoaded,
+                builder: (context, showFab) {
+                  if (!showFab) return const SizedBox.shrink();
+                  return FloatingActionButton.extended(
+                    heroTag: 'products_add_fab',
+                    onPressed: () async {
+                      await context.push(AppRouter.addProduct);
+                    },
+                    icon: const Icon(Icons.add),
+                    label: const Text('Add Product'),
+                  );
                 },
-                icon: const Icon(Icons.add),
-                label: const Text('Tambah Produk'),
               ),
         body: BlocBuilder<ProductListCubit, ProductListState>(
           builder: (context, listState) {
@@ -175,7 +187,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'Gagal memuat produk',
+                        'Failed to load products',
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(fontWeight: FontWeight.w600),
                       ),
@@ -197,7 +209,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                         icon: Icon(
                           isApple ? CupertinoIcons.refresh : Icons.refresh,
                         ),
-                        label: const Text('Muat Ulang'),
+                        label: const Text('Reload'),
                       ),
                     ],
                   ),
@@ -206,14 +218,22 @@ class _ProductsScreenState extends State<ProductsScreen> {
             }
 
             if (listState is ProductListEmpty) {
+              final mutedColor =
+                  isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight;
+
               return Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(32),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 32,
+                  ),
                   child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(22),
+                        width: 56,
+                        height: 56,
                         decoration: BoxDecoration(
                           color: isDark
                               ? AppColors.surfaceDark
@@ -224,35 +244,44 @@ class _ProductsScreenState extends State<ProductsScreen> {
                           isApple
                               ? CupertinoIcons.archivebox
                               : Icons.inventory_2_outlined,
-                          size: 50,
-                          color: isDark
-                              ? AppColors.lightBlue
-                              : AppColors.primaryBlue,
+                          size: 26,
+                          color: mutedColor,
                         ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'No Products Yet',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.3,
+                            ),
                       ),
                       const SizedBox(height: 20),
-                      Text(
-                        'Belum Ada Produk',
-                        style: Theme.of(context).textTheme.titleLarge
-                            ?.copyWith(fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Mulai catat produk makanan, skincare, atau kebutuhan rumah tangga untuk memantau tanggal EXP dan PAO.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: isDark
-                              ? AppColors.mutedTextDark
-                              : AppColors.mutedTextLight,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
                       FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.primaryBlue,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 22,
+                            vertical: 12,
+                          ),
+                          shape: const StadiumBorder(),
+                        ),
                         onPressed: () async {
                           await context.push(AppRouter.addProduct);
                         },
-                        icon: Icon(isApple ? CupertinoIcons.plus : Icons.add),
-                        label: const Text('Tambah Produk Pertama'),
+                        icon: Icon(
+                          isApple ? CupertinoIcons.plus : Icons.add,
+                          size: 18,
+                        ),
+                        label: const Text(
+                          'Add Product',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
                       ),
                     ],
                   ),
@@ -282,67 +311,96 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                       key: const Key('products_search_field'),
                                       controller: _searchController,
                                       placeholder:
-                                          'Cari nama, brand, lokasi...',
+                                          'Search name, brand, location...',
+                                      borderRadius: BorderRadius.circular(999),
+                                      backgroundColor: isDark
+                                          ? AppColors.surfaceDark
+                                          : AppColors.surfaceLight,
                                       style: TextStyle(
                                         color: isDark
                                             ? AppColors.offWhite
-                                            : AppColors.darkCharcoal,
+                                            : AppColors.inkLight,
                                       ),
                                       onChanged: filterCubit.setSearchQuery,
                                     )
-                                  : TextField(
-                                      key: const Key('products_search_field'),
-                                      controller: _searchController,
-                                      decoration: InputDecoration(
-                                        hintText: 'Cari nama, brand, lokasi...',
-                                        prefixIcon: const Icon(
-                                          Icons.search,
-                                          size: 20,
-                                        ),
-                                        contentPadding:
-                                            const EdgeInsets.symmetric(
-                                              horizontal: 14,
-                                              vertical: 10,
+                                  : SizedBox(
+                                      height: 40,
+                                      child: TextField(
+                                        key: const Key('products_search_field'),
+                                        controller: _searchController,
+                                        decoration: InputDecoration(
+                                          hintText:
+                                              'Search name, brand, location...',
+                                          prefixIcon: const Icon(
+                                            Icons.search,
+                                            size: 19,
+                                          ),
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                horizontal: 14,
+                                                vertical: 0,
+                                              ),
+                                          border: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              999,
                                             ),
-                                        suffixIcon:
-                                            filterState.searchQuery.isNotEmpty
-                                            ? IconButton(
-                                                icon: const Icon(
-                                                  Icons.clear,
-                                                  size: 18,
-                                                ),
-                                                onPressed: () {
-                                                  _searchController.clear();
-                                                  filterCubit.setSearchQuery(
-                                                    '',
-                                                  );
-                                                },
-                                              )
-                                            : null,
+                                            borderSide: BorderSide.none,
+                                          ),
+                                          enabledBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              999,
+                                            ),
+                                            borderSide: BorderSide.none,
+                                          ),
+                                          focusedBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              999,
+                                            ),
+                                            borderSide: const BorderSide(
+                                              color: AppColors.primaryBlue,
+                                              width: 1.5,
+                                            ),
+                                          ),
+                                          suffixIcon:
+                                              filterState.searchQuery.isNotEmpty
+                                              ? IconButton(
+                                                  icon: const Icon(
+                                                    Icons.clear,
+                                                    size: 18,
+                                                  ),
+                                                  onPressed: () {
+                                                    _searchController.clear();
+                                                    filterCubit.setSearchQuery(
+                                                      '',
+                                                    );
+                                                  },
+                                                )
+                                              : null,
+                                        ),
+                                        onChanged: filterCubit.setSearchQuery,
                                       ),
-                                      onChanged: filterCubit.setSearchQuery,
                                     ),
                             ),
                             const SizedBox(width: 8),
                             InkWell(
                               key: const Key('products_filter_sort_button'),
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(999),
                               onTap: () =>
                                   _openFilterSheet(context, filterState),
                               child: Container(
-                                height: isApple ? 36 : 46,
+                                height: 40,
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
+                                  horizontal: 13,
                                 ),
                                 decoration: BoxDecoration(
                                   color: filterState.activeSheetFilterCount > 0
                                       ? (isDark
-                                            ? AppColors.primaryBlue
-                                            : AppColors.darkCharcoal)
+                                            ? AppColors.lightBlue
+                                            : AppColors.inkLight)
                                       : (isDark
                                             ? AppColors.surfaceDark
                                             : AppColors.surfaceLight),
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(999),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
@@ -381,7 +439,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
                       // Filter Chips Row: Attention quick toggle + Categories (Tasks 8.3 & 8.5)
                       SizedBox(
-                        height: 44,
+                        height: 40,
                         child: ListView(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           scrollDirection: Axis.horizontal,
@@ -391,7 +449,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                               padding: const EdgeInsets.only(right: 8),
                               child: FilterChip(
                                 key: const Key('filter_attention_chip'),
-                                label: const Text('Perlu Perhatian'),
+                                label: const Text('Needs Attention'),
                                 selected: filterState.onlyNeedsAttention,
                                 showCheckmark: false,
                                 backgroundColor: isDark
@@ -402,7 +460,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                     : const Color(0xFFFEF2F2),
                                 side: BorderSide.none,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: BorderRadius.circular(999),
                                 ),
                                 labelStyle: TextStyle(
                                   fontSize: 13,
@@ -427,7 +485,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                               Padding(
                                 padding: const EdgeInsets.only(right: 8),
                                 child: _buildCategoryChip(
-                                  label: 'Semua',
+                                  label: 'All',
                                   isSelected:
                                       filterState.selectedCategoryId == null,
                                   isDark: isDark,
@@ -467,7 +525,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                           children: [
                             Expanded(
                               child: Text(
-                                '${filteredProducts.length} Produk · ${filterState.sortOption.displayName}',
+                                '${filteredProducts.length} ${filteredProducts.length == 1 ? 'Product' : 'Products'} · ${filterState.sortOption.displayName}',
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w500,
@@ -489,7 +547,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                   filterCubit.resetFilters();
                                 },
                                 child: const Text(
-                                  'Reset Filter',
+                                  'Reset Filters',
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
@@ -524,7 +582,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                       ),
                                       const SizedBox(height: 12),
                                       Text(
-                                        'Tidak Ada Produk yang Cocok',
+                                        'No Matching Products',
                                         style: Theme.of(context)
                                             .textTheme
                                             .titleSmall
@@ -534,7 +592,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
-                                        'Coba sesuaikan kata kunci pencarian atau filter yang aktif.',
+                                        'Try adjusting your search or filters.',
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
                                           fontSize: 13,
@@ -549,7 +607,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                           _searchController.clear();
                                           filterCubit.resetFilters();
                                         },
-                                        child: const Text('Reset Filter'),
+                                        child: const Text('Reset Filters'),
                                       ),
                                     ],
                                   ),
@@ -610,7 +668,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                         icon: isApple
                                             ? CupertinoIcons.lock_open
                                             : Icons.lock_open_outlined,
-                                        label: 'Tandai Dibuka',
+                                        label: 'Mark as Opened',
                                       ),
                                       secondaryBackground:
                                           _buildSwipeActionBackground(
@@ -620,7 +678,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                                 ? CupertinoIcons
                                                       .check_mark_circled
                                                 : Icons.check_circle_outline,
-                                            label: 'Tandai Habis',
+                                            label: 'Mark as Consumed',
                                           ),
                                       confirmDismiss: (direction) =>
                                           _confirmSwipeAction(
@@ -673,7 +731,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('"${product.name}" ditandai Dibuka (In Use).'),
+              content: Text('"${product.name}" marked as Opened (In Use).'),
               backgroundColor: isDark
                   ? AppColors.surfaceDark
                   : AppColors.darkCharcoal,
@@ -689,11 +747,11 @@ class _ProductsScreenState extends State<ProductsScreen> {
         sl.isRegistered<MarkProductAsConsumed>()) {
       return PlatformAdaptive.showConfirmationDialog(
         context: context,
-        title: 'Tandai Produk Habis',
+        title: 'Mark Product as Consumed',
         content:
-            'Tandai "${product.name}" sebagai sudah habis digunakan (Consumed)? Produk akan dipindahkan ke History.',
-        confirmLabel: 'Tandai Habis',
-        cancelLabel: 'Batal',
+            'Mark "${product.name}" as consumed? It will be moved to History.',
+        confirmLabel: 'Mark as Consumed',
+        cancelLabel: 'Cancel',
       );
     }
 
@@ -710,7 +768,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('"${product.name}" dipindahkan ke History.'),
+            content: Text('"${product.name}" moved to History.'),
             backgroundColor: isDark
                 ? AppColors.surfaceDark
                 : AppColors.darkCharcoal,
@@ -734,12 +792,12 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }) {
     final isLeft = alignment == Alignment.centerLeft;
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       padding: const EdgeInsets.symmetric(horizontal: 18),
       alignment: alignment,
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -785,7 +843,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
       backgroundColor: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
       selectedColor: isDark ? AppColors.primaryBlue : AppColors.darkCharcoal,
       side: BorderSide.none,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
       labelStyle: TextStyle(
         fontSize: 13,
         fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,

@@ -1,3 +1,6 @@
+import 'dart:ui';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -11,8 +14,39 @@ import 'core/utils/app_date_formatter.dart';
 import 'features/settings/domain/repositories/settings_repository.dart';
 import 'features/settings/presentation/bloc/theme_cubit.dart';
 
+void _configureGlobalErrorHandling() {
+  FlutterError.onError = (FlutterErrorDetails details) {
+    FlutterError.presentError(details);
+    debugPrint('FlutterError: ${details.exceptionAsString()}');
+  };
+
+  PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+    debugPrint('Uncaught async error: $error\n$stack');
+    return true;
+  };
+
+  if (kReleaseMode) {
+    ErrorWidget.builder = (FlutterErrorDetails details) {
+      return const Material(
+        color: Colors.white,
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'Something went wrong. Please reload the screen.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 14, color: Color(0xFF111318)),
+            ),
+          ),
+        ),
+      );
+    };
+  }
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  _configureGlobalErrorHandling();
   await AppDateFormatter.initialize();
   await di.init();
 
@@ -48,51 +82,44 @@ class UsevaApp extends StatefulWidget {
 class _UsevaAppState extends State<UsevaApp> {
   late final GoRouter _router;
   late final ThemeCubit _themeCubit;
-  bool _ownsThemeCubit = false;
 
   @override
   void initState() {
     super.initState();
     _router = AppRouter.createRouter(showOnboarding: widget.showOnboarding);
-    if (di.sl.isRegistered<ThemeCubit>()) {
-      _themeCubit = di.sl<ThemeCubit>();
-    } else {
-      _themeCubit = ThemeCubit();
-      _ownsThemeCubit = true;
+    if (!di.sl.isRegistered<ThemeCubit>()) {
+      di.sl.registerLazySingleton<ThemeCubit>(() => ThemeCubit());
     }
-  }
-
-  @override
-  void dispose() {
-    if (_ownsThemeCubit) {
-      _themeCubit.close();
-    }
-    super.dispose();
+    _themeCubit = di.sl<ThemeCubit>();
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ThemeCubit, ThemeMode>(
-      bloc: _themeCubit,
-      builder: (context, themeMode) {
-        return MaterialApp.router(
-          title: 'Useva',
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.lightTheme,
-          darkTheme: AppTheme.darkTheme,
-          themeMode: themeMode,
-          supportedLocales: const [
-            Locale('id', 'ID'),
-            Locale('en', 'US'),
-          ],
-          localizationsDelegates: const [
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          routerConfig: _router,
-        );
-      },
+    return BlocProvider<ThemeCubit>.value(
+      value: _themeCubit,
+      child: BlocBuilder<ThemeCubit, ThemeMode>(
+        bloc: _themeCubit,
+        builder: (context, themeMode) {
+          return MaterialApp.router(
+            title: 'Useva',
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: themeMode,
+            locale: const Locale('en', 'US'),
+            supportedLocales: const [
+              Locale('en', 'US'),
+              Locale('id', 'ID'),
+            ],
+            localizationsDelegates: const [
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            routerConfig: _router,
+          );
+        },
+      ),
     );
   }
 }

@@ -36,12 +36,12 @@ class PlatformAdaptive {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       CupertinoButton(
-                        child: const Text('Batal'),
+                        child: const Text('Cancel'),
                         onPressed: () => Navigator.of(popupContext).pop(null),
                       ),
                       CupertinoButton(
                         child: const Text(
-                          'Pilih',
+                          'Select',
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                         onPressed: () =>
@@ -82,8 +82,8 @@ class PlatformAdaptive {
     required BuildContext context,
     required String title,
     required String content,
-    String confirmLabel = 'Ya',
-    String cancelLabel = 'Batal',
+    String confirmLabel = 'Yes',
+    String cancelLabel = 'Cancel',
     bool isDestructive = false,
   }) async {
     final isApple = isIOS(context);

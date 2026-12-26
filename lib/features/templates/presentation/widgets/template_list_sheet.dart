@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/platform_adaptive.dart';
+import '../../../../core/widgets/ios_surface.dart';
 import '../../../categories/domain/entities/category.dart';
 import '../../domain/entities/product_template.dart';
 import '../bloc/template_list_cubit.dart';
@@ -40,7 +41,7 @@ class TemplateListSheet extends StatelessWidget {
         isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
     final subtleColor = isDark ? AppColors.subtleDark : AppColors.subtleLight;
     final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final primaryText = isDark ? AppColors.offWhite : AppColors.darkCharcoal;
+    final primaryText = isDark ? AppColors.offWhite : AppColors.inkLight;
     final mutedText =
         isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight;
 
@@ -50,8 +51,8 @@ class TemplateListSheet extends StatelessWidget {
         maxHeight: MediaQuery.of(context).size.height * 0.78,
       ),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkCharcoal : AppColors.offWhite,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+        color: isDark ? AppColors.surfaceDark : AppColors.offWhite,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -62,7 +63,7 @@ class TemplateListSheet extends StatelessWidget {
             height: 4,
             decoration: BoxDecoration(
               color: borderColor,
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(999),
             ),
           ),
           Padding(
@@ -70,38 +71,25 @@ class TemplateListSheet extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Template Produk',
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                          color: primaryText,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Pilih template untuk mengisi detail produk secara cepat.',
-                        style: TextStyle(fontSize: 12, color: mutedText),
-                      ),
-                    ],
+                  child: Text(
+                    'Product Templates',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.3,
+                      color: primaryText,
+                    ),
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Tutup',
+                IosHeaderAction(
+                  tooltip: 'Close',
+                  icon: isApple ? CupertinoIcons.xmark : Icons.close,
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: Icon(
-                    isApple ? CupertinoIcons.xmark : Icons.close,
-                    size: 20,
-                    color: mutedText,
-                  ),
                 ),
               ],
             ),
           ),
-          Divider(height: 1, thickness: 1, color: borderColor),
+          Divider(height: 0.5, thickness: 0.5, color: borderColor),
           Flexible(
             child: BlocBuilder<TemplateListCubit, TemplateListState>(
               builder: (context, state) {
@@ -154,7 +142,7 @@ class TemplateListSheet extends StatelessWidget {
                           ),
                           const SizedBox(height: 14),
                           Text(
-                            'Belum Ada Template',
+                            'No Templates Yet',
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -163,7 +151,7 @@ class TemplateListSheet extends StatelessWidget {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'Simpan produk yang sering Anda beli dari halaman Detail Produk agar mudah ditambahkan kembali.',
+                            'Save a product from its detail page to reuse it later.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 13,
@@ -224,18 +212,21 @@ class TemplateListSheet extends StatelessWidget {
     final hasImage =
         template.imagePath != null && template.imagePath!.isNotEmpty;
 
-    return Material(
-      color: surfaceColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+    return Container(
+      decoration: IosSurface.cardDecoration(
+        context,
+        radius: 20,
+        color: isDark ? AppColors.subtleDark : AppColors.surfaceLight,
       ),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: Key('template_item_${template.id}'),
-        onTap: () => Navigator.of(context).pop(template),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: Key('template_item_${template.id}'),
+          onTap: () => Navigator.of(context).pop(template),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
             children: [
               Container(
                 width: 44,
@@ -329,7 +320,7 @@ class TemplateListSheet extends StatelessWidget {
               ),
               IconButton(
                 key: Key('delete_template_${template.id}'),
-                tooltip: 'Hapus template',
+                tooltip: 'Delete template',
                 onPressed: () {
                   context.read<TemplateListCubit>().removeTemplate(template.id);
                 },
@@ -342,6 +333,7 @@ class TemplateListSheet extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

@@ -10,4 +10,3 @@ class AddProductEvent {
     return repository.addEvent(event);
   }
 }
-

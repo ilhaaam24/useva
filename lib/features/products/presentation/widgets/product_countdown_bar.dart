@@ -72,10 +72,10 @@ class ProductCountdownBar extends StatelessWidget {
         : AppColors.mutedTextLight;
 
     final startLabel = relevantInfo.type == ReminderDateType.pao
-        ? 'Dibuka ${AppDateFormatter.short(startDate)}'
+        ? 'Opened ${AppDateFormatter.short(startDate)}'
         : (product.purchaseDate != null
-              ? 'Dibeli ${AppDateFormatter.short(startDate)}'
-              : 'Dicatat ${AppDateFormatter.short(startDate)}');
+              ? 'Purchased ${AppDateFormatter.short(startDate)}'
+              : 'Added ${AppDateFormatter.short(startDate)}');
     final endLabel =
         '${relevantInfo.type.displayName} ${AppDateFormatter.short(endDate)}';
 
@@ -86,7 +86,7 @@ class ProductCountdownBar extends StatelessWidget {
         const SizedBox(height: 10),
         Semantics(
           label:
-              'Masa pakai terpakai $percentUsed persen, dari $startLabel hingga $endLabel',
+              '$percentUsed percent of lifespan elapsed, from $startLabel to $endLabel',
           child: Container(
             height: 6,
             decoration: BoxDecoration(
@@ -135,7 +135,7 @@ class ProductCountdownBar extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Text(
-              '$percentUsed% terpakai · $endLabel',
+              '$percentUsed% elapsed · $endLabel',
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,

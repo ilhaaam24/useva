@@ -116,6 +116,20 @@ class AppDatabase extends _$AppDatabase {
             ),
           );
         },
+        beforeOpen: (details) async {
+          if (details.wasCreated) return;
+          final cols = await customSelect(
+            'PRAGMA table_info(app_settings_table)',
+          ).get();
+          final hasThemeMode = cols.any(
+            (row) => row.read<String>('name') == 'theme_mode',
+          );
+          if (!hasThemeMode) {
+            await customStatement(
+              "ALTER TABLE app_settings_table ADD COLUMN theme_mode TEXT NOT NULL DEFAULT 'system'",
+            );
+          }
+        },
       );
 }
 

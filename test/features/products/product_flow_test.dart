@@ -20,8 +20,9 @@ void main() {
     await di.sl.reset();
   });
 
-  testWidgets('Flow: My Products -> Add Product -> List Item -> View Detail',
-      (WidgetTester tester) async {
+  testWidgets('Flow: My Products -> Add Product -> List Item -> View Detail', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(() {
@@ -39,16 +40,16 @@ void main() {
     await tester.pumpAndSettle();
 
     // 2. Verify empty state
-    expect(find.text('Belum Ada Produk'), findsOneWidget);
+    expect(find.text('No Products Yet'), findsOneWidget);
 
-    // 3. Tap "Tambah Produk Pertama"
-    final addFirstButton = find.text('Tambah Produk Pertama');
+    // 3. Tap "Add Product"
+    final addFirstButton = find.text('Add Product');
     expect(addFirstButton, findsOneWidget);
     await tester.tap(addFirstButton);
     await tester.pumpAndSettle();
 
     // 4. Fill Add Product form
-    expect(find.text('Tambah Produk'), findsOneWidget);
+    expect(find.text('Add Product'), findsOneWidget);
 
     final nameField = find.byKey(const Key('product_name_field'));
     await tester.enterText(nameField, 'Hydrating Cleanser');
@@ -60,7 +61,7 @@ void main() {
     await tester.enterText(paoField, '12');
 
     // 5. Submit Form
-    final saveButton = find.text('Simpan Produk');
+    final saveButton = find.text('Save Product');
     await tester.tap(saveButton);
     await tester.pumpAndSettle();
 
@@ -74,13 +75,13 @@ void main() {
     await tester.pumpAndSettle();
 
     // 8. Verify Product Detail content
-    expect(find.text('Detail Produk'), findsOneWidget);
+    expect(find.text('Product Details'), findsOneWidget);
     expect(find.text('Hydrating Cleanser'), findsOneWidget);
     expect(find.text('CeraVe'), findsOneWidget);
     expect(find.text('Period After Opening (PAO)'), findsOneWidget);
-    expect(find.text('12 Bulan (M)'), findsOneWidget);
-    expect(find.text('Tanggal Kedaluwarsa (EXP)'), findsOneWidget);
-    expect(find.text('Tidak dicatat'), findsOneWidget);
+    expect(find.text('12 Months (M)'), findsOneWidget);
+    expect(find.text('Expiry Date (EXP)'), findsOneWidget);
+    expect(find.text('Not set'), findsWidgets);
 
     // Cleanly unmount widgets and pump zero duration to flush Drift's stream cleanup timer
     await tester.pumpWidget(const SizedBox.shrink());

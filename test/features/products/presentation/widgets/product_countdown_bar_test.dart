@@ -54,8 +54,8 @@ void main() {
         find.byKey(const Key('product_detail_countdown_bar')),
         findsOneWidget,
       );
-      expect(find.textContaining('50% terpakai'), findsOneWidget);
-      expect(find.textContaining('Dibeli '), findsOneWidget);
+      expect(find.textContaining('50% elapsed'), findsOneWidget);
+      expect(find.textContaining('Purchased '), findsOneWidget);
       expect(find.textContaining('EXP '), findsOneWidget);
     });
 
@@ -91,8 +91,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('74% terpakai'), findsOneWidget);
-      expect(find.textContaining('Dibuka '), findsOneWidget);
+      expect(find.textContaining('74% elapsed'), findsOneWidget);
+      expect(find.textContaining('Opened '), findsOneWidget);
       expect(find.textContaining('PAO '), findsOneWidget);
     });
 
@@ -124,7 +124,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('100% terpakai'), findsOneWidget);
+      expect(find.textContaining('100% elapsed'), findsOneWidget);
     });
   });
 }

@@ -311,20 +311,20 @@ void main() {
         dateType: ReminderDateType.expiry,
         daysBefore: 3,
       );
-      expect(exp3.title, 'Pengingat EXP: Susu UHT');
+      expect(exp3.title, 'EXP Reminder: Susu UHT');
       expect(exp3.body, contains('Susu UHT'));
       expect(exp3.body, contains('EXP'));
-      expect(exp3.body, contains('3 hari'));
+      expect(exp3.body, contains('3 days'));
 
       final pao0 = ReminderService.buildNotificationContent(
         productName: 'Serum C',
         dateType: ReminderDateType.pao,
         daysBefore: 0,
       );
-      expect(pao0.title, 'Pengingat PAO: Serum C');
+      expect(pao0.title, 'PAO Reminder: Serum C');
       expect(pao0.body, contains('Serum C'));
       expect(pao0.body, contains('PAO'));
-      expect(pao0.body, contains('hari ini'));
+      expect(pao0.body, contains('today'));
     });
   });
 }

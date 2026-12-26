@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/platform_adaptive.dart';
+import '../../../../core/widgets/ios_surface.dart';
 import '../../domain/entities/category.dart';
 import '../bloc/manage_categories_cubit.dart';
 import '../bloc/manage_categories_state.dart';
@@ -16,7 +17,7 @@ class ManageCategoriesScreen extends StatelessWidget {
       _iconOptions = [
     (
       id: 'fastfood',
-      label: 'Makanan',
+      label: 'Food',
       material: Icons.restaurant_outlined,
       cupertino: CupertinoIcons.cart,
     ),
@@ -28,25 +29,25 @@ class ManageCategoriesScreen extends StatelessWidget {
     ),
     (
       id: 'home',
-      label: 'Rumah',
+      label: 'Home',
       material: Icons.home_outlined,
       cupertino: CupertinoIcons.house,
     ),
     (
       id: 'soap',
-      label: 'Perawatan',
+      label: 'Personal Care',
       material: Icons.soap_outlined,
       cupertino: CupertinoIcons.drop,
     ),
     (
       id: 'medical_services',
-      label: 'Kesehatan',
+      label: 'Health',
       material: Icons.medical_services_outlined,
       cupertino: CupertinoIcons.heart,
     ),
     (
       id: 'category',
-      label: 'Lainnya',
+      label: 'Other',
       material: Icons.category_outlined,
       cupertino: CupertinoIcons.tag,
     ),
@@ -84,11 +85,11 @@ class ManageCategoriesScreen extends StatelessWidget {
     final cubit = context.read<ManageCategoriesCubit>();
     final confirmed = await PlatformAdaptive.showConfirmationDialog(
       context: context,
-      title: 'Hapus Kategori',
+      title: 'Delete Category',
       content:
-          'Hapus kategori "${category.name}"? Produk yang menggunakan kategori ini akan dipindahkan ke kategori Other.',
-      confirmLabel: 'Hapus',
-      cancelLabel: 'Batal',
+          'Delete category "${category.name}"? Products using this category will be moved to Other.',
+      confirmLabel: 'Delete',
+      cancelLabel: 'Cancel',
       isDestructive: true,
     );
     if (confirmed && context.mounted) {
@@ -114,16 +115,18 @@ class ManageCategoriesScreen extends StatelessWidget {
           return Scaffold(
             key: const Key('manage_categories_screen'),
             appBar: AppBar(
-              centerTitle: isApple,
-              title: const Text('Kelola Kategori'),
+              centerTitle: true,
+              title: const Text('Manage Categories'),
               actions: [
                 if (isApple)
-                  CupertinoButton(
+                  IosHeaderAction(
                     key: const Key('add_category_button'),
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    tooltip: 'Add Category',
+                    icon: CupertinoIcons.plus,
+                    isProminent: true,
                     onPressed: () => _showCategoryDialog(context),
-                    child: const Icon(CupertinoIcons.plus, size: 22),
                   ),
+                const SizedBox(width: 12),
               ],
             ),
             floatingActionButton: isApple
@@ -133,7 +136,7 @@ class ManageCategoriesScreen extends StatelessWidget {
                     heroTag: 'manage_categories_add_fab',
                     onPressed: () => _showCategoryDialog(context),
                     icon: const Icon(Icons.add),
-                    label: const Text('Tambah Kategori'),
+                    label: const Text('Add Category'),
                   ),
             body: BlocConsumer<ManageCategoriesCubit, ManageCategoriesState>(
               listener: (context, state) {
@@ -169,7 +172,7 @@ class ManageCategoriesScreen extends StatelessWidget {
                             onPressed: () => context
                                 .read<ManageCategoriesCubit>()
                                 .loadCategories(),
-                            child: const Text('Muat Ulang'),
+                            child: const Text('Reload'),
                           ),
                         ],
                       ),
@@ -192,7 +195,7 @@ class ManageCategoriesScreen extends StatelessWidget {
                       return Material(
                         color: surfaceColor,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(20),
                         ),
                         clipBehavior: Clip.antiAlias,
                         child: ListTile(
@@ -218,12 +221,6 @@ class ManageCategoriesScreen extends StatelessWidget {
                               color: primaryText,
                             ),
                           ),
-                          subtitle: Text(
-                            category.isDefault
-                                ? 'Kategori bawaan'
-                                : 'Kategori kustom',
-                            style: TextStyle(fontSize: 12, color: mutedText),
-                          ),
                           trailing: category.isDefault
                               ? Container(
                                   padding: const EdgeInsets.symmetric(
@@ -235,7 +232,7 @@ class ManageCategoriesScreen extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Text(
-                                    'Bawaan',
+                                    'Default',
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
@@ -248,7 +245,7 @@ class ManageCategoriesScreen extends StatelessWidget {
                                   children: [
                                     IconButton(
                                       key: Key('edit_category_${category.id}'),
-                                      tooltip: 'Edit kategori',
+                                      tooltip: 'Edit category',
                                       onPressed: () => _showCategoryDialog(
                                         context,
                                         existing: category,
@@ -264,7 +261,7 @@ class ManageCategoriesScreen extends StatelessWidget {
                                     IconButton(
                                       key:
                                           Key('delete_category_${category.id}'),
-                                      tooltip: 'Hapus kategori',
+                                      tooltip: 'Delete category',
                                       onPressed: () =>
                                           _confirmDelete(context, category),
                                       icon: Icon(
@@ -328,7 +325,7 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
 
     return AlertDialog(
       title: Text(
-        widget.existing != null ? 'Edit Kategori' : 'Tambah Kategori',
+        widget.existing != null ? 'Edit Category' : 'Add Category',
       ),
       content: SingleChildScrollView(
         child: Column(
@@ -340,8 +337,8 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
               controller: _nameController,
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
-                labelText: 'Nama Kategori *',
-                hintText: 'Misal: Obat & Vitamin',
+                labelText: 'Category Name *',
+                hintText: 'e.g. Medicine & Vitamins',
                 errorText: _errorText,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
@@ -353,7 +350,7 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
             ),
             const SizedBox(height: 14),
             Text(
-              'Pilih Ikon',
+              'Choose Icon',
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
@@ -406,19 +403,19 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(null),
-          child: const Text('Batal'),
+          child: const Text('Cancel'),
         ),
         FilledButton(
           key: const Key('confirm_save_category_button'),
           onPressed: () {
             final trimmed = _nameController.text.trim();
             if (trimmed.isEmpty) {
-              setState(() => _errorText = 'Nama kategori wajib diisi');
+              setState(() => _errorText = 'Category name is required');
               return;
             }
             Navigator.of(context).pop((name: trimmed, icon: _selectedIcon));
           },
-          child: const Text('Simpan'),
+          child: const Text('Save'),
         ),
       ],
     );

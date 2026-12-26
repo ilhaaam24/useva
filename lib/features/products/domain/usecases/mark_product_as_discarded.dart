@@ -44,8 +44,8 @@ class MarkProductAsDiscarded {
     await productRepository.updateProduct(updatedProduct);
 
     final defaultNote = reason != null
-        ? 'Produk dibuang (Alasan: ${reason.displayName})'
-        : 'Produk dibuang';
+        ? 'Product discarded (Reason: ${reason.displayName})'
+        : 'Product discarded';
 
     await productEventRepository.addEvent(
       ProductEvent(

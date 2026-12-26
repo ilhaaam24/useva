@@ -1,14 +1,19 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/constants/enums.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/platform_adaptive.dart';
+import '../../../../core/widgets/ios_surface.dart';
 import '../../domain/entities/app_settings.dart';
 import '../../domain/services/backup_service.dart';
 import '../bloc/settings_cubit.dart';
@@ -25,7 +30,7 @@ class SettingsScreen extends StatelessWidget {
       context: context,
       builder: (dialogCtx) {
         return AlertDialog(
-          title: const Text('Cadangan Data (JSON)'),
+          title: const Text('Data Backup (JSON)'),
           content: SizedBox(
             width: double.maxFinite,
             child: Column(
@@ -34,13 +39,13 @@ class SettingsScreen extends StatelessWidget {
               children: [
                 if (result.filePath != null) ...[
                   Text(
-                    'Tersimpan di: ${result.filePath}',
+                    'Saved to: ${result.filePath}',
                     style: const TextStyle(fontSize: 12),
                   ),
                   const SizedBox(height: 10),
                 ],
                 const Text(
-                  'Salin teks JSON berikut untuk menyimpan cadangan di tempat aman:',
+                  'Copy the JSON text below to store your backup safely:',
                   style: TextStyle(fontSize: 12.5),
                 ),
                 const SizedBox(height: 8),
@@ -75,9 +80,9 @@ class SettingsScreen extends StatelessWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogCtx).pop(),
-              child: const Text('Tutup'),
+              child: const Text('Close'),
             ),
-            FilledButton.icon(
+            OutlinedButton.icon(
               key: const Key('copy_backup_json_button'),
               onPressed: () async {
                 await Clipboard.setData(
@@ -89,13 +94,52 @@ class SettingsScreen extends StatelessWidget {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('JSON cadangan disalin ke clipboard.'),
+                      content: Text('Backup JSON copied to clipboard.'),
                     ),
                   );
                 }
               },
               icon: const Icon(Icons.copy_outlined, size: 16),
-              label: const Text('Salin JSON'),
+              label: const Text('Copy JSON'),
+            ),
+            FilledButton.icon(
+              key: const Key('share_backup_file_button'),
+              onPressed: () async {
+                if (dialogCtx.mounted) {
+                  Navigator.of(dialogCtx).pop();
+                }
+                try {
+                  if (result.filePath != null &&
+                      await File(result.filePath!).exists()) {
+                    await SharePlus.instance.share(
+                      ShareParams(
+                        files: [XFile(result.filePath!)],
+                        subject: 'Useva Data Backup (JSON)',
+                      ),
+                    );
+                  } else {
+                    await SharePlus.instance.share(
+                      ShareParams(
+                        text: result.jsonContent,
+                        subject: 'Useva Data Backup (JSON)',
+                      ),
+                    );
+                  }
+                } catch (_) {
+                  await Clipboard.setData(
+                    ClipboardData(text: result.jsonContent),
+                  );
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Backup JSON copied to clipboard.'),
+                      ),
+                    );
+                  }
+                }
+              },
+              icon: const Icon(Icons.share_outlined, size: 16),
+              label: const Text('Share File'),
             ),
           ],
         );
@@ -123,9 +167,9 @@ class SettingsScreen extends StatelessWidget {
     final picked = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: hour, minute: minute),
-      helpText: 'Pilih Waktu Pengingat',
-      cancelText: 'Batal',
-      confirmText: 'Simpan',
+      helpText: 'Select Reminder Time',
+      cancelText: 'Cancel',
+      confirmText: 'Save',
     );
     if (picked != null && context.mounted) {
       await cubit.updatePreferredTime(picked.hour, picked.minute);
@@ -137,10 +181,8 @@ class SettingsScreen extends StatelessWidget {
     final isApple = PlatformAdaptive.isIOS(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
-    final surfaceColor =
-        isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
     final subtleColor = isDark ? AppColors.subtleDark : AppColors.subtleLight;
-    final primaryText = isDark ? AppColors.offWhite : AppColors.darkCharcoal;
+    final primaryText = isDark ? AppColors.offWhite : AppColors.inkLight;
     final mutedText =
         isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight;
 
@@ -148,8 +190,15 @@ class SettingsScreen extends StatelessWidget {
       create: (_) => sl<SettingsCubit>()..loadSettings(),
       child: Scaffold(
         appBar: AppBar(
-          centerTitle: isApple,
-          title: const Text('Settings'),
+          centerTitle: false,
+          title: const Text(
+            'Settings',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.5,
+            ),
+          ),
         ),
         body: BlocConsumer<SettingsCubit, SettingsState>(
           listener: (context, state) {
@@ -195,7 +244,7 @@ class SettingsScreen extends StatelessWidget {
                       FilledButton(
                         onPressed: () =>
                             context.read<SettingsCubit>().loadSettings(),
-                        child: const Text('Muat Ulang'),
+                        child: const Text('Reload'),
                       ),
                     ],
                   ),
@@ -206,7 +255,7 @@ class SettingsScreen extends StatelessWidget {
             if (state is SettingsLoaded) {
               final settings = state.settings;
               final offsetsLabel = settings.reminderOffsets
-                  .map((d) => 'H-$d')
+                  .map((d) => 'D-$d')
                   .join(', ');
               final subControlsEnabled =
                   settings.notificationsEnabled && !state.isUpdating;
@@ -214,32 +263,23 @@ class SettingsScreen extends StatelessWidget {
               return ListView(
                 padding: EdgeInsets.fromLTRB(
                   16,
-                  12,
+                  8,
                   16,
-                  isApple ? 96 : 88,
+                  isApple ? 104 : 88,
                 ),
                 children: [
-                  Text(
-                    'Notifikasi & Pengingat',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: mutedText,
-                      letterSpacing: 0.3,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
+                  IosSurface.sectionLabel(context, 'Notifications & Reminders'),
 
                   // Permission Denied Callout (Task 7.9)
                   if (state.permissionDenied) ...[
                     Container(
                       key: const Key('permission_denied_banner'),
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: isDark
-                            ? const Color(0xFF2D1A1E)
-                            : const Color(0xFFFEF2F2),
-                        borderRadius: BorderRadius.circular(16),
+                            ? const Color(0xFF2D1619)
+                            : const Color(0xFFFFF1F2),
+                        borderRadius: BorderRadius.circular(20),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -256,13 +296,13 @@ class SettingsScreen extends StatelessWidget {
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  'Izin Notifikasi Tidak Aktif',
+                                  'Notification Permission Disabled',
                                   style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w700,
                                     color: isDark
-                                        ? const Color(0xFFFCA5A5)
-                                        : const Color(0xFFB91C1C),
+                                        ? const Color(0xFFFF6961)
+                                        : AppColors.expired,
                                   ),
                                 ),
                               ),
@@ -270,34 +310,30 @@ class SettingsScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'Reminder tidak dapat aktif tanpa izin notifikasi. Aktifkan izin notifikasi pada pengaturan perangkat Anda, lalu coba kembali.',
+                            'Reminders require notification permission. Enable notifications in your device settings, then try again.',
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: 12.5,
                               color: primaryText,
                             ),
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 12),
                           OutlinedButton(
                             key: const Key('retry_permission_button'),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: isDark
-                                  ? const Color(0xFFFCA5A5)
-                                  : const Color(0xFFB91C1C),
+                                  ? const Color(0xFFFF6961)
+                                  : AppColors.expired,
                               side: BorderSide(
-                                color: isDark
-                                    ? const Color(0xFF991B1B)
-                                    : const Color(0xFFFCA5A5),
+                                color: AppColors.expired.withValues(alpha: 0.4),
                               ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
+                              shape: const StadiumBorder(),
                             ),
                             onPressed: state.isUpdating
                                 ? null
                                 : () => context
                                     .read<SettingsCubit>()
                                     .toggleNotifications(true),
-                            child: const Text('Coba Minta Izin Lagi'),
+                            child: const Text('Request Permission Again'),
                           ),
                         ],
                       ),
@@ -306,352 +342,218 @@ class SettingsScreen extends StatelessWidget {
                   ],
 
                   // Main Notification Settings Surface (Tasks 7.12, 14.1, 14.2)
-                  Material(
-                    color: surfaceColor,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
+                  Container(
+                    decoration: IosSurface.cardDecoration(context, radius: 20),
                     clipBehavior: Clip.antiAlias,
-                    child: Column(
-                      children: [
-                        // Master Toggle
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 12,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: Column(
+                        children: [
+                          // Master Toggle
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 10,
+                            ),
+                            child: Row(
+                              children: [
+                                SizedBox(
+                                  width: 24,
+                                  child: Icon(
+                                    isApple
+                                        ? CupertinoIcons.bell
+                                        : Icons.notifications_outlined,
+                                    size: 20,
+                                    color: isDark
+                                        ? AppColors.lightBlue
+                                        : AppColors.primaryBlue,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    'Enable Local Reminders',
+                                    style: TextStyle(
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: primaryText,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Switch.adaptive(
+                                  key: const Key('notifications_toggle_switch'),
+                                  value: settings.notificationsEnabled,
+                                  onChanged: state.isUpdating
+                                      ? null
+                                      : (val) => context
+                                          .read<SettingsCubit>()
+                                          .toggleNotifications(val),
+                                ),
+                              ],
+                            ),
                           ),
-                          child: Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(9),
-                                decoration: BoxDecoration(
-                                  color: subtleColor,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Icon(
-                                  isApple
-                                      ? CupertinoIcons.bell
-                                      : Icons.notifications_outlined,
-                                  size: 20,
-                                  color: AppColors.primaryBlue,
-                                ),
+                          Divider(
+                            height: 0.5,
+                            thickness: 0.5,
+                            indent: 52,
+                            color: borderColor,
+                          ),
+
+                          // Task 14.2: Per-type EXP Reminder Toggle
+                          ListTile(
+                            dense: true,
+                            minLeadingWidth: 24,
+                            horizontalTitleGap: 12,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 2,
+                            ),
+                            leading: SizedBox(
+                              width: 24,
+                              child: Icon(
+                                isApple
+                                    ? CupertinoIcons.calendar_badge_minus
+                                    : Icons.event_busy_outlined,
+                                size: 20,
+                                color: mutedText,
                               ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                            ),
+                            title: Text(
+                              'EXP Date Reminders',
+                              style: TextStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w500,
+                                color: primaryText,
+                              ),
+                            ),
+                            trailing: Switch.adaptive(
+                              key: const Key('exp_reminders_switch'),
+                              value: settings.expRemindersEnabled,
+                              onChanged: subControlsEnabled
+                                  ? (val) => context
+                                      .read<SettingsCubit>()
+                                      .toggleExpReminders(val)
+                                  : null,
+                            ),
+                          ),
+                          Divider(
+                            height: 0.5,
+                            thickness: 0.5,
+                            indent: 52,
+                            color: borderColor,
+                          ),
+
+                          // Task 14.2: Per-type PAO Reminder Toggle
+                          ListTile(
+                            dense: true,
+                            minLeadingWidth: 24,
+                            horizontalTitleGap: 12,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 2,
+                            ),
+                            leading: SizedBox(
+                              width: 24,
+                              child: Icon(
+                                isApple
+                                    ? CupertinoIcons.timer
+                                    : Icons.timelapse_outlined,
+                                size: 20,
+                                color: mutedText,
+                              ),
+                            ),
+                            title: Text(
+                              'PAO Limit Reminders',
+                              style: TextStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w500,
+                                color: primaryText,
+                              ),
+                            ),
+                            trailing: Switch.adaptive(
+                              key: const Key('pao_reminders_switch'),
+                              value: settings.paoRemindersEnabled,
+                              onChanged: subControlsEnabled
+                                  ? (val) => context
+                                      .read<SettingsCubit>()
+                                      .togglePaoReminders(val)
+                                  : null,
+                            ),
+                          ),
+                          Divider(
+                            height: 0.5,
+                            thickness: 0.5,
+                            indent: 52,
+                            color: borderColor,
+                          ),
+
+                          // Task 14.1: Custom Reminder Offsets
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
                                   children: [
-                                    Text(
-                                      'Aktifkan Pengingat Lokal',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600,
-                                        color: primaryText,
+                                    SizedBox(
+                                      width: 24,
+                                      child: Icon(
+                                        isApple
+                                            ? CupertinoIcons.calendar
+                                            : Icons.event_repeat_outlined,
+                                        size: 20,
+                                        color: mutedText,
                                       ),
                                     ),
-                                    const SizedBox(height: 2),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Text(
+                                        'Reminder Schedule',
+                                        style: TextStyle(
+                                          fontSize: 14.5,
+                                          fontWeight: FontWeight.w500,
+                                          color: primaryText,
+                                        ),
+                                      ),
+                                    ),
                                     Text(
-                                      'Terima notifikasi sebelum tanggal EXP dan PAO berakhir.',
+                                      offsetsLabel,
+                                      key: const Key(
+                                        'reminder_offsets_summary',
+                                      ),
                                       style: TextStyle(
-                                        fontSize: 12,
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w600,
                                         color: mutedText,
                                       ),
                                     ),
                                   ],
                                 ),
-                              ),
-                              const SizedBox(width: 8),
-                              Switch.adaptive(
-                                key: const Key('notifications_toggle_switch'),
-                                value: settings.notificationsEnabled,
-                                onChanged: state.isUpdating
-                                    ? null
-                                    : (val) => context
-                                        .read<SettingsCubit>()
-                                        .toggleNotifications(val),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Divider(
-                          height: 1,
-                          thickness: 1,
-                          indent: 56,
-                          color: borderColor,
-                        ),
-
-                        // Task 14.2: Per-type EXP Reminder Toggle
-                        ListTile(
-                          dense: true,
-                          leading: Icon(
-                            isApple
-                                ? CupertinoIcons.calendar_badge_minus
-                                : Icons.event_busy_outlined,
-                            size: 20,
-                            color: AppColors.primaryBlue,
-                          ),
-                          title: const Text('Pengingat Tanggal EXP'),
-                          subtitle: Text(
-                            'Batas kedaluwarsa kemasan produk',
-                            style: TextStyle(fontSize: 11.5, color: mutedText),
-                          ),
-                          trailing: Switch.adaptive(
-                            key: const Key('exp_reminders_switch'),
-                            value: settings.expRemindersEnabled,
-                            onChanged: subControlsEnabled
-                                ? (val) => context
-                                    .read<SettingsCubit>()
-                                    .toggleExpReminders(val)
-                                : null,
-                          ),
-                        ),
-                        Divider(
-                          height: 1,
-                          thickness: 1,
-                          indent: 56,
-                          color: borderColor,
-                        ),
-
-                        // Task 14.2: Per-type PAO Reminder Toggle
-                        ListTile(
-                          dense: true,
-                          leading: Icon(
-                            isApple
-                                ? CupertinoIcons.timer
-                                : Icons.timelapse_outlined,
-                            size: 20,
-                            color: AppColors.skincareAndBeauty,
-                          ),
-                          title: const Text('Pengingat Batas PAO'),
-                          subtitle: Text(
-                            'Masa pakai setelah kemasan dibuka',
-                            style: TextStyle(fontSize: 11.5, color: mutedText),
-                          ),
-                          trailing: Switch.adaptive(
-                            key: const Key('pao_reminders_switch'),
-                            value: settings.paoRemindersEnabled,
-                            onChanged: subControlsEnabled
-                                ? (val) => context
-                                    .read<SettingsCubit>()
-                                    .togglePaoReminders(val)
-                                : null,
-                          ),
-                        ),
-                        Divider(
-                          height: 1,
-                          thickness: 1,
-                          indent: 56,
-                          color: borderColor,
-                        ),
-
-                        // Task 14.1: Custom Reminder Offsets
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Icon(
-                                    isApple
-                                        ? CupertinoIcons.calendar
-                                        : Icons.event_repeat_outlined,
-                                    size: 20,
-                                    color: mutedText,
-                                  ),
-                                  const SizedBox(width: 16),
-                                  Expanded(
-                                    child: Text(
-                                      'Jadwal Pengingat',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w500,
-                                        color: primaryText,
-                                      ),
-                                    ),
-                                  ),
-                                  Text(
-                                    offsetsLabel,
-                                    key: const Key('reminder_offsets_summary'),
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w600,
-                                      color: primaryText,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 10),
-                              Padding(
-                                padding: const EdgeInsets.only(left: 36),
-                                child: Wrap(
-                                  spacing: 8,
-                                  runSpacing: 6,
-                                  children: AppSettings.availableOffsets
-                                      .map((days) {
-                                    final isSelected = settings.reminderOffsets
-                                        .contains(days);
-                                    return FilterChip(
-                                      key: Key('offset_chip_$days'),
-                                      label: Text('H-$days'),
-                                      selected: isSelected,
-                                      showCheckmark: false,
-                                      backgroundColor: subtleColor,
-                                      selectedColor: isDark
-                                          ? AppColors.primaryBlue
-                                          : AppColors.darkCharcoal,
-                                      side: BorderSide.none,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      labelStyle: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: isSelected
-                                            ? FontWeight.w600
-                                            : FontWeight.w500,
-                                        color: isSelected
-                                            ? Colors.white
-                                            : primaryText,
-                                      ),
-                                      onSelected: subControlsEnabled
-                                          ? (_) {
-                                              HapticFeedback.selectionClick();
-                                              context
-                                                  .read<SettingsCubit>()
-                                                  .toggleReminderOffset(days);
-                                            }
-                                          : null,
-                                    );
-                                  }).toList(),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Divider(
-                          height: 1,
-                          thickness: 1,
-                          indent: 56,
-                          color: borderColor,
-                        ),
-
-                        // Task 14.1: Preferred Notification Time Picker
-                        ListTile(
-                          key: const Key('preferred_time_tile'),
-                          dense: true,
-                          enabled: subControlsEnabled,
-                          leading: Icon(
-                            isApple
-                                ? CupertinoIcons.clock
-                                : Icons.access_time_outlined,
-                            size: 20,
-                            color: mutedText,
-                          ),
-                          title: const Text('Waktu Pengingat'),
-                          subtitle: Text(
-                            'Ketuk untuk mengubah jam notifikasi',
-                            style: TextStyle(fontSize: 11.5, color: mutedText),
-                          ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                settings.preferredTime,
-                                key: const Key('preferred_time_value'),
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: primaryText,
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              Icon(
-                                isApple
-                                    ? CupertinoIcons.chevron_right
-                                    : Icons.chevron_right,
-                                size: 16,
-                                color: mutedText,
-                              ),
-                            ],
-                          ),
-                          onTap: subControlsEnabled
-                              ? () => _pickPreferredTime(context, settings)
-                              : null,
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  // Theme Switcher (System / Light / Dark)
-                  Text(
-                    'Tampilan',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: mutedText,
-                      letterSpacing: 0.3,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Material(
-                    color: surfaceColor,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Mode Tema',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: primaryText,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Row(
-                            children: AppThemeMode.values.map((mode) {
-                              final isSelected = settings.themeMode == mode;
-                              return Expanded(
-                                child: Padding(
-                                  padding: EdgeInsets.only(
-                                    right: mode == AppThemeMode.dark ? 0 : 8,
-                                  ),
-                                  child: InkWell(
-                                    key: Key('theme_mode_${mode.name}'),
-                                    borderRadius: BorderRadius.circular(10),
-                                    onTap: state.isUpdating
-                                        ? null
-                                        : () {
-                                            HapticFeedback.selectionClick();
-                                            context
-                                                .read<SettingsCubit>()
-                                                .updateThemeMode(mode);
-                                          },
-                                    child: AnimatedContainer(
-                                      duration: const Duration(milliseconds: 180),
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 10,
-                                      ),
-                                      alignment: Alignment.center,
-                                      decoration: BoxDecoration(
-                                        color: isSelected
-                                            ? (isDark
-                                                ? AppColors.primaryBlue
-                                                : AppColors.darkCharcoal)
-                                            : subtleColor,
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      child: Text(
-                                        mode.displayName,
-                                        style: TextStyle(
-                                          fontSize: 12.5,
+                                const SizedBox(height: 10),
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 36),
+                                  child: Wrap(
+                                    spacing: 8,
+                                    runSpacing: 6,
+                                    children: AppSettings.availableOffsets
+                                        .map((days) {
+                                      final isSelected = settings
+                                          .reminderOffsets
+                                          .contains(days);
+                                      return FilterChip(
+                                        key: Key('offset_chip_$days'),
+                                        label: Text('D-$days'),
+                                        selected: isSelected,
+                                        showCheckmark: false,
+                                        backgroundColor: subtleColor,
+                                        selectedColor: isDark
+                                            ? AppColors.lightBlue
+                                            : AppColors.primaryBlue,
+                                        side: BorderSide.none,
+                                        shape: const StadiumBorder(),
+                                        labelStyle: TextStyle(
+                                          fontSize: 12,
                                           fontWeight: isSelected
                                               ? FontWeight.w600
                                               : FontWeight.w500,
@@ -659,6 +561,245 @@ class SettingsScreen extends StatelessWidget {
                                               ? Colors.white
                                               : primaryText,
                                         ),
+                                        onSelected: subControlsEnabled
+                                            ? (_) {
+                                                HapticFeedback.selectionClick();
+                                                context
+                                                    .read<SettingsCubit>()
+                                                    .toggleReminderOffset(days);
+                                              }
+                                            : null,
+                                      );
+                                    }).toList(),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Divider(
+                            height: 0.5,
+                            thickness: 0.5,
+                            indent: 52,
+                            color: borderColor,
+                          ),
+
+                          // Task 14.1: Preferred Notification Time Picker
+                          ListTile(
+                            key: const Key('preferred_time_tile'),
+                            dense: true,
+                            minLeadingWidth: 24,
+                            horizontalTitleGap: 12,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 2,
+                            ),
+                            enabled: subControlsEnabled,
+                            leading: SizedBox(
+                              width: 24,
+                              child: Icon(
+                                isApple
+                                    ? CupertinoIcons.clock
+                                    : Icons.access_time_outlined,
+                                size: 20,
+                                color: mutedText,
+                              ),
+                            ),
+                            title: Text(
+                              'Reminder Time',
+                              style: TextStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w500,
+                                color: primaryText,
+                              ),
+                            ),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: subtleColor,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    settings.preferredTime,
+                                    key: const Key('preferred_time_value'),
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: primaryText,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Icon(
+                                  isApple
+                                      ? CupertinoIcons.chevron_right
+                                      : Icons.chevron_right,
+                                  size: 16,
+                                  color: mutedText,
+                                ),
+                              ],
+                            ),
+                            onTap: subControlsEnabled
+                                ? () => _pickPreferredTime(context, settings)
+                                : null,
+                          ),
+                          Divider(
+                            height: 0.5,
+                            thickness: 0.5,
+                            indent: 52,
+                            color: borderColor,
+                          ),
+
+                          // Instant Test Notification
+                          ListTile(
+                            key: const Key('test_notification_tile'),
+                            dense: true,
+                            minLeadingWidth: 24,
+                            horizontalTitleGap: 12,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 2,
+                            ),
+                            enabled: !state.isUpdating,
+                            leading: SizedBox(
+                              width: 24,
+                              child: Icon(
+                                isApple
+                                    ? CupertinoIcons.paperplane
+                                    : Icons.notifications_active_outlined,
+                                size: 20,
+                                color: isDark
+                                    ? AppColors.lightBlue
+                                    : AppColors.primaryBlue,
+                              ),
+                            ),
+                            title: Text(
+                              'Send Test Notification',
+                              style: TextStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w500,
+                                color: primaryText,
+                              ),
+                            ),
+                            trailing: Icon(
+                              isApple
+                                  ? CupertinoIcons.chevron_right
+                                  : Icons.chevron_right,
+                              size: 16,
+                              color: mutedText,
+                            ),
+                            onTap: state.isUpdating
+                                ? null
+                                : () {
+                                    HapticFeedback.selectionClick();
+                                    context
+                                        .read<SettingsCubit>()
+                                        .sendTestNotification();
+                                  },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 18),
+
+                  // Theme Switcher (System / Light / Dark) — iOS Pill Segmented Control
+                  IosSurface.sectionLabel(context, 'Appearance'),
+                  Container(
+                    decoration: IosSurface.cardDecoration(context, radius: 20),
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            SizedBox(
+                              width: 24,
+                              child: Icon(
+                                isApple
+                                    ? CupertinoIcons.paintbrush
+                                    : Icons.palette_outlined,
+                                size: 20,
+                                color: mutedText,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Text(
+                              'Theme Mode',
+                              style: TextStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w600,
+                                color: primaryText,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: isDark
+                                ? AppColors.subtleDark
+                                : const Color(0xFFE5E5EA),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Row(
+                            children: AppThemeMode.values.map((mode) {
+                              final isSelected = settings.themeMode == mode;
+                              return Expanded(
+                                child: GestureDetector(
+                                  key: Key('theme_mode_${mode.name}'),
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: state.isUpdating
+                                      ? null
+                                      : () {
+                                          HapticFeedback.selectionClick();
+                                          context
+                                              .read<SettingsCubit>()
+                                              .updateThemeMode(mode);
+                                        },
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 200),
+                                    curve: Curves.easeOutCubic,
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 8,
+                                    ),
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: isSelected
+                                          ? (isDark
+                                              ? const Color(0xFF3A3A3C)
+                                              : AppColors.surfaceLight)
+                                          : Colors.transparent,
+                                      borderRadius: BorderRadius.circular(999),
+                                      boxShadow: isSelected && !isDark
+                                          ? [
+                                              BoxShadow(
+                                                color: Colors.black.withValues(
+                                                  alpha: 0.08,
+                                                ),
+                                                blurRadius: 8,
+                                                offset: const Offset(0, 2),
+                                              ),
+                                            ]
+                                          : const [],
+                                    ),
+                                    child: Text(
+                                      mode.displayName,
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: isSelected
+                                            ? FontWeight.w700
+                                            : FontWeight.w500,
+                                        color: isSelected
+                                            ? primaryText
+                                            : mutedText,
                                       ),
                                     ),
                                   ),
@@ -666,280 +807,301 @@ class SettingsScreen extends StatelessWidget {
                               );
                             }).toList(),
                           ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 18),
+
+                  // Data & Custom Categories Management
+                  IosSurface.sectionLabel(context, 'Data & Categories'),
+                  Container(
+                    decoration: IosSurface.cardDecoration(context, radius: 20),
+                    clipBehavior: Clip.antiAlias,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: Column(
+                        children: [
+                          ListTile(
+                            key: const Key('manage_categories_tile'),
+                            dense: true,
+                            minLeadingWidth: 24,
+                            horizontalTitleGap: 12,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 2,
+                            ),
+                            leading: SizedBox(
+                              width: 24,
+                              child: Icon(
+                                isApple
+                                    ? CupertinoIcons.tag
+                                    : Icons.category_outlined,
+                                size: 20,
+                                color: mutedText,
+                              ),
+                            ),
+                            title: Text(
+                              'Manage Categories',
+                              style: TextStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w500,
+                                color: primaryText,
+                              ),
+                            ),
+                            trailing: Icon(
+                              isApple
+                                  ? CupertinoIcons.chevron_right
+                                  : Icons.chevron_right,
+                              size: 16,
+                              color: mutedText,
+                            ),
+                            onTap: () =>
+                                context.push(AppRouter.manageCategories),
+                          ),
+                          Divider(
+                            height: 0.5,
+                            thickness: 0.5,
+                            indent: 52,
+                            color: borderColor,
+                          ),
+                          ListTile(
+                            key: const Key('export_backup_button'),
+                            dense: true,
+                            minLeadingWidth: 24,
+                            horizontalTitleGap: 12,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 2,
+                            ),
+                            leading: SizedBox(
+                              width: 24,
+                              child: Icon(
+                                isApple
+                                    ? CupertinoIcons.arrow_up_doc
+                                    : Icons.upload_file_outlined,
+                                size: 20,
+                                color: isDark
+                                    ? AppColors.lightBlue
+                                    : AppColors.primaryBlue,
+                              ),
+                            ),
+                            title: Text(
+                              'Export Backup (JSON)',
+                              style: TextStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w500,
+                                color: primaryText,
+                              ),
+                            ),
+                            trailing: Icon(
+                              isApple
+                                  ? CupertinoIcons.chevron_right
+                                  : Icons.chevron_right,
+                              size: 16,
+                              color: mutedText,
+                            ),
+                            onTap: state.isUpdating
+                                ? null
+                                : () async {
+                                    final result = await context
+                                        .read<SettingsCubit>()
+                                        .exportBackup();
+                                    if (result != null && context.mounted) {
+                                      await _showExportDialog(context, result);
+                                    }
+                                  },
+                          ),
+                          Divider(
+                            height: 0.5,
+                            thickness: 0.5,
+                            indent: 52,
+                            color: borderColor,
+                          ),
+                          ListTile(
+                            key: const Key('import_backup_button'),
+                            dense: true,
+                            minLeadingWidth: 24,
+                            horizontalTitleGap: 12,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 2,
+                            ),
+                            leading: SizedBox(
+                              width: 24,
+                              child: Icon(
+                                isApple
+                                    ? CupertinoIcons.arrow_down_doc
+                                    : Icons.download_outlined,
+                                size: 20,
+                                color: mutedText,
+                              ),
+                            ),
+                            title: Text(
+                              'Import / Restore Data (JSON)',
+                              style: TextStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w500,
+                                color: primaryText,
+                              ),
+                            ),
+                            trailing: Icon(
+                              isApple
+                                  ? CupertinoIcons.chevron_right
+                                  : Icons.chevron_right,
+                              size: 16,
+                              color: mutedText,
+                            ),
+                            onTap: state.isUpdating
+                                ? null
+                                : () => _showImportDialog(context),
+                          ),
                         ],
                       ),
                     ),
                   ),
 
-                  const SizedBox(height: 24),
-
-                  // Data & Custom Categories Management
-                  Text(
-                    'Data & Kategori',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: mutedText,
-                      letterSpacing: 0.3,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Material(
-                    color: surfaceColor,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Column(
-                      children: [
-                        ListTile(
-                          key: const Key('manage_categories_tile'),
-                          dense: true,
-                          leading: Icon(
-                            isApple
-                                ? CupertinoIcons.tag
-                                : Icons.category_outlined,
-                            size: 20,
-                            color: AppColors.primaryBlue,
-                          ),
-                          title: const Text('Kelola Kategori'),
-                          subtitle: Text(
-                            'Tambah, ubah, atau hapus kategori produk kustom',
-                            style: TextStyle(fontSize: 11.5, color: mutedText),
-                          ),
-                          trailing: Icon(
-                            isApple
-                                ? CupertinoIcons.chevron_right
-                                : Icons.chevron_right,
-                            size: 18,
-                            color: mutedText,
-                          ),
-                          onTap: () => context.push(AppRouter.manageCategories),
-                        ),
-                        Divider(
-                          height: 1,
-                          thickness: 1,
-                          indent: 56,
-                          color: borderColor,
-                        ),
-                        ListTile(
-                          key: const Key('export_backup_button'),
-                          dense: true,
-                          leading: Icon(
-                            isApple
-                                ? CupertinoIcons.arrow_up_doc
-                                : Icons.upload_file_outlined,
-                            size: 20,
-                            color: mutedText,
-                          ),
-                          title: const Text('Export Cadangan (JSON)'),
-                          subtitle: Text(
-                            'Simpan atau salin seluruh data produk secara lokal',
-                            style: TextStyle(fontSize: 11.5, color: mutedText),
-                          ),
-                          trailing: Icon(
-                            isApple
-                                ? CupertinoIcons.chevron_right
-                                : Icons.chevron_right,
-                            size: 18,
-                            color: mutedText,
-                          ),
-                          onTap: state.isUpdating
-                              ? null
-                              : () async {
-                                  final result = await context
-                                      .read<SettingsCubit>()
-                                      .exportBackup();
-                                  if (result != null && context.mounted) {
-                                    await _showExportDialog(context, result);
-                                  }
-                                },
-                        ),
-                        Divider(
-                          height: 1,
-                          thickness: 1,
-                          indent: 56,
-                          color: borderColor,
-                        ),
-                        ListTile(
-                          key: const Key('import_backup_button'),
-                          dense: true,
-                          leading: Icon(
-                            isApple
-                                ? CupertinoIcons.arrow_down_doc
-                                : Icons.download_outlined,
-                            size: 20,
-                            color: mutedText,
-                          ),
-                          title: const Text('Import / Pulihkan Data (JSON)'),
-                          subtitle: Text(
-                            'Pulihkan data dari teks cadangan JSON Useva',
-                            style: TextStyle(fontSize: 11.5, color: mutedText),
-                          ),
-                          trailing: Icon(
-                            isApple
-                                ? CupertinoIcons.chevron_right
-                                : Icons.chevron_right,
-                            size: 18,
-                            color: mutedText,
-                          ),
-                          onTap: state.isUpdating
-                              ? null
-                              : () => _showImportDialog(context),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 18),
 
                   // Task 14.3: About App & Version Info
-                  Text(
-                    'Tentang Useva',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: mutedText,
-                      letterSpacing: 0.3,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Material(
-                    color: surfaceColor,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
+                  IosSurface.sectionLabel(context, 'About Useva'),
+                  Container(
+                    decoration: IosSurface.cardDecoration(context, radius: 20),
                     clipBehavior: Clip.antiAlias,
-                    child: Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Row(
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(12),
-                                child: Image.asset(
-                                  'assets/icons/useva_app_icon.png',
-                                  width: 48,
-                                  height: 48,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, _, _) => Container(
-                                    width: 48,
-                                    height: 48,
-                                    decoration: BoxDecoration(
-                                      color: subtleColor,
-                                      borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(
-                                        color: borderColor,
-                                        width: 1,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
+                            child: Row(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: Image.asset(
+                                    'assets/icons/useva_app_icon.png',
+                                    width: 32,
+                                    height: 32,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, _, _) => Container(
+                                      width: 32,
+                                      height: 32,
+                                      decoration: BoxDecoration(
+                                        color: subtleColor,
+                                        borderRadius: BorderRadius.circular(8),
                                       ),
-                                    ),
-                                    child: const Icon(
-                                      Icons.inventory_2_outlined,
-                                      color: AppColors.primaryBlue,
+                                      child: const Icon(
+                                        Icons.inventory_2_outlined,
+                                        size: 18,
+                                        color: AppColors.primaryBlue,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Useva',
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                        color: primaryText,
-                                      ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    'Useva',
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: -0.2,
+                                      color: primaryText,
                                     ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      'Personal Product Lifecycle Manager (EXP & PAO)',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: mutedText,
-                                      ),
-                                    ),
-                                  ],
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Divider(
-                          height: 1,
-                          thickness: 1,
-                          color: borderColor,
-                        ),
-                        ListTile(
-                          dense: true,
-                          leading: Icon(
-                            isApple
-                                ? CupertinoIcons.lock_shield
-                                : Icons.shield_outlined,
-                            size: 20,
-                            color: mutedText,
-                          ),
-                          title: const Text('Penyimpanan Local-First'),
-                          subtitle: Text(
-                            'Seluruh data produk dan jadwal pengingat tersimpan aman di perangkat Anda.',
-                            style: TextStyle(fontSize: 12, color: mutedText),
-                          ),
-                        ),
-                        Divider(
-                          height: 1,
-                          thickness: 1,
-                          indent: 56,
-                          color: borderColor,
-                        ),
-                        ListTile(
-                          dense: true,
-                          leading: Icon(
-                            isApple
-                                ? CupertinoIcons.book
-                                : Icons.menu_book_outlined,
-                            size: 20,
-                            color: mutedText,
-                          ),
-                          title: const Text('Lihat Panduan Awal'),
-                          trailing: Icon(
-                            isApple
-                                ? CupertinoIcons.chevron_right
-                                : Icons.chevron_right,
-                            size: 18,
-                            color: mutedText,
-                          ),
-                          onTap: () => context.push(AppRouter.onboarding),
-                        ),
-                        Divider(
-                          height: 1,
-                          thickness: 1,
-                          indent: 56,
-                          color: borderColor,
-                        ),
-                        ListTile(
-                          dense: true,
-                          leading: Icon(
-                            isApple
-                                ? CupertinoIcons.info_circle
-                                : Icons.info_outline,
-                            size: 20,
-                            color: mutedText,
-                          ),
-                          title: const Text('Versi Aplikasi'),
-                          trailing: Text(
-                            '1.0.0',
-                            key: const Key('app_version_text'),
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: primaryText,
+                                Text(
+                                  '1.0.0',
+                                  key: const Key('app_version_text'),
+                                  style: TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: mutedText,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ),
-                      ],
+                          Divider(
+                            height: 0.5,
+                            thickness: 0.5,
+                            indent: 52,
+                            color: borderColor,
+                          ),
+                          ListTile(
+                            dense: true,
+                            minLeadingWidth: 24,
+                            horizontalTitleGap: 12,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 2,
+                            ),
+                            leading: SizedBox(
+                              width: 24,
+                              child: Icon(
+                                isApple
+                                    ? CupertinoIcons.lock_shield
+                                    : Icons.shield_outlined,
+                                size: 20,
+                                color: mutedText,
+                              ),
+                            ),
+                            title: Text(
+                              'Local-First Storage',
+                              style: TextStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w500,
+                                color: primaryText,
+                              ),
+                            ),
+                          ),
+                          Divider(
+                            height: 0.5,
+                            thickness: 0.5,
+                            indent: 52,
+                            color: borderColor,
+                          ),
+                          ListTile(
+                            dense: true,
+                            minLeadingWidth: 24,
+                            horizontalTitleGap: 12,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 2,
+                            ),
+                            leading: SizedBox(
+                              width: 24,
+                              child: Icon(
+                                isApple
+                                    ? CupertinoIcons.book
+                                    : Icons.menu_book_outlined,
+                                size: 20,
+                                color: mutedText,
+                              ),
+                            ),
+                            title: Text(
+                              'View Getting Started Guide',
+                              style: TextStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w500,
+                                color: primaryText,
+                              ),
+                            ),
+                            trailing: Icon(
+                              isApple
+                                  ? CupertinoIcons.chevron_right
+                                  : Icons.chevron_right,
+                              size: 16,
+                              color: mutedText,
+                            ),
+                            onTap: () => context.push(AppRouter.onboarding),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -979,10 +1141,33 @@ class _ImportBackupDialogState extends State<_ImportBackupDialog> {
     }
   }
 
+  Future<void> _pickJsonFile() async {
+    try {
+      final files = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: const ['json'],
+      );
+      if (files.isEmpty) return;
+
+      final picked = files.first;
+      if (picked.path == null || picked.path!.isEmpty) return;
+      final content = await File(picked.path!).readAsString();
+
+      if (content.trim().isNotEmpty && mounted) {
+        _controller.text = content;
+        setState(() => _errorText = null);
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _errorText = 'Failed to read JSON file: $e');
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Import Cadangan JSON'),
+      title: const Text('Import JSON Backup'),
       content: SizedBox(
         width: double.maxFinite,
         child: Column(
@@ -990,17 +1175,26 @@ class _ImportBackupDialogState extends State<_ImportBackupDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Tempel data JSON cadangan Useva di bawah ini. Data akan digabungkan dengan aman tanpa menghapus kategori bawaan.',
+              'Select a Useva .json backup file or paste the JSON text below. Data is merged safely without removing default categories.',
               style: TextStyle(fontSize: 12.5),
             ),
             const SizedBox(height: 10),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
-                onPressed: _pasteFromClipboard,
-                icon: const Icon(Icons.paste_outlined, size: 16),
-                label: const Text('Tempel dari Clipboard'),
-              ),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FilledButton.tonalIcon(
+                  key: const Key('pick_backup_file_button'),
+                  onPressed: _pickJsonFile,
+                  icon: const Icon(Icons.folder_open_outlined, size: 16),
+                  label: const Text('Choose .json File'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _pasteFromClipboard,
+                  icon: const Icon(Icons.paste_outlined, size: 16),
+                  label: const Text('Paste Clipboard'),
+                ),
+              ],
             ),
             const SizedBox(height: 8),
             TextField(
@@ -1024,19 +1218,19 @@ class _ImportBackupDialogState extends State<_ImportBackupDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(null),
-          child: const Text('Batal'),
+          child: const Text('Cancel'),
         ),
         FilledButton(
           key: const Key('confirm_import_backup_button'),
           onPressed: () {
             final text = _controller.text.trim();
             if (text.isEmpty) {
-              setState(() => _errorText = 'Tempel teks JSON terlebih dahulu');
+              setState(() => _errorText = 'Please paste JSON text first');
               return;
             }
             Navigator.of(context).pop(text);
           },
-          child: const Text('Pulihkan Data'),
+          child: const Text('Restore Data'),
         ),
       ],
     );

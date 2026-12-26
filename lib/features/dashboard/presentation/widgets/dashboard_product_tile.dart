@@ -82,16 +82,16 @@ class _DashboardProductTileState extends State<DashboardProductTile> {
     final Color dotColor;
     if (item.dateStatus.isUrgent) {
       reasonColor =
-          isDark ? const Color(0xFFFCA5A5) : const Color(0xFFB91C1C);
+          isDark ? const Color(0xFFFF6961) : const Color(0xFFD70015);
       dotColor = AppColors.expired;
     } else if (item.dateStatus.isSoon) {
       reasonColor =
-          isDark ? const Color(0xFFFDE68A) : const Color(0xFF92400E);
+          isDark ? const Color(0xFFFFB340) : const Color(0xFFB25000);
       dotColor = AppColors.expiringSoon;
     } else {
       reasonColor =
           isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight;
-      dotColor = AppColors.primaryBlue;
+      dotColor = isDark ? AppColors.lightBlue : AppColors.primaryBlue;
     }
 
     final surfaceColor = _isPressed
@@ -108,7 +108,7 @@ class _DashboardProductTileState extends State<DashboardProductTile> {
         child: Material(
           color: surfaceColor,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(20),
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -118,20 +118,19 @@ class _DashboardProductTileState extends State<DashboardProductTile> {
               widget.onTap();
             },
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
               child: Row(
                 children: [
-                  // Leading Thumbnail or Category Icon (borderless tonal tile)
                   Container(
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
                       color:
                           isDark ? AppColors.subtleDark : AppColors.subtleLight,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                       child: hasImage
                           ? Image.file(
                               File(product.imagePath!),
@@ -163,8 +162,6 @@ class _DashboardProductTileState extends State<DashboardProductTile> {
                     ),
                   ),
                   const SizedBox(width: 14),
-
-                  // Product Name + Reason Label
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,9 +171,10 @@ class _DashboardProductTileState extends State<DashboardProductTile> {
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
+                            letterSpacing: -0.2,
                             color: isDark
                                 ? AppColors.offWhite
-                                : AppColors.darkCharcoal,
+                                : AppColors.inkLight,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -199,7 +197,7 @@ class _DashboardProductTileState extends State<DashboardProductTile> {
                                     ? '${item.statusLabel} · ${AppDateFormatter.short(item.relevantDate!)}'
                                     : item.statusLabel,
                                 style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: 12.5,
                                   fontWeight: item.dateStatus.needsAttention
                                       ? FontWeight.w600
                                       : FontWeight.w500,
@@ -214,12 +212,10 @@ class _DashboardProductTileState extends State<DashboardProductTile> {
                       ],
                     ),
                   ),
-
                   if (item.dateStatus.needsAttention) ...[
                     const SizedBox(width: 8),
                     _buildCompactStatusBadge(context, item.dateStatus),
                   ],
-
                   const SizedBox(width: 4),
                   Icon(
                     isApple
@@ -247,17 +243,17 @@ class _DashboardProductTileState extends State<DashboardProductTile> {
     final isUrgent = status.isUrgent;
 
     final bgColor = isUrgent
-        ? (isDark ? const Color(0xFF2D1A1E) : const Color(0xFFFEF2F2))
-        : (isDark ? const Color(0xFF2D2417) : const Color(0xFFFFFBEB));
+        ? (isDark ? const Color(0xFF3A1D22) : const Color(0xFFFFECEB))
+        : (isDark ? const Color(0xFF3A2D18) : const Color(0xFFFFF4E5));
     final textColor = isUrgent
-        ? (isDark ? const Color(0xFFFCA5A5) : const Color(0xFFB91C1C))
-        : (isDark ? const Color(0xFFFDE68A) : const Color(0xFF92400E));
+        ? (isDark ? const Color(0xFFFF6961) : const Color(0xFFD70015))
+        : (isDark ? const Color(0xFFFFB340) : const Color(0xFFB25000));
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
         status.badgeLabel,

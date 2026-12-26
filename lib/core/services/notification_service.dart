@@ -22,6 +22,13 @@ abstract class NotificationService {
     String? payload,
   });
 
+  Future<void> showInstantNotification({
+    required int id,
+    required String title,
+    required String body,
+    String? payload,
+  });
+
   Future<void> cancelNotification(int id);
 
   Future<void> cancelAllForProduct(List<int> notificationIds);
@@ -31,9 +38,9 @@ abstract class NotificationService {
 
 class FlutterNotificationService implements NotificationService {
   static const String _channelId = 'useva_reminders';
-  static const String _channelName = 'Pengingat Produk Useva';
+  static const String _channelName = 'Useva Product Reminders';
   static const String _channelDescription =
-      'Pengingat tanggal kedaluwarsa (EXP) dan Period After Opening (PAO) produk.';
+      'Reminders for product expiration dates (EXP) and Period After Opening (PAO).';
 
   final FlutterLocalNotificationsPlugin _plugin;
   final Future<String> Function()? timezoneNameProvider;
@@ -218,6 +225,50 @@ class FlutterNotificationService implements NotificationService {
         scheduledDate: tzScheduledDate,
         notificationDetails: notificationDetails,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: payload,
+      );
+    } catch (_) {
+      // Safely ignore platform channel errors in headless/test environments
+    }
+  }
+
+  @override
+  Future<void> showInstantNotification({
+    required int id,
+    required String title,
+    required String body,
+    String? payload,
+  }) async {
+    if (!_isInitialized) {
+      await initialize();
+    }
+
+    const notificationDetails = NotificationDetails(
+      android: AndroidNotificationDetails(
+        _channelId,
+        _channelName,
+        channelDescription: _channelDescription,
+        importance: Importance.high,
+        priority: Priority.high,
+      ),
+      iOS: DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+      ),
+      macOS: DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+      ),
+    );
+
+    try {
+      await _plugin.show(
+        id: id,
+        title: title,
+        body: body,
+        notificationDetails: notificationDetails,
         payload: payload,
       );
     } catch (_) {

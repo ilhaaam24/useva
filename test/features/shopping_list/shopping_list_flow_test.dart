@@ -62,7 +62,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('add_to_shopping_list_checkbox')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Tandai Habis').last);
+    await tester.tap(find.text('Mark as Consumed').last);
     await tester.pumpAndSettle();
 
     // Return to shell -> verify Shopping List nav badge shows "1"
@@ -80,7 +80,7 @@ void main() {
     // 2. Open Shopping List tab ("Belanja")
     await tester.tap(find.text('Belanja'));
     await tester.pumpAndSettle();
-    expect(find.text('Perlu Dibeli'), findsOneWidget);
+    expect(find.text('To Buy'), findsOneWidget);
     expect(find.text('Sunscreen Gel'), findsOneWidget);
 
     // 3. Add manual item ("Susu Oat") -> badge becomes "2"
@@ -118,7 +118,7 @@ void main() {
     await tester.tap(find.byKey(Key('shopping_checkbox_${sunscreenItem.id}')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Sudah Dibeli'), findsOneWidget);
+    expect(find.text('Purchased'), findsOneWidget);
     final createBtn =
         find.byKey(Key('create_product_from_shopping_${sunscreenItem.id}'));
     expect(createBtn, findsOneWidget);
@@ -130,10 +130,10 @@ void main() {
     expect(find.byKey(const Key('shopping_prefill_banner')), findsOneWidget);
     expect(find.text('Sunscreen Gel'), findsOneWidget);
     expect(find.text('Azarine'), findsOneWidget);
-    expect(find.text('Belum dibuka (Status: Stored)'), findsOneWidget);
+    expect(find.text('Not opened yet (Status: Stored)'), findsOneWidget);
 
     // Save the newly purchased product
-    await tester.tap(find.text('Simpan Produk'));
+    await tester.tap(find.text('Save Product'));
     await tester.pumpAndSettle();
 
     // New active product created AND purchased item cleared from Shopping List

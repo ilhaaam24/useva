@@ -62,7 +62,7 @@ class ReminderService {
     return hash == 0 ? 1 : hash;
   }
 
-  /// Builds Indonesian notification title and body including:
+  /// Builds notification title and body including:
   /// product name, date type (EXP/PAO), and days remaining (Task 7.10).
   static ({String title, String body}) buildNotificationContent({
     required String productName,
@@ -70,17 +70,18 @@ class ReminderService {
     required int daysBefore,
   }) {
     final typeLabel = dateType.displayName; // 'EXP' or 'PAO'
-    final title = 'Pengingat $typeLabel: $productName';
+    final title = '$typeLabel Reminder: $productName';
 
     final String body;
     if (daysBefore == 0) {
       body = dateType == ReminderDateType.expiry
-          ? '$productName mencapai tanggal EXP hari ini.'
-          : 'Masa PAO $productName berakhir hari ini.';
+          ? '$productName reaches its EXP date today.'
+          : '$productName PAO period ends today.';
     } else {
+      final dayWord = daysBefore == 1 ? 'day' : 'days';
       body = dateType == ReminderDateType.expiry
-          ? '$productName akan mencapai tanggal EXP dalam $daysBefore hari.'
-          : 'Masa PAO $productName akan berakhir dalam $daysBefore hari.';
+          ? '$productName reaches its EXP date in $daysBefore $dayWord.'
+          : '$productName PAO period ends in $daysBefore $dayWord.';
     }
 
     return (title: title, body: body);

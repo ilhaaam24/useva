@@ -71,33 +71,33 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify title and main fields
-    expect(find.text('Tambah Produk'), findsOneWidget);
-    expect(find.text('Foto Produk (Opsional)'), findsOneWidget);
-    expect(find.text('Nama Produk *'), findsOneWidget);
-    expect(find.text('Kategori *'), findsOneWidget);
-    expect(find.text('Brand / Merek (Opsional)'), findsOneWidget);
-    expect(find.text('Tanggal Pembelian'), findsOneWidget);
-    expect(find.text('Tanggal Kedaluwarsa (EXP)'), findsOneWidget);
-    expect(find.text('Tanggal Kemasan Dibuka'), findsOneWidget);
-    expect(find.text('Durasi PAO'), findsOneWidget);
-    expect(find.text('Simpan Produk'), findsOneWidget);
+    expect(find.text('Add Product'), findsOneWidget);
+    expect(find.text('Product Photo'), findsOneWidget);
+    expect(find.text('Product Name *'), findsOneWidget);
+    expect(find.text('Category *'), findsOneWidget);
+    expect(find.text('Brand'), findsOneWidget);
+    expect(find.text('Purchase Date'), findsOneWidget);
+    expect(find.text('Expiry Date (EXP)'), findsOneWidget);
+    expect(find.text('Date Opened'), findsOneWidget);
+    expect(find.text('PAO Duration'), findsOneWidget);
+    expect(find.text('Save Product'), findsOneWidget);
 
     // Tap submit button without filling name
-    await tester.tap(find.text('Simpan Produk'));
+    await tester.tap(find.text('Save Product'));
     await tester.pumpAndSettle();
 
     // Verify validation error
-    expect(find.text('Nama produk wajib diisi'), findsOneWidget);
+    expect(find.text('Product name is required'), findsOneWidget);
 
     // Verify PAO info button opens explanation dialog
     expect(find.byKey(const Key('pao_info_button')), findsOneWidget);
     await tester.tap(find.byKey(const Key('pao_info_button')));
     await tester.pumpAndSettle();
     expect(
-      find.textContaining('PAO (Period After Opening) adalah masa ketahanan produk'),
+      find.textContaining('PAO (Period After Opening) is how long a product stays usable'),
       findsOneWidget,
     );
-    await tester.tap(find.text('Mengerti'));
+    await tester.tap(find.text('Got it'));
     await tester.pumpAndSettle();
   });
 }

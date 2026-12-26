@@ -26,6 +26,7 @@ class SettingsCubit extends Cubit<SettingsState> {
     emit(const SettingsLoading());
     try {
       final settings = await settingsRepository.getSettings();
+      themeCubit?.setAppThemeMode(settings.themeMode);
       emit(
         SettingsLoaded(
           settings: settings,
@@ -33,7 +34,7 @@ class SettingsCubit extends Cubit<SettingsState> {
         ),
       );
     } catch (e) {
-      emit(SettingsError('Gagal memuat pengaturan: $e'));
+      emit(SettingsError('Failed to load settings: $e'));
     }
   }
 
@@ -57,7 +58,7 @@ class SettingsCubit extends Cubit<SettingsState> {
               permissionDenied: true,
               isUpdating: false,
               feedbackMessage:
-                  'Izin notifikasi ditolak. Reminder tidak bisa aktif tanpa izin notifikasi.',
+                  'Notification permission denied. Reminders cannot be enabled without notification permission.',
             ),
           );
           return;
@@ -74,7 +75,7 @@ class SettingsCubit extends Cubit<SettingsState> {
             settings: updatedSettings,
             permissionDenied: false,
             isUpdating: false,
-            feedbackMessage: 'Pengingat notifikasi diaktifkan.',
+            feedbackMessage: 'Notification reminders enabled.',
           ),
         );
       } else {
@@ -89,7 +90,7 @@ class SettingsCubit extends Cubit<SettingsState> {
             settings: updatedSettings,
             permissionDenied: false,
             isUpdating: false,
-            feedbackMessage: 'Pengingat notifikasi dinonaktifkan.',
+            feedbackMessage: 'Notification reminders disabled.',
           ),
         );
       }
@@ -97,7 +98,7 @@ class SettingsCubit extends Cubit<SettingsState> {
       emit(
         current.copyWith(
           isUpdating: false,
-          feedbackMessage: 'Gagal memperbarui pengaturan notifikasi: $e',
+          feedbackMessage: 'Failed to update notification settings: $e',
         ),
       );
     }
@@ -119,15 +120,15 @@ class SettingsCubit extends Cubit<SettingsState> {
           settings: updated,
           isUpdating: false,
           feedbackMessage: enabled
-              ? 'Pengingat EXP diaktifkan.'
-              : 'Pengingat EXP dinonaktifkan.',
+              ? 'EXP reminders enabled.'
+              : 'EXP reminders disabled.',
         ),
       );
     } catch (e) {
       emit(
         current.copyWith(
           isUpdating: false,
-          feedbackMessage: 'Gagal memperbarui pengingat EXP: $e',
+          feedbackMessage: 'Failed to update EXP reminders: $e',
         ),
       );
     }
@@ -149,15 +150,15 @@ class SettingsCubit extends Cubit<SettingsState> {
           settings: updated,
           isUpdating: false,
           feedbackMessage: enabled
-              ? 'Pengingat PAO diaktifkan.'
-              : 'Pengingat PAO dinonaktifkan.',
+              ? 'PAO reminders enabled.'
+              : 'PAO reminders disabled.',
         ),
       );
     } catch (e) {
       emit(
         current.copyWith(
           isUpdating: false,
-          feedbackMessage: 'Gagal memperbarui pengingat PAO: $e',
+          feedbackMessage: 'Failed to update PAO reminders: $e',
         ),
       );
     }
@@ -172,7 +173,7 @@ class SettingsCubit extends Cubit<SettingsState> {
       if (nextOffsets.length <= 1) {
         emit(
           current.copyWith(
-            feedbackMessage: 'Minimal pilih 1 jadwal pengingat.',
+            feedbackMessage: 'Select at least 1 reminder schedule.',
           ),
         );
         return;
@@ -194,14 +195,14 @@ class SettingsCubit extends Cubit<SettingsState> {
         current.copyWith(
           settings: updated,
           isUpdating: false,
-          feedbackMessage: 'Jadwal pengingat diperbarui.',
+          feedbackMessage: 'Reminder schedule updated.',
         ),
       );
     } catch (e) {
       emit(
         current.copyWith(
           isUpdating: false,
-          feedbackMessage: 'Gagal memperbarui jadwal pengingat: $e',
+          feedbackMessage: 'Failed to update reminder schedule: $e',
         ),
       );
     }
@@ -225,14 +226,14 @@ class SettingsCubit extends Cubit<SettingsState> {
         current.copyWith(
           settings: updated,
           isUpdating: false,
-          feedbackMessage: 'Waktu pengingat diubah ke $formatted.',
+          feedbackMessage: 'Reminder time changed to $formatted.',
         ),
       );
     } catch (e) {
       emit(
         current.copyWith(
           isUpdating: false,
-          feedbackMessage: 'Gagal memperbarui waktu pengingat: $e',
+          feedbackMessage: 'Failed to update reminder time: $e',
         ),
       );
     }
@@ -242,23 +243,72 @@ class SettingsCubit extends Cubit<SettingsState> {
     final current = state;
     if (current is! SettingsLoaded) return;
 
-    emit(current.copyWith(isUpdating: true, clearFeedbackMessage: true));
+    final updated = current.settings.copyWith(themeMode: mode);
+    themeCubit?.setAppThemeMode(mode);
+    emit(
+      current.copyWith(
+        settings: updated,
+        isUpdating: true,
+        clearFeedbackMessage: true,
+      ),
+    );
     try {
-      final updated = current.settings.copyWith(themeMode: mode);
       await settingsRepository.saveSettings(updated);
-      themeCubit?.setAppThemeMode(mode);
       emit(
         current.copyWith(
           settings: updated,
           isUpdating: false,
-          feedbackMessage: 'Tema diubah ke ${mode.displayName}.',
+          feedbackMessage: 'Theme changed to ${mode.displayName}.',
+        ),
+      );
+    } catch (e) {
+      emit(
+        current.copyWith(
+          settings: updated,
+          isUpdating: false,
+          feedbackMessage: 'Theme applied, but failed to save: $e',
+        ),
+      );
+    }
+  }
+
+  Future<void> sendTestNotification() async {
+    final current = state;
+    if (current is! SettingsLoaded) return;
+
+    emit(current.copyWith(isUpdating: true, clearFeedbackMessage: true));
+    try {
+      final granted = await notificationService.requestPermissions();
+      if (!granted) {
+        emit(
+          current.copyWith(
+            permissionDenied: true,
+            isUpdating: false,
+            feedbackMessage:
+                'Notification permission denied. Enable notifications in your device settings.',
+          ),
+        );
+        return;
+      }
+
+      await notificationService.showInstantNotification(
+        id: 999999,
+        title: 'Useva Reminders Active',
+        body: 'Notifications are working properly on your device.',
+      );
+
+      emit(
+        current.copyWith(
+          permissionDenied: false,
+          isUpdating: false,
+          feedbackMessage: 'Test notification sent.',
         ),
       );
     } catch (e) {
       emit(
         current.copyWith(
           isUpdating: false,
-          feedbackMessage: 'Gagal memperbarui tema: $e',
+          feedbackMessage: 'Failed to send test notification: $e',
         ),
       );
     }
@@ -277,8 +327,8 @@ class SettingsCubit extends Cubit<SettingsState> {
           (state as SettingsLoaded).copyWith(
             isUpdating: false,
             feedbackMessage: result.filePath != null
-                ? 'Cadangan JSON berhasil dibuat.'
-                : 'Data JSON cadangan siap disalin.',
+                ? 'JSON backup created.'
+                : 'Backup JSON is ready to copy.',
           ),
         );
       }
@@ -288,7 +338,7 @@ class SettingsCubit extends Cubit<SettingsState> {
         emit(
           (state as SettingsLoaded).copyWith(
             isUpdating: false,
-            feedbackMessage: 'Gagal membuat cadangan: $e',
+            feedbackMessage: 'Failed to create backup: $e',
           ),
         );
       }
@@ -312,7 +362,7 @@ class SettingsCubit extends Cubit<SettingsState> {
           (state as SettingsLoaded).copyWith(
             isUpdating: false,
             feedbackMessage:
-                'Berhasil memulihkan ${result.productsImported} produk, ${result.templatesImported} template, dan ${result.shoppingItemsImported} item belanja.',
+                'Restored ${result.productsImported} products, ${result.templatesImported} templates, and ${result.shoppingItemsImported} shopping items.',
           ),
         );
       }
@@ -322,7 +372,7 @@ class SettingsCubit extends Cubit<SettingsState> {
         emit(
           (state as SettingsLoaded).copyWith(
             isUpdating: false,
-            feedbackMessage: 'Gagal memulihkan cadangan: $e',
+            feedbackMessage: 'Failed to restore backup: $e',
           ),
         );
       }

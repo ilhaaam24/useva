@@ -22,8 +22,11 @@ import '../../features/products/data/repositories/product_event_repository_impl.
 import '../../features/products/data/repositories/product_repository_impl.dart';
 import '../../features/products/domain/repositories/product_event_repository.dart';
 import '../../features/products/domain/repositories/product_repository.dart';
+import '../../features/products/domain/services/barcode_lookup_service.dart';
 import '../../features/products/domain/services/consumption_duration_service.dart';
 import '../../features/products/domain/services/date_calculation_service.dart';
+import '../../features/products/domain/services/expiry_date_parser.dart';
+import '../../features/products/domain/services/expiry_ocr_service.dart';
 import '../../features/products/domain/usecases/add_product.dart';
 import '../../features/products/domain/usecases/add_product_event.dart';
 import '../../features/products/domain/usecases/decrease_product_quantity.dart';
@@ -70,6 +73,7 @@ import '../../features/templates/domain/usecases/get_templates.dart';
 import '../../features/templates/domain/usecases/save_as_template.dart';
 import '../../features/templates/presentation/bloc/template_list_cubit.dart';
 import '../database/app_database.dart';
+import '../services/home_widget_sync_service.dart';
 import '../services/image_service.dart';
 import '../services/notification_service.dart';
 
@@ -85,6 +89,11 @@ Future<void> init() async {
   if (!sl.isRegistered<ImageService>()) {
     sl.registerLazySingleton<ImageService>(() => ImageService());
   }
+  if (!sl.isRegistered<HomeWidgetSyncService>()) {
+    sl.registerLazySingleton<HomeWidgetSyncService>(
+      () => HomeWidgetSyncService(),
+    );
+  }
   if (!sl.isRegistered<NotificationService>()) {
     sl.registerLazySingleton<NotificationService>(
       () => FlutterNotificationService(),
@@ -98,6 +107,19 @@ Future<void> init() async {
   if (!sl.isRegistered<ConsumptionDurationService>()) {
     sl.registerLazySingleton<ConsumptionDurationService>(
       () => const ConsumptionDurationService(),
+    );
+  }
+  if (!sl.isRegistered<ExpiryDateParser>()) {
+    sl.registerLazySingleton<ExpiryDateParser>(() => const ExpiryDateParser());
+  }
+  if (!sl.isRegistered<ExpiryOcrService>()) {
+    sl.registerLazySingleton<ExpiryOcrService>(
+      () => MlKitExpiryOcrService(parser: sl()),
+    );
+  }
+  if (!sl.isRegistered<BarcodeLookupService>()) {
+    sl.registerLazySingleton<BarcodeLookupService>(
+      () => BarcodeLookupService(),
     );
   }
 
@@ -358,6 +380,7 @@ Future<void> init() async {
         getAttentionProducts: sl(),
         getUpcomingProducts: sl(),
         getCategories: sl(),
+        homeWidgetSyncService: sl(),
       ),
     );
   }

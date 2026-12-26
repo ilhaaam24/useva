@@ -86,7 +86,7 @@ void main() {
     final sheetFinder = find.byKey(const Key('template_list_sheet'));
     expect(sheetFinder, findsOneWidget);
     expect(
-      find.descendant(of: sheetFinder, matching: find.text('Template Produk')),
+      find.descendant(of: sheetFinder, matching: find.text('Product Templates')),
       findsOneWidget,
     );
     expect(
@@ -104,7 +104,7 @@ void main() {
 
     expect(find.byKey(const Key('template_prefill_banner')), findsOneWidget);
     expect(
-      find.textContaining('Silakan isi atau konfirmasi tanggal'),
+      find.textContaining('Please enter or confirm the purchase, EXP, or opened date'),
       findsOneWidget,
     );
     expect(find.text('Serum Niacinamide'), findsOneWidget);
@@ -113,10 +113,10 @@ void main() {
     // Original dates (15 Aug 2027, 10 Feb 2026) MUST NOT be carried over
     expect(find.text('15 Aug 2027'), findsNothing);
     expect(find.text('10 Feb 2026'), findsNothing);
-    expect(find.text('Belum dibuka (Status: Stored)'), findsOneWidget);
+    expect(find.text('Not opened yet (Status: Stored)'), findsOneWidget);
 
     // Save the new product from template
-    await tester.tap(find.text('Simpan Produk'));
+    await tester.tap(find.text('Save Product'));
     await tester.pumpAndSettle();
 
     final activeAfterTemplate = await di.sl<GetActiveProducts>()();
@@ -128,7 +128,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('mark_as_consumed_button')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Tandai Habis').last);
+    await tester.tap(find.text('Mark as Consumed').last);
     await tester.pumpAndSettle();
 
     // "Tambah Lagi" button MUST now be visible
@@ -139,10 +139,10 @@ void main() {
     // AddProductScreen opens pre-filled from template with empty dates
     expect(find.byKey(const Key('template_prefill_banner')), findsOneWidget);
     expect(find.text('Serum Niacinamide'), findsOneWidget);
-    expect(find.text('Belum dibuka (Status: Stored)'), findsOneWidget);
+    expect(find.text('Not opened yet (Status: Stored)'), findsOneWidget);
 
     // Go back & verify template deletion inside Template List Sheet
-    await tester.tap(find.byTooltip('Tutup'));
+    await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -156,7 +156,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('template_list_empty')), findsOneWidget);
-    expect(find.text('Belum Ada Template'), findsOneWidget);
+    expect(find.text('No Templates Yet'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 4));

@@ -13,15 +13,15 @@ enum DashboardMetricFilter {
   String get displayLabel {
     switch (this) {
       case DashboardMetricFilter.all:
-        return 'Semua Aktif';
+        return 'All Active';
       case DashboardMetricFilter.stored:
         return 'Stored';
       case DashboardMetricFilter.inUse:
         return 'In Use';
       case DashboardMetricFilter.attention:
-        return 'Perlu Perhatian';
+        return 'Needs Attention';
       case DashboardMetricFilter.upcoming:
-        return 'Dalam 7 Hari';
+        return 'Within 7 Days';
     }
   }
 }

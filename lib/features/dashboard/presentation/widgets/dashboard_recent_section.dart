@@ -52,12 +52,24 @@ class _DashboardRecentSectionState extends State<DashboardRecentSection> {
             child: Row(
               children: [
                 Text(
-                  'Baru Ditambahkan',
+                  'Recently Added',
                   style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.1,
                     color:
                         isDark ? AppColors.offWhite : AppColors.darkCharcoal,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  '${widget.items.length}',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: isDark
+                        ? AppColors.mutedTextDark
+                        : AppColors.mutedTextLight,
                   ),
                 ),
                 const Spacer(),

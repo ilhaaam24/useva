@@ -11,6 +11,7 @@ import '../../../../core/di/injection_container.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/platform_adaptive.dart';
+import '../../../../core/widgets/ios_surface.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/services/consumption_duration_service.dart';
 import '../../domain/services/date_calculation_service.dart';
@@ -72,11 +73,11 @@ class ProductDetailScreen extends StatelessWidget {
   Future<void> _confirmDelete(BuildContext context, Product product) async {
     final confirmed = await PlatformAdaptive.showConfirmationDialog(
       context: context,
-      title: 'Hapus Produk',
+      title: 'Delete Product',
       content:
-          'Apakah Anda yakin ingin menghapus produk "${product.name}"? Data yang dihapus tidak dapat dikembalikan.',
-      confirmLabel: 'Hapus',
-      cancelLabel: 'Batal',
+          'Are you sure you want to delete "${product.name}"? This action cannot be undone.',
+      confirmLabel: 'Delete',
+      cancelLabel: 'Cancel',
       isDestructive: true,
     );
 
@@ -100,13 +101,13 @@ class ProductDetailScreen extends StatelessWidget {
           builder: (ctx, setModalState) {
             final isDark = Theme.of(ctx).brightness == Brightness.dark;
             return AlertDialog(
-              title: const Text('Tandai Produk Dibuka'),
+              title: const Text('Mark Product as Opened'),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Pilih tanggal pertama kali kemasan "${product.name}" dibuka. Tanggal PAO akan dihitung otomatis.',
+                    'Select the date "${product.name}" was first opened. The PAO deadline will be calculated automatically.',
                     style: TextStyle(
                       fontSize: 13,
                       color: isDark
@@ -164,7 +165,7 @@ class ProductDetailScreen extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'Ubah',
+                            'Change',
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -182,12 +183,12 @@ class ProductDetailScreen extends StatelessWidget {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(dialogCtx).pop(null),
-                  child: const Text('Batal'),
+                  child: const Text('Cancel'),
                 ),
                 FilledButton(
                   key: const Key('confirm_mark_opened_button'),
                   onPressed: () => Navigator.of(dialogCtx).pop(selectedDate),
-                  child: const Text('Tandai Dibuka'),
+                  child: const Text('Mark as Opened'),
                 ),
               ],
             );
@@ -214,13 +215,13 @@ class ProductDetailScreen extends StatelessWidget {
         return StatefulBuilder(
           builder: (dialogCtx, setDialogState) {
             return AlertDialog(
-              title: const Text('Tandai Produk Habis'),
+              title: const Text('Mark Product as Consumed'),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Tandai "${product.name}" sebagai sudah habis digunakan (Consumed)? Produk akan dipindahkan ke halaman History.',
+                    'Mark "${product.name}" as consumed? It will be moved to History.',
                   ),
                   const SizedBox(height: 10),
                   CheckboxListTile(
@@ -230,7 +231,7 @@ class ProductDetailScreen extends StatelessWidget {
                     controlAffinity: ListTileControlAffinity.leading,
                     dense: true,
                     title: const Text(
-                      'Tambah ke Shopping List?',
+                      'Add to Shopping List?',
                       style: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w500,
@@ -245,11 +246,11 @@ class ProductDetailScreen extends StatelessWidget {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(dialogCtx).pop(false),
-                  child: const Text('Batal'),
+                  child: const Text('Cancel'),
                 ),
                 FilledButton(
                   onPressed: () => Navigator.of(dialogCtx).pop(true),
-                  child: const Text('Tandai Habis'),
+                  child: const Text('Mark as Consumed'),
                 ),
               ],
             );
@@ -278,18 +279,18 @@ class ProductDetailScreen extends StatelessWidget {
         return StatefulBuilder(
           builder: (dialogCtx, setDialogState) {
             return AlertDialog(
-              title: const Text('Tandai Produk Dibuang'),
+              title: const Text('Discard Product'),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Tandai "${product.name}" sebagai dibuang (Discarded)? Produk akan dipindahkan ke halaman History.',
+                      'Mark "${product.name}" as discarded? It will be moved to History.',
                     ),
                     const SizedBox(height: 14),
                     Text(
-                      'Alasan dibuang (opsional):',
+                      'Reason for discarding (optional):',
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
@@ -355,7 +356,7 @@ class ProductDetailScreen extends StatelessWidget {
                       controlAffinity: ListTileControlAffinity.leading,
                       dense: true,
                       title: const Text(
-                        'Tambah ke Shopping List?',
+                        'Add to Shopping List?',
                         style: TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w500,
@@ -371,7 +372,7 @@ class ProductDetailScreen extends StatelessWidget {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(dialogCtx).pop(false),
-                  child: const Text('Batal'),
+                  child: const Text('Cancel'),
                 ),
                 FilledButton(
                   style: FilledButton.styleFrom(
@@ -379,7 +380,7 @@ class ProductDetailScreen extends StatelessWidget {
                     foregroundColor: Colors.white,
                   ),
                   onPressed: () => Navigator.of(dialogCtx).pop(true),
-                  child: const Text('Buang Produk'),
+                  child: const Text('Discard Product'),
                 ),
               ],
             );
@@ -433,7 +434,7 @@ class ProductDetailScreen extends StatelessWidget {
           if (state is ProductDetailDeleted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('Produk "${state.productName}" berhasil dihapus'),
+                content: Text('Product "${state.productName}" deleted'),
                 backgroundColor: isDark
                     ? AppColors.surfaceDark
                     : AppColors.darkCharcoal,
@@ -476,10 +477,10 @@ class ProductDetailScreen extends StatelessWidget {
             return Scaffold(
               appBar: AppBar(
                 centerTitle: isApple,
-                title: const Text('Detail Produk'),
+                title: const Text('Product Details'),
               ),
               body: const Center(
-                child: Text('Produk tidak ditemukan atau telah dihapus.'),
+                child: Text('Product not found or has been deleted.'),
               ),
             );
           }
@@ -488,7 +489,7 @@ class ProductDetailScreen extends StatelessWidget {
             return Scaffold(
               appBar: AppBar(
                 centerTitle: isApple,
-                title: const Text('Detail Produk'),
+                title: const Text('Product Details'),
               ),
               body: Center(child: Text(state.message)),
             );
@@ -516,42 +517,30 @@ class ProductDetailScreen extends StatelessWidget {
             return Scaffold(
               appBar: AppBar(
                 centerTitle: isApple,
-                title: const Text('Detail Produk'),
+                title: const Text(
+                  'Product Details',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.2,
+                  ),
+                ),
                 actions: [
-                  if (isApple) ...[
-                    CupertinoButton(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      onPressed: () {
-                        context.push(AppRouter.editProductPath(product.id));
-                      },
-                      child: const Text('Edit'),
-                    ),
-                    CupertinoButton(
-                      key: const Key('delete_product_button'),
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      onPressed: () => _confirmDelete(context, product),
-                      child: const Icon(
-                        CupertinoIcons.trash,
-                        color: CupertinoColors.destructiveRed,
-                        size: 20,
-                      ),
-                    ),
-                  ] else ...[
-                    IconButton(
-                      icon: const Icon(Icons.edit_outlined),
-                      tooltip: 'Edit Produk',
-                      onPressed: () {
-                        context.push(AppRouter.editProductPath(product.id));
-                      },
-                    ),
-                    IconButton(
-                      key: const Key('delete_product_button'),
-                      icon: const Icon(Icons.delete_outline),
-                      tooltip: 'Hapus Produk',
-                      color: Theme.of(context).colorScheme.error,
-                      onPressed: () => _confirmDelete(context, product),
-                    ),
-                  ],
+                  IosHeaderAction(
+                    tooltip: 'Edit Product',
+                    icon: isApple ? CupertinoIcons.pencil : Icons.edit_outlined,
+                    onPressed: () {
+                      context.push(AppRouter.editProductPath(product.id));
+                    },
+                  ),
+                  IosHeaderAction(
+                    key: const Key('delete_product_button'),
+                    tooltip: 'Delete Product',
+                    icon: isApple ? CupertinoIcons.trash : Icons.delete_outline,
+                    iconColor: AppColors.expired,
+                    onPressed: () => _confirmDelete(context, product),
+                  ),
+                  const SizedBox(width: 12),
                 ],
               ),
               body: ListView(
@@ -568,7 +557,7 @@ class ProductDetailScreen extends StatelessWidget {
                             backgroundColor: Colors.transparent,
                             insetPadding: const EdgeInsets.all(16),
                             child: ClipRRect(
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(20),
                               child: InteractiveViewer(
                                 child: Image.file(
                                   File(product.imagePath!),
@@ -580,13 +569,11 @@ class ProductDetailScreen extends StatelessWidget {
                         );
                       },
                       child: Container(
-                        height: 200,
+                        height: 136,
                         width: double.infinity,
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? AppColors.surfaceDark
-                              : AppColors.surfaceLight,
-                          borderRadius: BorderRadius.circular(18),
+                        decoration: IosSurface.cardDecoration(
+                          context,
+                          radius: 18,
                         ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(18),
@@ -611,7 +598,7 @@ class ProductDetailScreen extends StatelessWidget {
                                         ),
                                         const SizedBox(height: 6),
                                         Text(
-                                          'Gambar tidak dapat dimuat',
+                                          'Unable to load image',
                                           style: TextStyle(
                                             fontSize: 12,
                                             color: isDark
@@ -632,13 +619,8 @@ class ProductDetailScreen extends StatelessWidget {
 
                   // --- Header Surface ---
                   Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? AppColors.surfaceDark
-                          : AppColors.surfaceLight,
-                      borderRadius: BorderRadius.circular(18),
-                    ),
+                    padding: const EdgeInsets.all(14),
+                    decoration: IosSurface.cardDecoration(context, radius: 20),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -646,21 +628,21 @@ class ProductDetailScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Container(
-                              width: 52,
-                              height: 52,
+                              width: 44,
+                              height: 44,
                               decoration: BoxDecoration(
                                 color: isDark
                                     ? AppColors.subtleDark
                                     : AppColors.subtleLight,
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: BorderRadius.circular(13),
                               ),
                               child: Icon(
                                 _getCategoryIcon(context, category?.icon),
                                 color: catColor,
-                                size: 28,
+                                size: 22,
                               ),
                             ),
-                            const SizedBox(width: 14),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -668,11 +650,12 @@ class ProductDetailScreen extends StatelessWidget {
                                   Text(
                                     product.name,
                                     style: TextStyle(
-                                      fontSize: 19,
-                                      fontWeight: FontWeight.bold,
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: -0.3,
                                       color: isDark
                                           ? AppColors.offWhite
-                                          : AppColors.darkCharcoal,
+                                          : AppColors.inkLight,
                                     ),
                                   ),
                                   if (product.brand != null &&
@@ -681,7 +664,7 @@ class ProductDetailScreen extends StatelessWidget {
                                     Text(
                                       product.brand!,
                                       style: TextStyle(
-                                        fontSize: 14,
+                                        fontSize: 13.5,
                                         color: isDark
                                             ? AppColors.mutedTextDark
                                             : AppColors.mutedTextLight,
@@ -693,7 +676,7 @@ class ProductDetailScreen extends StatelessWidget {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 11),
                         Wrap(
                           spacing: 8,
                           runSpacing: 8,
@@ -701,7 +684,7 @@ class ProductDetailScreen extends StatelessWidget {
                             _buildInfoChip(
                               context: context,
                               icon: _getCategoryIcon(context, category?.icon),
-                              label: category?.name ?? 'Kategori Lain',
+                              label: category?.name ?? 'Other Category',
                               color: catColor,
                             ),
                             _buildInfoChip(
@@ -737,18 +720,10 @@ class ProductDetailScreen extends StatelessWidget {
                   const SizedBox(height: 20),
 
                   // --- Section: Tanggal EXP & PAO ---
-                  Text(
-                    'Pemantauan Kedaluwarsa & PAO',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: isDark
-                          ? AppColors.mutedTextDark
-                          : AppColors.mutedTextLight,
-                      letterSpacing: 0.3,
-                    ),
+                  IosSurface.sectionLabel(
+                    context,
+                    'Expiry & PAO Tracking',
                   ),
-                  const SizedBox(height: 8),
 
                   // Status Banner for Next Relevant Date
                   if (relevantInfo != null) ...[
@@ -763,157 +738,170 @@ class ProductDetailScreen extends StatelessWidget {
                     const SizedBox(height: 8),
                   ],
 
-                  // EXP Card
-                  _buildDetailTile(
-                    context: context,
-                    icon: isApple
-                        ? CupertinoIcons.calendar_badge_minus
-                        : Icons.event_busy_outlined,
-                    iconColor: AppColors.primaryBlue,
-                    title: 'Tanggal Kedaluwarsa (EXP)',
-                    value: product.expiryDate != null
-                        ? dateFormatter.format(product.expiryDate!)
-                        : 'Tidak dicatat',
-                    subtitle: 'Tanggal batas penggunaan dari kemasan produk.',
-                  ),
-                  const SizedBox(height: 8),
-
-                  // PAO Card
-                  _buildDetailTile(
-                    context: context,
-                    icon: isApple
-                        ? CupertinoIcons.timer
-                        : Icons.timelapse_outlined,
-                    iconColor: AppColors.skincareAndBeauty,
-                    title: 'Period After Opening (PAO)',
-                    titleTrailing: const PaoInfoButton(),
-                    value: product.paoValue != null
-                        ? '${product.paoValue} ${product.paoUnit?.displayName ?? "Bulan"}'
-                        : 'Tidak ada batas PAO',
-                    subtitle:
-                        'Masa ketahanan produk setelah kemasan pertama dibuka.',
-                    extraWidget: paoEndDate != null
-                        ? Container(
-                            key: const Key('product_detail_pao_end_date'),
-                            margin: const EdgeInsets.only(top: 8),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? AppColors.subtleDark
-                                  : AppColors.subtleLight,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  isApple
-                                      ? CupertinoIcons.calendar_today
-                                      : Icons.event_available_outlined,
-                                  size: 14,
-                                  color: AppColors.skincareAndBeauty,
-                                ),
-                                const SizedBox(width: 6),
-                                Flexible(
-                                  child: Text(
-                                    'Estimasi PAO berakhir: ${dateFormatter.format(paoEndDate)}',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                      color: isDark
-                                          ? AppColors.offWhite
-                                          : AppColors.darkCharcoal,
-                                    ),
+                  // Consolidated EXP, PAO, and Opened Date card
+                  Container(
+                    decoration: IosSurface.cardDecoration(context, radius: 20),
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      children: [
+                        _buildGroupedDetailRow(
+                          context: context,
+                          icon: isApple
+                              ? CupertinoIcons.calendar_badge_minus
+                              : Icons.event_busy_outlined,
+                          iconColor: isDark
+                              ? AppColors.lightBlue
+                              : AppColors.primaryBlue,
+                          title: 'Expiry Date (EXP)',
+                          value: product.expiryDate != null
+                              ? dateFormatter.format(product.expiryDate!)
+                              : 'Not set',
+                        ),
+                        Divider(
+                          height: 0.5,
+                          thickness: 0.5,
+                          indent: 52,
+                          color: isDark
+                              ? AppColors.borderDark
+                              : AppColors.borderLight,
+                        ),
+                        _buildGroupedDetailRow(
+                          context: context,
+                          icon: isApple
+                              ? CupertinoIcons.timer
+                              : Icons.timelapse_outlined,
+                          iconColor: AppColors.skincareAndBeauty,
+                          title: 'Period After Opening (PAO)',
+                          titleTrailing: const PaoInfoButton(),
+                          value: product.paoValue != null
+                              ? '${product.paoValue} ${product.paoUnit?.displayName ?? "Months"}'
+                              : 'No PAO limit',
+                          extraWidget: paoEndDate != null
+                              ? Container(
+                                  key: const Key('product_detail_pao_end_date'),
+                                  margin: const EdgeInsets.only(top: 8),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 6,
                                   ),
-                                ),
-                              ],
-                            ),
-                          )
-                        : (product.paoValue != null
-                              ? Padding(
-                                  key: const Key(
-                                    'product_detail_pao_pending_hint',
+                                  decoration: BoxDecoration(
+                                    color: isDark
+                                        ? AppColors.subtleDark
+                                        : AppColors.subtleLight,
+                                    borderRadius: BorderRadius.circular(10),
                                   ),
-                                  padding: const EdgeInsets.only(top: 6),
-                                  child: Text(
-                                    'Tandai dibuka untuk mulai menghitung batas PAO.',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w500,
-                                      color: isDark
-                                          ? AppColors.lightBlue
-                                          : AppColors.primaryBlue,
-                                    ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        isApple
+                                            ? CupertinoIcons.calendar_today
+                                            : Icons.event_available_outlined,
+                                        size: 14,
+                                        color: AppColors.skincareAndBeauty,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Flexible(
+                                        child: Text(
+                                          'Estimated PAO end: ${dateFormatter.format(paoEndDate)}',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                            color: isDark
+                                                ? AppColors.offWhite
+                                                : AppColors.darkCharcoal,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 )
-                              : null),
+                              : (product.paoValue != null
+                                    ? Padding(
+                                        key: const Key(
+                                          'product_detail_pao_pending_hint',
+                                        ),
+                                        padding: const EdgeInsets.only(top: 6),
+                                        child: Text(
+                                          'Mark as opened to start tracking PAO.',
+                                          style: TextStyle(
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.w500,
+                                            color: isDark
+                                                ? AppColors.lightBlue
+                                                : AppColors.primaryBlue,
+                                          ),
+                                        ),
+                                      )
+                                    : null),
+                        ),
+                        Divider(
+                          height: 0.5,
+                          thickness: 0.5,
+                          indent: 52,
+                          color: isDark
+                              ? AppColors.borderDark
+                              : AppColors.borderLight,
+                        ),
+                        _buildGroupedDetailRow(
+                          context: context,
+                          icon: isApple
+                              ? CupertinoIcons.lock_open
+                              : Icons.lock_open_outlined,
+                          iconColor: isDark
+                              ? AppColors.mutedTextDark
+                              : AppColors.mutedTextLight,
+                          title: 'Date Opened',
+                          value: product.openedDate != null
+                              ? dateFormatter.format(product.openedDate!)
+                              : 'Not opened yet',
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 8),
 
-                  // Opened Date Card
-                  _buildDetailTile(
-                    context: context,
-                    icon: isApple
-                        ? CupertinoIcons.lock_open
-                        : Icons.lock_open_outlined,
-                    iconColor: AppColors.info,
-                    title: 'Tanggal Dibuka',
-                    value: product.openedDate != null
-                        ? dateFormatter.format(product.openedDate!)
-                        : 'Belum dibuka',
-                    subtitle: 'Waktu pertama kali produk mulai digunakan.',
-                  ),
-
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 18),
 
                   // --- Section: Penyimpanan & Jumlah ---
-                  Text(
-                    'Penyimpanan & Kuantitas',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: isDark
-                          ? AppColors.mutedTextDark
-                          : AppColors.mutedTextLight,
-                      letterSpacing: 0.3,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
+                  IosSurface.sectionLabel(context, 'Storage & Quantity'),
                   Container(
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? AppColors.surfaceDark
-                          : AppColors.surfaceLight,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
+                    decoration: IosSurface.cardDecoration(context, radius: 20),
+                    clipBehavior: Clip.antiAlias,
                     child: Column(
                       children: [
                         ListTile(
                           dense: true,
-                          leading: Icon(
-                            isApple
-                                ? CupertinoIcons.number
-                                : Icons.numbers_outlined,
-                            size: 20,
-                            color: isDark
-                                ? AppColors.mutedTextDark
-                                : AppColors.mutedTextLight,
+                          minLeadingWidth: 24,
+                          horizontalTitleGap: 14,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 2,
                           ),
-                          title: const Text('Jumlah Stok'),
+                          leading: SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: Icon(
+                              isApple
+                                  ? CupertinoIcons.number
+                                  : Icons.numbers_outlined,
+                              size: 19,
+                              color: isDark
+                                  ? AppColors.mutedTextDark
+                                  : AppColors.mutedTextLight,
+                            ),
+                          ),
+                          title: const Text('Stock Quantity'),
                           trailing: Text(
                             key: const Key('product_detail_quantity_value'),
                             product.quantity != null
                                 ? '${DecreaseProductQuantity.formatQuantity(product.quantity!)}${product.unit != null && product.unit!.isNotEmpty ? " ${product.unit}" : ""}'
                                 : '-',
-                            style: const TextStyle(fontWeight: FontWeight.bold),
+                            style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                         ),
                         Divider(
-                          height: 1,
-                          thickness: 1,
+                          height: 0.5,
+                          thickness: 0.5,
                           indent: 52,
                           color: isDark
                               ? AppColors.borderDark
@@ -921,61 +909,69 @@ class ProductDetailScreen extends StatelessWidget {
                         ),
                         ListTile(
                           dense: true,
-                          leading: Icon(
-                            isApple
-                                ? CupertinoIcons.location
-                                : Icons.place_outlined,
-                            size: 20,
-                            color: isDark
-                                ? AppColors.mutedTextDark
-                                : AppColors.mutedTextLight,
+                          minLeadingWidth: 24,
+                          horizontalTitleGap: 14,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 2,
                           ),
-                          title: const Text('Lokasi Penyimpanan'),
+                          leading: SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: Icon(
+                              isApple
+                                  ? CupertinoIcons.location
+                                  : Icons.place_outlined,
+                              size: 19,
+                              color: isDark
+                                  ? AppColors.mutedTextDark
+                                  : AppColors.mutedTextLight,
+                            ),
+                          ),
+                          title: const Text('Storage Location'),
                           trailing: Text(
-                            product.storageLocation ?? 'Belum diatur',
-                            style: const TextStyle(fontWeight: FontWeight.bold),
+                            product.storageLocation ?? 'Not set',
+                            style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                         ),
                       ],
                     ),
                   ),
 
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 18),
 
                   // --- Section: Riwayat Pembelian & Catatan ---
-                  Text(
-                    'Informasi Pembelian & Catatan',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: isDark
-                          ? AppColors.mutedTextDark
-                          : AppColors.mutedTextLight,
-                      letterSpacing: 0.3,
-                    ),
+                  IosSurface.sectionLabel(
+                    context,
+                    'Purchase Info & Notes',
                   ),
-                  const SizedBox(height: 8),
                   Container(
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? AppColors.surfaceDark
-                          : AppColors.surfaceLight,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
+                    decoration: IosSurface.cardDecoration(context, radius: 20),
+                    clipBehavior: Clip.antiAlias,
                     child: Column(
                       children: [
                         ListTile(
                           dense: true,
-                          leading: Icon(
-                            isApple
-                                ? CupertinoIcons.calendar
-                                : Icons.calendar_today_outlined,
-                            size: 20,
-                            color: isDark
-                                ? AppColors.mutedTextDark
-                                : AppColors.mutedTextLight,
+                          minLeadingWidth: 24,
+                          horizontalTitleGap: 14,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 2,
                           ),
-                          title: const Text('Tanggal Pembelian'),
+                          leading: SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: Icon(
+                              isApple
+                                  ? CupertinoIcons.calendar
+                                  : Icons.calendar_today_outlined,
+                              size: 19,
+                              color: isDark
+                                  ? AppColors.mutedTextDark
+                                  : AppColors.mutedTextLight,
+                            ),
+                          ),
+                          title: const Text('Purchase Date'),
                           trailing: Text(
                             product.purchaseDate != null
                                 ? dateFormatter.format(product.purchaseDate!)
@@ -983,8 +979,8 @@ class ProductDetailScreen extends StatelessWidget {
                           ),
                         ),
                         Divider(
-                          height: 1,
-                          thickness: 1,
+                          height: 0.5,
+                          thickness: 0.5,
                           indent: 52,
                           color: isDark
                               ? AppColors.borderDark
@@ -992,16 +988,26 @@ class ProductDetailScreen extends StatelessWidget {
                         ),
                         ListTile(
                           dense: true,
-                          leading: Icon(
-                            isApple
-                                ? CupertinoIcons.money_dollar
-                                : Icons.attach_money_outlined,
-                            size: 20,
-                            color: isDark
-                                ? AppColors.mutedTextDark
-                                : AppColors.mutedTextLight,
+                          minLeadingWidth: 24,
+                          horizontalTitleGap: 14,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 2,
                           ),
-                          title: const Text('Harga Pembelian'),
+                          leading: SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: Icon(
+                              isApple
+                                  ? CupertinoIcons.money_dollar
+                                  : Icons.attach_money_outlined,
+                              size: 19,
+                              color: isDark
+                                  ? AppColors.mutedTextDark
+                                  : AppColors.mutedTextLight,
+                            ),
+                          ),
+                          title: const Text('Purchase Price'),
                           trailing: Text(
                             product.purchasePrice != null
                                 ? currencyFormatter.format(
@@ -1013,8 +1019,8 @@ class ProductDetailScreen extends StatelessWidget {
                         if (product.notes != null &&
                             product.notes!.isNotEmpty) ...[
                           Divider(
-                            height: 1,
-                            thickness: 1,
+                            height: 0.5,
+                            thickness: 0.5,
                             indent: 52,
                             color: isDark
                                 ? AppColors.borderDark
@@ -1022,16 +1028,26 @@ class ProductDetailScreen extends StatelessWidget {
                           ),
                           ListTile(
                             dense: true,
-                            leading: Icon(
-                              isApple
-                                  ? CupertinoIcons.doc_text
-                                  : Icons.notes_outlined,
-                              size: 20,
-                              color: isDark
-                                  ? AppColors.mutedTextDark
-                                  : AppColors.mutedTextLight,
+                            minLeadingWidth: 24,
+                            horizontalTitleGap: 14,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 4,
                             ),
-                            title: const Text('Catatan'),
+                            leading: SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: Icon(
+                                isApple
+                                    ? CupertinoIcons.doc_text
+                                    : Icons.notes_outlined,
+                                size: 19,
+                                color: isDark
+                                    ? AppColors.mutedTextDark
+                                    : AppColors.mutedTextLight,
+                              ),
+                            ),
+                            title: const Text('Notes'),
                             subtitle: Padding(
                               padding: const EdgeInsets.only(top: 4),
                               child: Text(product.notes!),
@@ -1045,24 +1061,46 @@ class ProductDetailScreen extends StatelessWidget {
                   const SizedBox(height: 20),
 
                   // --- Section: Lifecycle Timeline (Task 6.11) ---
-                  Text(
-                    'Riwayat Siklus Hidup',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: isDark
-                          ? AppColors.mutedTextDark
-                          : AppColors.mutedTextLight,
-                      letterSpacing: 0.3,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
+                  IosSurface.sectionLabel(context, 'Lifecycle History'),
                   LifecycleTimelineWidget(
                     product: product,
                     events: state.events,
                   ),
 
                   const SizedBox(height: 24),
+
+                  // --- Section: Duplicate / New Batch ---
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.tonalIcon(
+                      key: const Key('duplicate_product_button'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: isDark
+                            ? AppColors.surfaceDark
+                            : AppColors.surfaceLight,
+                        foregroundColor: isDark
+                            ? AppColors.offWhite
+                            : AppColors.darkCharcoal,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: const StadiumBorder(),
+                      ),
+                      onPressed: () {
+                        context.push(AppRouter.addProduct, extra: product);
+                      },
+                      icon: Icon(
+                        isApple
+                            ? CupertinoIcons.doc_on_doc
+                            : Icons.copy_all_outlined,
+                        size: 18,
+                      ),
+                      label: const Text(
+                        'Duplicate / Add New Batch',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 10),
 
                   // --- Section: Save as Template (Task 10.4) ---
                   SizedBox(
@@ -1083,9 +1121,7 @@ class ProductDetailScreen extends StatelessWidget {
                             ? AppColors.surfaceDark
                             : AppColors.surfaceLight,
                         padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
+                        shape: const StadiumBorder(),
                       ),
                       onPressed: () {
                         context
@@ -1099,7 +1135,7 @@ class ProductDetailScreen extends StatelessWidget {
                         size: 18,
                       ),
                       label: const Text(
-                        'Simpan sebagai Template',
+                        'Save as Template',
                         style: TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
@@ -1122,9 +1158,7 @@ class ProductDetailScreen extends StatelessWidget {
                           width: 1,
                         ),
                         padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
+                        shape: const StadiumBorder(),
                       ),
                       onPressed: () => _confirmDelete(context, product),
                       icon: Icon(
@@ -1132,7 +1166,7 @@ class ProductDetailScreen extends StatelessWidget {
                         size: 18,
                       ),
                       label: const Text(
-                        'Hapus Produk',
+                        'Delete Product',
                         style: TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
@@ -1177,7 +1211,7 @@ class ProductDetailScreen extends StatelessWidget {
           ? durationService.formatUsageLabel(product)
           : null;
       final discardReasonLabel = !isConsumed && product.discardReason != null
-          ? 'Alasan dibuang: ${product.discardReason!.displayName}'
+          ? 'Discard reason: ${product.discardReason!.displayName}'
           : null;
 
       return Column(
@@ -1214,8 +1248,8 @@ class ProductDetailScreen extends StatelessWidget {
                     children: [
                       Text(
                         isConsumed
-                            ? 'Produk telah ditandai Habis pada ${dateFormatter.format(completedDate)}'
-                            : 'Produk telah ditandai Dibuang pada ${dateFormatter.format(completedDate)}',
+                            ? 'Marked as Consumed on ${dateFormatter.format(completedDate)}'
+                            : 'Marked as Discarded on ${dateFormatter.format(completedDate)}',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -1260,9 +1294,7 @@ class ProductDetailScreen extends StatelessWidget {
               backgroundColor: AppColors.primaryBlue,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
+              shape: const StadiumBorder(),
             ),
             onPressed: () async {
               final savedTemplate = await context
@@ -1292,7 +1324,7 @@ class ProductDetailScreen extends StatelessWidget {
               size: 18,
             ),
             label: const Text(
-              'Tambah Lagi',
+              'Add Again',
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
@@ -1304,16 +1336,7 @@ class ProductDetailScreen extends StatelessWidget {
       key: const Key('lifecycle_actions_section'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Aksi Siklus Hidup',
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
-            color: isDark ? AppColors.mutedTextDark : AppColors.mutedTextLight,
-            letterSpacing: 0.3,
-          ),
-        ),
-        const SizedBox(height: 8),
+        IosSurface.sectionLabel(context, 'Lifecycle Actions'),
         if (product.isStored) ...[
           SizedBox(
             width: double.infinity,
@@ -1323,9 +1346,7 @@ class ProductDetailScreen extends StatelessWidget {
                 backgroundColor: AppColors.primaryBlue,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 13),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
+                shape: const StadiumBorder(),
               ),
               onPressed: () => _showMarkOpenedDialog(context, product),
               icon: Icon(
@@ -1333,7 +1354,7 @@ class ProductDetailScreen extends StatelessWidget {
                 size: 18,
               ),
               label: const Text(
-                'Tandai Dibuka',
+                'Mark as Opened',
                 style: TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
@@ -1357,9 +1378,7 @@ class ProductDetailScreen extends StatelessWidget {
                   width: 1,
                 ),
                 padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
+                shape: const StadiumBorder(),
               ),
               onPressed: () => _showDecreaseQuantityDialog(context, product),
               icon: Icon(
@@ -1369,7 +1388,7 @@ class ProductDetailScreen extends StatelessWidget {
                 size: 18,
               ),
               label: Text(
-                'Kurangi Jumlah (Sisa: ${DecreaseProductQuantity.formatQuantity(product.quantity!)}${product.unit != null && product.unit!.isNotEmpty ? " ${product.unit}" : ""})',
+                'Decrease Quantity (Left: ${DecreaseProductQuantity.formatQuantity(product.quantity!)}${product.unit != null && product.unit!.isNotEmpty ? " ${product.unit}" : ""})',
                 style: const TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
@@ -1398,9 +1417,7 @@ class ProductDetailScreen extends StatelessWidget {
                     width: 1,
                   ),
                   padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+                  shape: const StadiumBorder(),
                 ),
                 onPressed: () => _confirmMarkConsumed(context, product),
                 icon: Icon(
@@ -1410,7 +1427,7 @@ class ProductDetailScreen extends StatelessWidget {
                   size: 18,
                 ),
                 label: const Text(
-                  'Tandai Habis',
+                  'Mark as Consumed',
                   style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                 ),
               ),
@@ -1433,9 +1450,7 @@ class ProductDetailScreen extends StatelessWidget {
                     width: 1,
                   ),
                   padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+                  shape: const StadiumBorder(),
                 ),
                 onPressed: () => _confirmMarkDiscarded(context, product),
                 icon: Icon(
@@ -1445,7 +1460,7 @@ class ProductDetailScreen extends StatelessWidget {
                   size: 18,
                 ),
                 label: const Text(
-                  'Buang Produk',
+                  'Discard Product',
                   style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                 ),
               ),
@@ -1465,10 +1480,10 @@ class ProductDetailScreen extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
       decoration: BoxDecoration(
         color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1480,7 +1495,7 @@ class ProductDetailScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: isDark ? AppColors.offWhite : const Color(0xFF374151),
+              color: isDark ? AppColors.offWhite : AppColors.inkLight,
             ),
           ),
         ],
@@ -1518,10 +1533,11 @@ class ProductDetailScreen extends StatelessWidget {
 
     return Container(
       key: const Key('product_detail_status_banner'),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+      decoration: IosSurface.cardDecoration(
+        context,
+        radius: 20,
         color: bgColor,
-        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1551,7 +1567,7 @@ class ProductDetailScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Tanggal relevan terdekat: $dateText',
+                      dateText,
                       style: TextStyle(
                         fontSize: 11.5,
                         color: isDark
@@ -1596,36 +1612,31 @@ class ProductDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildDetailTile({
+  Widget _buildGroupedDetailRow({
     required BuildContext context,
     required IconData icon,
     required Color iconColor,
     required String title,
     required String value,
-    required String subtitle,
     Widget? titleTrailing,
     Widget? extraWidget,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(16),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(9),
-            decoration: BoxDecoration(
-              color: isDark ? AppColors.subtleDark : AppColors.subtleLight,
-              borderRadius: BorderRadius.circular(10),
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: SizedBox(
+              width: 24,
+              height: 24,
+              child: Icon(icon, size: 19, color: iconColor),
             ),
-            child: Icon(icon, color: iconColor, size: 20),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1649,19 +1660,10 @@ class ProductDetailScreen extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   value,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
                   style: TextStyle(
-                    fontSize: 11,
-                    color: isDark
-                        ? AppColors.mutedTextDark
-                        : AppColors.mutedTextLight,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w600,
+                    color: isDark ? AppColors.offWhite : AppColors.darkCharcoal,
                   ),
                 ),
                 ?extraWidget,
@@ -1713,13 +1715,13 @@ class _DecreaseQuantityDialogState extends State<_DecreaseQuantityDialog> {
         : '';
 
     return AlertDialog(
-      title: const Text('Kurangi Jumlah'),
+      title: const Text('Decrease Quantity'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Sisa stok saat ini: ${DecreaseProductQuantity.formatQuantity(widget.currentQty)}$unitSuffix',
+            'Current stock: ${DecreaseProductQuantity.formatQuantity(widget.currentQty)}$unitSuffix',
             style: TextStyle(
               fontSize: 13,
               color: isDark
@@ -1733,7 +1735,7 @@ class _DecreaseQuantityDialogState extends State<_DecreaseQuantityDialog> {
             controller: _controller,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
-              labelText: 'Jumlah digunakan$unitSuffix',
+              labelText: 'Amount used$unitSuffix',
               errorText: _errorText,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
@@ -1769,7 +1771,7 @@ class _DecreaseQuantityDialogState extends State<_DecreaseQuantityDialog> {
                 ),
               ActionChip(
                 visualDensity: VisualDensity.compact,
-                label: const Text('Semua'),
+                label: const Text('All'),
                 onPressed: () {
                   _controller.text = DecreaseProductQuantity.formatQuantity(
                     widget.currentQty,
@@ -1784,7 +1786,7 @@ class _DecreaseQuantityDialogState extends State<_DecreaseQuantityDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(null),
-          child: const Text('Batal'),
+          child: const Text('Cancel'),
         ),
         FilledButton(
           key: const Key('confirm_decrease_quantity_button'),
@@ -1793,16 +1795,16 @@ class _DecreaseQuantityDialogState extends State<_DecreaseQuantityDialog> {
               _controller.text.trim().replaceAll(',', '.'),
             );
             if (parsed == null || parsed <= 0) {
-              setState(() => _errorText = 'Masukkan angka lebih dari 0');
+              setState(() => _errorText = 'Enter a number greater than 0');
               return;
             }
             if (parsed > widget.currentQty) {
-              setState(() => _errorText = 'Melebihi sisa stok saat ini');
+              setState(() => _errorText = 'Exceeds current remaining stock');
               return;
             }
             Navigator.of(context).pop(parsed);
           },
-          child: const Text('Kurangi'),
+          child: const Text('Decrease'),
         ),
       ],
     );

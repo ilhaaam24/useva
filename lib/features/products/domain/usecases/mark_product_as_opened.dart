@@ -53,8 +53,8 @@ class MarkProductAsOpened {
 
     final eventNote = note ??
         (paoEndDate != null
-            ? 'Produk mulai dibuka (PAO berakhir ${_formatIsoDate(paoEndDate)})'
-            : 'Produk mulai dibuka');
+            ? 'Product opened (PAO ends ${_formatIsoDate(paoEndDate)})'
+            : 'Product opened');
 
     await productEventRepository.addEvent(
       ProductEvent(

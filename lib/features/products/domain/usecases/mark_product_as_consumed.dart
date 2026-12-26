@@ -45,8 +45,8 @@ class MarkProductAsConsumed {
 
     final durationText = durationService.formatDuration(updatedProduct);
     final defaultNote = durationText != null
-        ? 'Produk selesai digunakan (durasi pakai: $durationText)'
-        : 'Produk selesai digunakan (habis)';
+        ? 'Product finished (usage duration: $durationText)'
+        : 'Product finished (consumed)';
 
     await productEventRepository.addEvent(
       ProductEvent(

@@ -32,20 +32,20 @@ class DecreaseProductQuantity {
     DateTime? timestamp,
   }) async {
     if (!product.isActive) {
-      throw ArgumentError('Jumlah hanya dapat dikurangi untuk produk aktif.');
+      throw ArgumentError('Quantity can only be decreased for active products.');
     }
 
     final currentQty = product.quantity;
     if (currentQty == null || currentQty <= 0) {
-      throw ArgumentError('Produk belum memiliki jumlah yang dapat dikurangi.');
+      throw ArgumentError('This product has no quantity to decrease.');
     }
 
     if (usedAmount <= 0) {
-      throw ArgumentError('Jumlah yang digunakan harus lebih dari 0.');
+      throw ArgumentError('Amount used must be greater than 0.');
     }
 
     if (usedAmount > currentQty) {
-      throw ArgumentError('Jumlah yang digunakan melebihi sisa stok saat ini.');
+      throw ArgumentError('Amount used exceeds current remaining stock.');
     }
 
     final now = timestamp ?? DateTime.now();
@@ -73,7 +73,7 @@ class DecreaseProductQuantity {
         productId: updatedProduct.id,
         eventType: EventType.updated,
         eventDate: now,
-        note: 'Jumlah berkurang $usedText$unitLabel (sisa $remText$unitLabel)',
+        note: 'Quantity decreased by $usedText$unitLabel ($remText$unitLabel remaining)',
       ),
     );
 

@@ -112,7 +112,7 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
     final current = state;
     if (current is! ProductDetailLoaded || markProductAsOpened == null) return;
     try {
-      _pendingActionMessage = 'Produk ditandai sedang digunakan (In Use)';
+      _pendingActionMessage = 'Product marked as In Use';
       final updated = await markProductAsOpened!(
         current.product,
         openedDate: openedDate,
@@ -135,8 +135,8 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
     }
     try {
       _pendingActionMessage = alsoAddToShoppingList
-          ? 'Produk ditandai Habis dan ditambahkan ke Shopping List'
-          : 'Produk ditandai telah habis (Consumed)';
+          ? 'Product marked as Consumed and added to Shopping List'
+          : 'Product marked as Consumed';
       final updated = await markProductAsConsumed!(
         current.product,
         note: note,
@@ -165,10 +165,10 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
     }
     try {
       _pendingActionMessage = alsoAddToShoppingList
-          ? 'Produk ditandai Dibuang dan ditambahkan ke Shopping List'
+          ? 'Product marked as Discarded and added to Shopping List'
           : (reason != null
-              ? 'Produk ditandai dibuang (${reason.displayName})'
-              : 'Produk ditandai telah dibuang (Discarded)');
+              ? 'Product marked as Discarded (${reason.displayName})'
+              : 'Product marked as Discarded');
       final updated = await markProductAsDiscarded!(
         current.product,
         reason: reason,
@@ -195,10 +195,10 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
     try {
       await addToShoppingList!.fromProduct(current.product);
       _pendingActionMessage =
-          '"${current.product.name}" ditambahkan ke Shopping List.';
+          '"${current.product.name}" added to Shopping List.';
       _emitLoaded(current.product);
     } catch (e) {
-      emit(ProductDetailError('Gagal menambah ke Shopping List: $e'));
+      emit(ProductDetailError('Failed to add to Shopping List: $e'));
     }
   }
 
@@ -218,7 +218,7 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
               : '';
       final remText =
           DecreaseProductQuantity.formatQuantity(updated.quantity ?? 0);
-      _pendingActionMessage = 'Jumlah diperbarui (sisa $remText$unitLabel)';
+      _pendingActionMessage = 'Quantity updated ($remText$unitLabel remaining)';
       _currentProduct = updated;
       _emitLoaded(updated);
       return updated;
@@ -240,12 +240,12 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
       final template = await saveAsTemplate!(current.product);
       if (showFeedback) {
         _pendingActionMessage =
-            'Template "${template.name}" berhasil disimpan.';
+            'Template "${template.name}" saved.';
         _emitLoaded(current.product);
       }
       return template;
     } catch (e) {
-      emit(ProductDetailError('Gagal menyimpan template: $e'));
+      emit(ProductDetailError('Failed to save template: $e'));
       return null;
     }
   }
@@ -255,7 +255,7 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
       final currentState = state;
       final productName = currentState is ProductDetailLoaded
           ? currentState.product.name
-          : 'Produk';
+          : 'Product';
       unawaited(_productSubscription?.cancel());
       unawaited(_eventsSubscription?.cancel());
       if (reminderService != null) {
@@ -266,7 +266,7 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
       await deleteProduct(productId);
       emit(ProductDetailDeleted(productName));
     } catch (e) {
-      emit(ProductDetailError('Gagal menghapus produk: $e'));
+      emit(ProductDetailError('Failed to delete product: $e'));
     }
   }
 

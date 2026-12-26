@@ -44,7 +44,7 @@ class TemplateListCubit extends Cubit<TemplateListState> {
         );
       },
       onError: (error) {
-        emit(TemplateListError('Gagal memuat template: $error'));
+        emit(TemplateListError('Failed to load templates: $error'));
       },
     );
   }
@@ -53,7 +53,7 @@ class TemplateListCubit extends Cubit<TemplateListState> {
     try {
       await deleteTemplate(id);
     } catch (e) {
-      emit(TemplateListError('Gagal menghapus template: $e'));
+      emit(TemplateListError('Failed to delete template: $e'));
     }
   }
 

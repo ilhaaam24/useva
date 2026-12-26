@@ -52,7 +52,7 @@ class CategoryLocalDataSourceImpl implements CategoryLocalDataSource {
       final existing = await getCategoryById(id);
       if (existing == null) return;
       if (existing.isDefault) {
-        throw ArgumentError('Kategori bawaan tidak dapat dihapus.');
+        throw ArgumentError('Default categories cannot be deleted.');
       }
 
       // Safely reassign referencing rows to 'cat_other' so FK constraints remain valid

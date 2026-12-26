@@ -53,33 +53,24 @@ class _DashboardAttentionSectionState extends State<DashboardAttentionSection> {
             child: Row(
               children: [
                 Text(
-                  'Perlu Perhatian',
+                  'Needs Attention',
                   style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.1,
                     color:
                         isDark ? AppColors.offWhite : AppColors.darkCharcoal,
                   ),
                 ),
-                const SizedBox(width: 8),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
+                const SizedBox(width: 6),
+                Text(
+                  '${widget.items.length}',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
                     color: isDark
-                        ? const Color(0xFF2D1A1E)
-                        : const Color(0xFFFEF2F2),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    '${widget.items.length}',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: isDark
-                          ? const Color(0xFFFCA5A5)
-                          : const Color(0xFFB91C1C),
-                    ),
+                        ? AppColors.mutedTextDark
+                        : AppColors.mutedTextLight,
                   ),
                 ),
                 const Spacer(),

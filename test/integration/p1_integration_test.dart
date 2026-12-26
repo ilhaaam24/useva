@@ -49,6 +49,14 @@ class _RecordingNotificationService implements NotificationService {
   }
 
   @override
+  Future<void> showInstantNotification({
+    required int id,
+    required String title,
+    required String body,
+    String? payload,
+  }) async {}
+
+  @override
   Future<void> cancelNotification(int id) async {
     scheduledIds.remove(id);
   }

@@ -101,7 +101,7 @@ void main() {
     await tester.tap(paoTile);
     await tester.pumpAndSettle();
 
-    expect(find.text('Detail Produk'), findsOneWidget);
+    expect(find.text('Product Details'), findsOneWidget);
     expect(find.text('Serum PAO Bulan Ini'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());

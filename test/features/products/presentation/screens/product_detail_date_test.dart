@@ -83,7 +83,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('product_detail_status_banner')), findsOneWidget);
-    expect(find.text('PAO berakhir hari ini'), findsOneWidget);
+    expect(find.text('PAO ends today'), findsOneWidget);
     final paoEndFinder = find.byKey(const Key('product_detail_pao_end_date'));
     expect(paoEndFinder, findsOneWidget);
     expect(
@@ -125,6 +125,6 @@ void main() {
 
     expect(find.byKey(const Key('product_detail_pao_end_date')), findsNothing);
     expect(find.byKey(const Key('product_detail_status_banner')), findsNothing);
-    expect(find.text('12 Bulan (M)'), findsOneWidget);
+    expect(find.text('12 Months (M)'), findsOneWidget);
   });
 }

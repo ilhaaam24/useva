@@ -119,17 +119,17 @@ void main() {
       await tester.tap(find.byKey(const Key('pao_info_button')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Apa itu PAO?'), findsWidgets);
+      expect(find.text('What is PAO?'), findsWidgets);
       expect(
-        find.textContaining('PAO (Period After Opening) adalah masa ketahanan produk'),
+        find.textContaining('PAO (Period After Opening) is how long a product stays usable'),
         findsOneWidget,
       );
 
-      await tester.tap(find.text('Mengerti'));
+      await tester.tap(find.text('Got it'));
       await tester.pumpAndSettle();
 
       expect(
-        find.textContaining('PAO (Period After Opening) adalah masa ketahanan produk'),
+        find.textContaining('PAO (Period After Opening) is how long a product stays usable'),
         findsNothing,
       );
     });
@@ -162,9 +162,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('product_detail_status_banner')), findsNothing);
-      expect(find.text('Tidak dicatat'), findsOneWidget);
-      expect(find.text('Tidak ada batas PAO'), findsOneWidget);
-      expect(find.text('Belum dibuka'), findsOneWidget);
+      expect(find.text('Not set'), findsOneWidget);
+      expect(find.text('No PAO limit'), findsOneWidget);
+      expect(find.text('Not opened yet'), findsOneWidget);
       expect(
         find.byKey(const Key('product_detail_pao_pending_hint')),
         findsNothing,
@@ -198,8 +198,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('product_detail_status_banner')), findsOneWidget);
-      expect(find.text('EXP dalam 4 hari'), findsOneWidget);
-      expect(find.text('Tidak ada batas PAO'), findsOneWidget);
+      expect(find.text('EXP in 4 days'), findsOneWidget);
+      expect(find.text('No PAO limit'), findsOneWidget);
     });
 
     testWidgets('handles product with ONLY PAO (unopened shows pending hint)',
@@ -236,7 +236,7 @@ void main() {
         find.byKey(const Key('product_detail_pao_pending_hint')),
         findsOneWidget,
       );
-      expect(find.text('Tidak dicatat'), findsOneWidget);
+      expect(find.text('Not set'), findsOneWidget);
     });
 
     testWidgets(
@@ -271,7 +271,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('product_detail_status_banner')), findsOneWidget);
-      expect(find.text('EXP dalam 5 hari'), findsOneWidget);
+      expect(find.text('EXP in 5 days'), findsOneWidget);
       expect(find.byKey(const Key('product_detail_pao_end_date')), findsOneWidget);
     });
   });
@@ -321,9 +321,9 @@ void main() {
       // Open dialog and cancel
       await tester.tap(find.byKey(const Key('mark_as_consumed_button')));
       await tester.pumpAndSettle();
-      expect(find.text('Tandai Produk Habis'), findsOneWidget);
+      expect(find.text('Mark Product as Consumed'), findsOneWidget);
 
-      await tester.tap(find.text('Batal'));
+      await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       verifyNever(
         () => mockMarkProductAsConsumed(any(), note: any(named: 'note')),
@@ -332,7 +332,7 @@ void main() {
       // Open dialog and confirm
       await tester.tap(find.byKey(const Key('mark_as_consumed_button')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Tandai Habis').last);
+      await tester.tap(find.text('Mark as Consumed').last);
       await tester.pumpAndSettle();
 
       verify(
@@ -374,9 +374,9 @@ void main() {
       // Open dialog and cancel
       await tester.tap(find.byKey(const Key('mark_as_discarded_button')));
       await tester.pumpAndSettle();
-      expect(find.text('Tandai Produk Dibuang'), findsOneWidget);
+      expect(find.text('Discard Product'), findsWidgets);
 
-      await tester.tap(find.text('Batal'));
+      await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       verifyNever(
         () => mockMarkProductAsDiscarded(any(), note: any(named: 'note')),
@@ -385,7 +385,7 @@ void main() {
       // Open dialog and confirm
       await tester.tap(find.byKey(const Key('mark_as_discarded_button')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Buang Produk').last);
+      await tester.tap(find.text('Discard Product').last);
       await tester.pumpAndSettle();
 
       verify(

@@ -5,6 +5,7 @@ import '../../features/categories/presentation/screens/manage_categories_screen.
 import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../../features/history/presentation/screens/history_screen.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
+import '../../features/products/domain/entities/product.dart';
 import '../../features/products/presentation/screens/add_product_screen.dart';
 import '../../features/products/presentation/screens/edit_product_screen.dart';
 import '../../features/products/presentation/screens/product_detail_screen.dart';
@@ -127,9 +128,13 @@ class AppRouter {
             final shoppingItem = state.extra is ShoppingListItem
                 ? state.extra as ShoppingListItem
                 : null;
+            final duplicateProduct = state.extra is Product
+                ? state.extra as Product
+                : null;
             return AddProductScreen(
               initialTemplate: template,
               initialShoppingItem: shoppingItem,
+              initialDuplicateProduct: duplicateProduct,
             );
           },
         ),

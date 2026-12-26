@@ -236,7 +236,7 @@ void main() {
       );
       expect(
         service.getDateStatusLabel(product, now: referenceNow),
-        equals('Tanggal EXP telah terlewati'),
+        equals('EXP date has passed'),
       );
     });
 
@@ -249,7 +249,7 @@ void main() {
       );
       expect(
         service.getDateStatusLabel(product, now: referenceNow),
-        equals('EXP berakhir hari ini'),
+        equals('EXP ends today'),
       );
     });
 
@@ -263,7 +263,7 @@ void main() {
       );
       expect(
         service.getDateStatusLabel(in3Days, now: referenceNow),
-        equals('EXP dalam 3 hari'),
+        equals('EXP in 3 days'),
       );
 
       expect(
@@ -272,7 +272,7 @@ void main() {
       );
       expect(
         service.getDateStatusLabel(in7Days, now: referenceNow),
-        equals('EXP dalam 7 hari'),
+        equals('EXP in 7 days'),
       );
     });
 
@@ -285,7 +285,7 @@ void main() {
       );
       expect(
         service.getDateStatusLabel(in8Days, now: referenceNow),
-        equals('EXP dalam 8 hari'),
+        equals('EXP in 8 days'),
       );
     });
 
@@ -302,7 +302,7 @@ void main() {
       );
       expect(
         service.getDateStatusLabel(product, now: referenceNow),
-        equals('Masa PAO telah berakhir'),
+        equals('PAO period has ended'),
       );
     });
 
@@ -319,7 +319,7 @@ void main() {
       );
       expect(
         service.getDateStatusLabel(product, now: referenceNow),
-        equals('PAO berakhir hari ini'),
+        equals('PAO ends today'),
       );
     });
 
@@ -336,7 +336,7 @@ void main() {
       );
       expect(
         service.getDateStatusLabel(product, now: referenceNow),
-        equals('PAO berakhir dalam 5 hari'),
+        equals('PAO ends in 5 days'),
       );
     });
 
@@ -353,7 +353,7 @@ void main() {
       );
       expect(
         service.getDateStatusLabel(product, now: referenceNow),
-        equals('PAO berakhir dalam 30 hari'),
+        equals('PAO ends in 30 days'),
       );
     });
 
@@ -366,7 +366,7 @@ void main() {
       );
       expect(
         service.getDateStatusLabel(product, now: referenceNow),
-        equals('Tanggal belum dicatat'),
+        equals('No date recorded'),
       );
     });
 
@@ -384,7 +384,7 @@ void main() {
       );
       expect(
         service.getDateStatusLabel(product, now: referenceNow),
-        equals('PAO berakhir dalam 2 hari'),
+        equals('PAO ends in 2 days'),
       );
     });
   });

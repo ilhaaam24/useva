@@ -8,7 +8,7 @@
 PRODUCT_NAME = useva
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.example.useva
+PRODUCT_BUNDLE_IDENTIFIER = com.ilhaaam24.useva
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2026 com.example. All rights reserved.

@@ -56,7 +56,7 @@ class CalendarCubit extends Cubit<CalendarState> {
         _emitLoaded();
       },
       onError: (error) {
-        emit(CalendarError('Gagal memuat kalender: $error'));
+        emit(CalendarError('Failed to load calendar: $error'));
       },
     );
   }

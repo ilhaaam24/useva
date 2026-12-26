@@ -246,8 +246,8 @@ void main() {
       final attention = await getAttentionProducts(now: referenceNow);
 
       expect(attention.map((e) => e.product.id).toList(), ['overdue', 'today']);
-      expect(attention.first.statusLabel, 'Tanggal EXP telah terlewati');
-      expect(attention.last.statusLabel, 'EXP berakhir hari ini');
+      expect(attention.first.statusLabel, 'EXP date has passed');
+      expect(attention.last.statusLabel, 'EXP ends today');
     });
 
     test('GetUpcomingProducts returns only 1..7 day items and supports category filter', () async {

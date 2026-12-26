@@ -141,8 +141,8 @@ void main() {
     await cubit.close();
 
     await AppDateFormatter.initialize();
-    expect(AppDateFormatter.long(DateTime(2026, 5, 20)), equals('20 Mei 2026'));
-    expect(AppDateFormatter.short(DateTime(2026, 8, 15)), equals('15 Agu 2026'));
+    expect(AppDateFormatter.long(DateTime(2026, 5, 20)), equals('20 May 2026'));
+    expect(AppDateFormatter.short(DateTime(2026, 8, 15)), equals('15 Aug 2026'));
   });
 }
 

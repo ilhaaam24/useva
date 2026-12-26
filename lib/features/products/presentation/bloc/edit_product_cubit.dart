@@ -33,14 +33,14 @@ class EditProductCubit extends Cubit<EditProductState> {
     try {
       final product = await getProductById(productId);
       if (product == null) {
-        emit(const EditProductFailure('Produk tidak ditemukan atau telah dihapus.'));
+        emit(const EditProductFailure('Product not found or has been deleted.'));
         return;
       }
 
       final categories = await getCategories();
       emit(EditProductLoaded(product: product, categories: categories));
     } catch (e) {
-      emit(EditProductFailure('Gagal memuat data produk: $e'));
+      emit(EditProductFailure('Failed to load product: $e'));
     }
   }
 
@@ -75,7 +75,7 @@ class EditProductCubit extends Cubit<EditProductState> {
       final trimmedName = name.trim();
       if (trimmedName.isEmpty) {
         emit(EditProductFailure(
-          'Nama produk tidak boleh kosong',
+          'Product name cannot be empty',
           product: originalProduct,
           categories: categories.cast(),
         ));
@@ -121,7 +121,7 @@ class EditProductCubit extends Cubit<EditProductState> {
               productId: updatedProduct.id,
               eventType: EventType.updated,
               eventDate: DateTime.now(),
-              note: 'Informasi produk diperbarui',
+              note: 'Product details updated',
             ),
           );
         } catch (_) {}
@@ -136,7 +136,7 @@ class EditProductCubit extends Cubit<EditProductState> {
       emit(EditProductSuccess(updatedProduct));
     } catch (e) {
       emit(EditProductFailure(
-        'Gagal memperbarui produk: $e',
+        'Failed to update product: $e',
         product: originalProduct,
         categories: categories.cast(),
       ));

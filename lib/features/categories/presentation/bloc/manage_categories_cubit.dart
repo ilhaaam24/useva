@@ -36,7 +36,7 @@ class ManageCategoriesCubit extends Cubit<ManageCategoriesState> {
         );
       },
       onError: (error) {
-        emit(ManageCategoriesError('Gagal memuat kategori: $error'));
+        emit(ManageCategoriesError('Failed to load categories: $error'));
       },
     );
   }
@@ -48,8 +48,8 @@ class ManageCategoriesCubit extends Cubit<ManageCategoriesState> {
   }) async {
     try {
       _pendingMessage = existing != null
-          ? 'Kategori "${name.trim()}" diperbarui.'
-          : 'Kategori "${name.trim()}" ditambahkan.';
+          ? 'Category "${name.trim()}" updated.'
+          : 'Category "${name.trim()}" added.';
       await saveCategory(
         id: existing?.id,
         name: name,
@@ -59,18 +59,18 @@ class ManageCategoriesCubit extends Cubit<ManageCategoriesState> {
       );
     } catch (e) {
       _pendingMessage = null;
-      emit(ManageCategoriesError('Gagal menyimpan kategori: $e'));
+      emit(ManageCategoriesError('Failed to save category: $e'));
     }
   }
 
   Future<void> removeCustomCategory(Category category) async {
     try {
       _pendingMessage =
-          'Kategori "${category.name}" dihapus. Produk terkait dipindahkan ke Other.';
+          'Category "${category.name}" deleted. Related products moved to Other.';
       await deleteCategory(category.id);
     } catch (e) {
       _pendingMessage = null;
-      emit(ManageCategoriesError('Gagal menghapus kategori: $e'));
+      emit(ManageCategoriesError('Failed to delete category: $e'));
     }
   }
 
